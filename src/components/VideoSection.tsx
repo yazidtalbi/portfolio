@@ -11,43 +11,98 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const htmlOverlayRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const text1Ref = useRef<HTMLDivElement>(null);
+  const text2Ref = useRef<HTMLDivElement>(null);
+  const sceneContainerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     if (!sectionRef.current || !windowRef.current || !menuOverlayRef.current) return;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: '+=150%', // 150vh for the window scale
-        scrub: true,
-        pin: true,
-        onUpdate: (self) => {
-          // Window scales from 0.25 to 1.0 based on scroll
-          const windowScale = 0.25 + (0.75 * self.progress);
-          gsap.set(windowRef.current, { scale: windowScale });
-        }
-      }
-    });
-
-    // Set initial state of the window to be small at the bottom center
+    // Set initial states
     gsap.set(windowRef.current, {
       scale: 0.25,
       transformOrigin: 'bottom center',
     });
 
-    // Set menu initially hidden
     gsap.set(menuOverlayRef.current, {
       opacity: 0,
       pointerEvents: 'none',
     });
 
-    // Fade in the menu right at the end of the scroll (when window is full screen)
+    const tl = gsap.timeline({ paused: true });
+
+    // Step 1: Window Scales to Full AND Text 1 Fades In
+    tl.to(windowRef.current, { scale: 1, duration: 1 }, 0);
+    tl.fromTo(text1Ref.current, { scale: 0.8, y: 20 }, { scale: 1.2, y: -20, duration: 2, ease: 'none' }, 0);
+    tl.to(text1Ref.current, { opacity: 1, duration: 0.5 }, 0.5); // Fades in during the second half of the window scale
+    tl.addPause(1);
+
+    // Step 2: Text 1 Fades Out, Text 2 Fades In
+    tl.to(text1Ref.current, { opacity: 0, duration: 0.5 }, 1);
+    tl.fromTo(text2Ref.current, { scale: 0.8, y: 20 }, { scale: 1.2, y: -20, duration: 2, ease: 'none' }, 1);
+    tl.to(text2Ref.current, { opacity: 1, duration: 0.5 }, 1);
+    tl.addPause(2);
+
+    // Step 3: Text 2 Fades Out, Menu Fades In, Scene Zooms Slightly
+    tl.to(text2Ref.current, { opacity: 0, duration: 0.5 }, 2);
+    tl.to(sceneContainerRef.current, { scale: 1.05, duration: 1, ease: 'power2.out' }, 2);
     tl.to(menuOverlayRef.current, {
       opacity: 1,
       pointerEvents: 'auto',
       ease: 'power2.out',
-    }, 0.9); // Starts at 90% of the timeline
+      duration: 1
+    }, 2);
+    tl.addPause(3);
+
+    let currentStep = 0;
+    let isAnimating = false;
+    const TOTAL_STEPS = 3;
+    const BUFFER_STEP = 4;
+
+    const handleWheel = (e: WheelEvent) => {
+      // If we've reached the buffer step and they want to scroll down, let the page scroll normally!
+      if (currentStep >= BUFFER_STEP && e.deltaY > 0) return;
+
+      // If they are scrolling up and the page is scrolled down, let it scroll up normally
+      if (window.scrollY > 0 && e.deltaY < 0) return;
+
+      // Otherwise, we are in the presentation! Prevent normal scroll.
+      e.preventDefault();
+
+      if (isAnimating) return;
+
+      if (e.deltaY > 50 && currentStep < BUFFER_STEP) {
+        // Scroll Down
+        isAnimating = true;
+        currentStep++;
+
+        if (currentStep <= TOTAL_STEPS) {
+          // Normal slide transition
+          tl.tweenTo(currentStep, { duration: 1, ease: "power2.inOut", onComplete: () => isAnimating = false });
+        } else {
+          // Reached Buffer Step. Don't animate, just absorb the scroll with an 800ms cooldown.
+          setTimeout(() => { isAnimating = false; }, 800);
+        }
+      } else if (e.deltaY < -50 && currentStep > 0) {
+        // Scroll Up
+        isAnimating = true;
+
+        if (currentStep === BUFFER_STEP) {
+          // Immediately drop back into the slide presentation without cooldown
+          currentStep--;
+          isAnimating = false;
+        } else {
+          currentStep--;
+          tl.tweenTo(currentStep, { duration: 1, ease: "power2.inOut", onComplete: () => isAnimating = false });
+        }
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+    };
 
   }, { scope: sectionRef });
 
@@ -60,6 +115,21 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     });
 
     const diveTl = gsap.timeline();
+
+    // 1. PixiJS Scene Dive
+    diveTl.to({ p: 0 }, {
+      p: 1,
+      duration: 3.0,
+      ease: 'power2.inOut',
+      onUpdate: function () {
+        const diveProgress = this.targets()[0].p;
+        // @ts-ignore
+        if (window.avatarController) {
+          // @ts-ignore
+          window.avatarController.updateDiveProgress(diveProgress);
+        }
+      }
+    }, 0);
 
     // 2. HTML Container Scale to Full Screen
     diveTl.fromTo(htmlOverlayRef.current, {
@@ -89,7 +159,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       duration: 1.0,
       ease: 'power2.inOut'
     }, 3.0); // Starts right after the dive finishes
-    
+
     // 4. Menu Fade In (Bottom Left)
     diveTl.fromTo(menuRef.current, {
       opacity: 0,
@@ -126,7 +196,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         className="absolute inset-0 w-full h-full overflow-hidden bg-black pointer-events-auto flex items-center justify-center"
       >
         {/* Avatar Scene */}
-        <div className="absolute inset-0 w-full h-full">
+        <div ref={sceneContainerRef} className="absolute inset-0 w-full h-full">
           {children}
         </div>
 
@@ -149,46 +219,65 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           </div>
         </div>
 
+        {/* Scroll Sequence Text 1 */}
+        <div ref={text1Ref} className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none" style={{ opacity: 0 }}>
+          <h2 className="text-5xl font-serif text-white tracking-tight drop-shadow-lg">
+            AI doesn't replace creativity.
+          </h2>
+        </div>
+
+        {/* Scroll Sequence Text 2 */}
+        <div ref={text2Ref} className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none" style={{ opacity: 0 }}>
+          <h2 className="text-5xl font-serif text-white tracking-tight drop-shadow-lg">
+            It gives you superpowers.
+          </h2>
+        </div>
+
         {/* Renaissance Edition Overlay Menu */}
         <div
           ref={menuOverlayRef}
-          className="absolute inset-0 pointer-events-none z-30 flex items-center justify-center p-12"
+          className="absolute inset-0 pointer-events-none z-30 flex items-center justify-center"
         >
-          <div className="relative w-full h-full max-w-7xl max-h-[90vh] border border-white/30 p-12 flex flex-col pointer-events-none">
+          <div className="relative w-[30vw] h-[60vh] max-w-6xl border-2 border-white/80 p-12 flex flex-col pointer-events-none">
             
+            {/* Blueprint Construction Lines */}
+            <div className="absolute top-[-2px] left-1/2 -translate-x-1/2 w-[100vw] h-[1px] bg-white/20"></div>
+            <div className="absolute bottom-[-2px] left-1/2 -translate-x-1/2 w-[100vw] h-[1px] bg-white/20"></div>
+            <div className="absolute left-[-2px] top-1/2 -translate-y-1/2 h-[100vh] w-[1px] bg-white/20"></div>
+            <div className="absolute right-[-2px] top-1/2 -translate-y-1/2 h-[100vh] w-[1px] bg-white/20"></div>
+
             {/* Header */}
             <div className="text-white">
-              <h1 className="text-7xl font-bold tracking-tighter leading-[0.9]">
+              <h1 className="text-6xl font-bold tracking-tighter leading-[0.9]">
                 The<br/>
-                Ren<span className="italic font-serif font-medium">ai</span>ssance<br/>
-                Edition
+                Imperial<br/>
+                C<span className="italic font-serif font-medium">on</span>quest
               </h1>
             </div>
 
-            {/* Middle Text */}
-            <div className="mt-24 text-white/90">
-              <p className="text-2xl font-serif max-w-sm leading-tight">
-                A new world of commerce.<br/>
-                150+ product updates.
-              </p>
-            </div>
+            {/* Menu List and Text */}
+            <div className="mt-auto pointer-events-auto w-full">
+              <div className="mb-6 text-white/90">
+                <p className="text-xl font-serif font-light max-w-sm leading-tight">
+                  A new world of commerce.<br/>
+                  150+ product updates.
+                </p>
+              </div>
 
-            {/* Menu List */}
-            <div className="mt-auto pointer-events-auto">
-              <ul className="flex flex-col gap-1 w-fit">
+              <ul className="flex flex-col gap-1 w-full">
                 {menuItems.map((item, i) => (
-                  <li key={i} className="flex items-center justify-between gap-12 group cursor-pointer" onClick={handlePlayClick}>
-                    <span className="text-white text-3xl font-bold tracking-tight group-hover:text-white/70 transition-colors">
+                  <li key={i} className="flex items-center justify-between group cursor-pointer" onClick={handlePlayClick}>
+                    <span className="text-white text-xl font-bold tracking-tight group-hover:text-white/70 transition-colors">
                       {item.name}
                     </span>
-                    <span className="text-white/60 font-serif text-lg">
+                    <span className="text-white/60 font-serif text-sm">
                       {item.numeral}
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
-            
+
           </div>
         </div>
 
