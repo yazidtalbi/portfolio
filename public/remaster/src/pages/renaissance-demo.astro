@@ -1,0 +1,48 @@
+---
+import RenaissanceScroll from '../components/RenaissanceScroll';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#120906" />
+    <title>Renaissance scroll animation</title>
+    <link rel="preload" as="image" href="/renaissance/background.webp" fetchpriority="high" />
+  </head>
+  <body>
+    <RenaissanceScroll client:load fit="cover" scrollVh={320} />
+
+    <section class="after-animation">
+      <p>Continue into the portfolio.</p>
+    </section>
+  </body>
+</html>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    background: #f4efe7;
+  }
+
+  body {
+    min-width: 320px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .after-animation {
+    display: grid;
+    min-height: 100svh;
+    padding: 3rem;
+    place-items: center;
+    color: #281810;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 6vw, 6rem);
+    text-align: center;
+  }
+</style>

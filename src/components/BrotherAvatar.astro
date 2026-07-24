@@ -1,0 +1,760 @@
+---
+
+---
+
+<div
+  class="relative w-full h-screen flex justify-center items-center overflow-hidden bg-black"
+>
+  <div
+    id="pixi-container"
+    class="absolute inset-0 w-full h-full flex justify-center items-center"
+  >
+    <!-- PixiJS canvas will be injected here -->
+  </div>
+</div>
+
+<script>
+  import * as PIXI from "pixi.js";
+  import { getProject, types } from "@theatre/core";
+  import studio from "@theatre/studio";
+
+  // Toggle this to false when you want to hide the editor in production
+  const ENABLE_STUDIO = true;
+
+  if (ENABLE_STUDIO) {
+    studio.initialize();
+    
+    // Add a timeline scrubber slider when studio is enabled
+    setTimeout(() => {
+        const sliderContainer = document.createElement('div');
+        sliderContainer.style.position = 'fixed';
+        sliderContainer.style.bottom = '20px';
+        sliderContainer.style.left = '50%';
+        sliderContainer.style.transform = 'translateX(-50%)';
+        sliderContainer.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        sliderContainer.style.padding = '20px';
+        sliderContainer.style.borderRadius = '10px';
+        sliderContainer.style.color = 'white';
+        sliderContainer.style.zIndex = '99999';
+        sliderContainer.style.fontFamily = 'monospace';
+        
+        sliderContainer.innerHTML = `
+          <div style="margin-bottom: 10px; font-weight: bold;">Dive-In Timeline (Manual Scrub)</div>
+          <input type="range" id="diveSlider" min="0" max="1" step="0.01" value="0" style="width: 300px;">
+        `;
+        document.body.appendChild(sliderContainer);
+        
+        document.getElementById('diveSlider').addEventListener('input', (e) => {
+          if (window.avatarController) {
+            window.avatarController.updateDiveProgress(parseFloat(e.target.value));
+          }
+        });
+    }, 1000); // Wait for DOM
+  }
+
+  // Load the project with the config (no saved state initially)
+  const projectConfig = {};
+  const project = getProject("Brother Project", projectConfig);
+  const sheet = project.sheet("Brother Timeline");
+
+  // Define the animatable object for all 8 layers
+  const avatarObj = sheet.object("Brother Properties", {
+    scale: types.number(1.0, { range: [0.1, 2.0] }),
+    speed: types.number(0.02, { range: [0, 0.1] }),
+    intensity: types.number(15, { range: [0, 50] }),
+
+    bodyFps: types.number(12, { range: [0, 60] }),
+    headFps: types.number(12, { range: [0, 60] }),
+    handFps: types.number(12, { range: [0, 60] }),
+
+    // Body Properties (Native 2305x1163, scaling down to fit 1448 background)
+    bodyScale: types.number(0.62, { range: [0.1, 2.0] }),
+    bodyX: types.number(-150, { range: [-1000, 1000] }),
+    bodyY: types.number(250, { range: [-1000, 1000] }),
+
+    // Head Properties
+    headScale: types.number(0.62, { range: [0.1, 2.0] }),
+    headX: types.number(715, { range: [-2000, 2000] }),
+    headY: types.number(400, { range: [-2000, 2000] }),
+    headRotation: types.number(0, { range: [-Math.PI, Math.PI] }),
+
+    // Hand Properties
+    handScale: types.number(0.62, { range: [0.1, 2.0] }),
+    handX: types.number(1215, { range: [-2000, 2000] }),
+    handY: types.number(505, { range: [-2000, 2000] }),
+    handRotation: types.number(0, { range: [-Math.PI, Math.PI] }),
+
+    // Environment Layer Scales
+    skyScale: types.number(1.0, { range: [0.1, 5.0] }),
+    deskScale: types.number(1.0, { range: [0.1, 5.0] }),
+    curtainScale: types.number(1.0, { range: [0.1, 5.0] }),
+    pcScale: types.number(0.8, { range: [0.1, 5.0] }),
+    planScale: types.number(0.8, { range: [0.1, 5.0] }),
+
+    // Environment Layer X Offsets
+    skyX: types.number(0.0, { range: [-1000, 1000] }),
+    deskX: types.number(0.0, { range: [-1000, 1000] }),
+    curtainX: types.number(0.0, { range: [-1000, 1000] }),
+    pcX: types.number(-400, { range: [-1000, 1000] }),
+    planX: types.number(400, { range: [-1000, 1000] }),
+
+    // Environment Layer Y Offsets
+    skyY: types.number(0.0, { range: [-1000, 1000] }),
+    deskY: types.number(0.0, { range: [-1000, 1000] }),
+    curtainY: types.number(-250, { range: [-1000, 1000] }),
+    pcY: types.number(100, { range: [-1000, 1000] }),
+    planY: types.number(100, { range: [-1000, 1000] }),
+
+    // PC Puppet Warp (End State)
+    pcWarpTLX: types.number(0, { range: [-1000, 1000] }),
+    pcWarpTLY: types.number(0, { range: [-1000, 1000] }),
+    pcWarpTRX: types.number(0, { range: [-1000, 1000] }),
+    pcWarpTRY: types.number(0, { range: [-1000, 1000] }),
+    pcWarpBLX: types.number(0, { range: [-1000, 1000] }),
+    pcWarpBLY: types.number(0, { range: [-1000, 1000] }),
+    pcWarpBRX: types.number(0, { range: [-1000, 1000] }),
+    pcWarpBRY: types.number(0, { range: [-1000, 1000] }),
+  });
+
+  async function initPixi() {
+    const container = document.getElementById("pixi-container");
+    if (!container || container.querySelector("canvas")) return;
+
+    // Setup Canvas and Application to fill screen
+    const app = new PIXI.Application({
+      resizeTo: window,
+      backgroundAlpha: 0,
+      resolution: window.devicePixelRatio || 1,
+    });
+
+    container.appendChild(app.view);
+
+    const assetUrls = {
+      sky: "/assets/brother/sky.png",
+      desk: "/assets/brother/ionicdesk.png",
+      curtain: "/assets/brother/curtain.png",
+      pc: "/assets/brother/pc.png",
+      plan: "/assets/brother/plan.png",
+      head: "/assets/brother/head.png",
+      body: "/assets/brother/body.png",
+      hand: "/assets/brother/hand.png",
+    };
+
+    try {
+      for (const [key, url] of Object.entries(assetUrls)) {
+        PIXI.Assets.add(key, url);
+      }
+
+      const resources = await PIXI.Assets.load(Object.keys(assetUrls));
+      const pixiContainer = new PIXI.Container();
+      app.stage.addChild(pixiContainer);
+
+      const bodyTexture = resources.body;
+      if (!bodyTexture) throw new Error("Body texture failed to load.");
+
+      const plane = new PIXI.SimplePlane(bodyTexture, 10, 10);
+      const bodyVertices = plane.geometry.getBuffer("aVertexPosition");
+      const initialVertices = new Float32Array(bodyVertices.data);
+      plane.x = 0;
+      plane.y = 0;
+
+      const hand = new PIXI.Sprite(resources.hand);
+      hand.anchor.set(0.5);
+
+      const head = new PIXI.Sprite(resources.head);
+      head.anchor.set(0.5, 1);
+
+      const sky = new PIXI.Sprite(resources.sky);
+      sky.anchor.set(0.5);
+
+      const desk = new PIXI.Sprite(resources.desk);
+      desk.anchor.set(0.5);
+
+      const curtainTexture = resources.curtain;
+      const curtain = new PIXI.SimplePlane(curtainTexture, 20, 10);
+      const curtainVertices = curtain.geometry.getBuffer("aVertexPosition");
+      const initialCurtainVertices = new Float32Array(curtainVertices.data);
+      curtain.x = 0;
+      curtain.y = 0;
+
+      const pcTexture = resources.pc;
+      const pc = new PIXI.SimplePlane(pcTexture, 2, 2);
+      const pcVertices = pc.geometry.getBuffer('aVertexPosition');
+      const initialPcVertices = new Float32Array(pcVertices.data);
+      pc.x = 0;
+      pc.y = 0;
+
+      const plan = new PIXI.Sprite(resources.plan);
+      plan.anchor.set(0.5);
+
+      // Add children in Z-index order (back to front)
+      pixiContainer.addChild(sky);
+      pixiContainer.addChild(desk);
+      pixiContainer.addChild(curtain);
+      pixiContainer.addChild(pc);
+      pixiContainer.addChild(plan);
+
+      // Avatar container (allows us to scale and blur the whole character at once during the dive)
+      const avatarContainer = new PIXI.Container();
+      avatarContainer.addChild(head);
+      avatarContainer.addChild(hand);
+      avatarContainer.addChild(plane); // Body in front of head and hand
+      pixiContainer.addChild(avatarContainer);
+      
+      const diveBlurFilter = new PIXI.BlurFilter();
+      diveBlurFilter.blur = 0;
+      avatarContainer.filters = [diveBlurFilter];
+      
+      // Global controller for React GSAP to talk to PixiJS
+      window.avatarController = {
+        diveProgress: 0,
+        updateDiveProgress: function(progress) {
+          this.diveProgress = Math.max(0, Math.min(1, progress));
+        }
+      };
+      const uiPanel = document.createElement("div");
+      uiPanel.style.position = "fixed";
+      uiPanel.style.top = "20px";
+      uiPanel.style.right = "20px";
+      uiPanel.style.backgroundColor = "rgba(0,0,0,0.8)";
+      uiPanel.style.color = "#00FF00";
+      uiPanel.style.padding = "15px";
+      uiPanel.style.fontFamily = "monospace";
+      uiPanel.style.fontSize = "14px";
+      uiPanel.style.zIndex = "9999";
+      uiPanel.style.borderRadius = "8px";
+      uiPanel.style.pointerEvents = "none";
+      uiPanel.innerHTML =
+        "Hold SHIFT to drag layers<br>Values will appear here.";
+      document.body.appendChild(uiPanel);
+
+      // Animation variables
+      let currentConfig = avatarObj.value;
+
+      // Base Positions
+      let headBaseX = 0,
+        headBaseY = 0;
+      let handBaseX = 0,
+        handBaseY = 0;
+      let bodyBaseX = 0,
+        bodyBaseY = 0;
+      let skyBaseX = 0,
+        skyBaseY = 0;
+      let deskBaseX = 0,
+        deskBaseY = 0;
+      let curtainBaseX = 0,
+        curtainBaseY = 0;
+      let pcBaseX = 0,
+        pcBaseY = 0;
+      let planBaseX = 0,
+        planBaseY = 0;
+
+      let bodyTime = 0,
+        headTime = 0,
+        handTime = 0;
+      let bodyAccum = 0,
+        headAccum = 0,
+        handAccum = 0;
+
+      // Mouse Parallax variables
+      let targetMouseX = 0;
+      let targetMouseY = 0;
+      let currentMouseX = 0;
+      let currentMouseY = 0;
+
+      let isShiftDown = false;
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Shift") isShiftDown = true;
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "Shift") isShiftDown = false;
+      });
+
+      // Drag and Drop Logic
+      let draggedSprite = null;
+      let dragOffset = { x: 0, y: 0 };
+      const draggables = [
+        { sprite: sky, name: "sky" },
+        { sprite: desk, name: "desk" },
+        { sprite: curtain, name: "curtain" },
+        { sprite: pc, name: "pc" },
+        { sprite: plan, name: "plan" },
+        { sprite: head, name: "head" },
+        { sprite: hand, name: "hand" },
+        { sprite: plane, name: "body" }, // plane is body
+      ];
+
+      draggables.forEach((item) => {
+        item.sprite.eventMode = "static";
+        item.sprite.cursor = "grab";
+        item.sprite.on("pointerdown", (e) => {
+          if (!isShiftDown) return;
+          draggedSprite = item;
+          const local = e.data.getLocalPosition(pixiContainer);
+          dragOffset.x = item.sprite.x - local.x;
+          dragOffset.y = item.sprite.y - local.y;
+          app.stage.eventMode = "static";
+        });
+      });
+
+      app.stage.on("pointerup", (e) => {
+        if (draggedSprite && isShiftDown) {
+          const name = draggedSprite.name;
+          let configX = 0;
+          let configY = 0;
+
+          if (name === "body") {
+            configX = bodyBaseX;
+            configY = bodyBaseY;
+          } else if (name === "head") {
+            configX = headBaseX;
+            configY = headBaseY;
+          } else if (name === "hand") {
+            configX = handBaseX;
+            configY = handBaseY;
+          } else if (name === "sky") {
+            configX = skyBaseX;
+            configY = skyBaseY;
+          } else if (name === "desk") {
+            configX = deskBaseX;
+            configY = deskBaseY;
+          } else if (name === "curtain") {
+            configX = curtainBaseX;
+            configY = curtainBaseY;
+          } else if (name === "pc") {
+            configX = pcBaseX;
+            configY = pcBaseY;
+          } else if (name === "plan") {
+            configX = planBaseX;
+            configY = planBaseY;
+          }
+
+          // Automatically save the new coordinates into the Theatre.js state!
+          if (ENABLE_STUDIO && studio) {
+            studio.transaction(({ set }) => {
+              set(avatarObj.props[name + "X"], configX);
+              set(avatarObj.props[name + "Y"], configY);
+            });
+          }
+        }
+        draggedSprite = null;
+        app.stage.eventMode = "auto";
+      });
+      app.stage.on("pointerupoutside", () => {
+        draggedSprite = null;
+        app.stage.eventMode = "auto";
+      });
+
+      app.stage.on("pointermove", (e) => {
+        if (draggedSprite && isShiftDown) {
+          const local = e.data.getLocalPosition(pixiContainer);
+          const newX = local.x + dragOffset.x;
+          const newY = local.y + dragOffset.y;
+
+          const bodyW = bodyTexture.width;
+          const bodyH = bodyTexture.height;
+
+          // Recalculate parallax offsets for the drag math
+          const skyPx = currentMouseX * -10;
+          const skyPy = currentMouseY * -10;
+          const deskPx = currentMouseX * -20;
+          const deskPy = currentMouseY * -20;
+          const curtainPx = currentMouseX * -25;
+          const curtainPy = currentMouseY * -25;
+          const pcPx = currentMouseX * -30;
+          const pcPy = currentMouseY * -30;
+          const planPx = currentMouseX * -35;
+          const planPy = currentMouseY * -35;
+          const bodyPx = currentMouseX * -45;
+          const bodyPy = currentMouseY * -45;
+          const headPx = currentMouseX * -70;
+          const headPy = currentMouseY * -70;
+          const handPx = currentMouseX * -120;
+          const handPy = currentMouseY * -120;
+
+          let newConfigX = 0;
+          let newConfigY = 0;
+
+          if (draggedSprite.name === "body") {
+            bodyBaseX = newX + (bodyW * currentConfig.bodyScale) / 2 - bodyPx;
+            bodyBaseY = newY + (bodyH * currentConfig.bodyScale) / 2 - bodyPy;
+            newConfigX = bodyBaseX;
+            newConfigY = bodyBaseY;
+          } else if (draggedSprite.name === "head") {
+            headBaseX = newX - headPx;
+            headBaseY = newY - headPy; // Ignoring ambient scan for simplicity
+            newConfigX = headBaseX;
+            newConfigY = headBaseY;
+          } else if (draggedSprite.name === "hand") {
+            handBaseX = newX - handPx;
+            handBaseY = newY - handPy;
+            newConfigX = handBaseX;
+            newConfigY = handBaseY;
+          } else if (draggedSprite.name === "sky") {
+            skyBaseX = newX - skyPx;
+            skyBaseY = newY - skyPy;
+            newConfigX = skyBaseX;
+            newConfigY = skyBaseY;
+          } else if (draggedSprite.name === "desk") {
+            deskBaseX = newX - deskPx;
+            deskBaseY = newY - deskPy;
+            newConfigX = deskBaseX;
+            newConfigY = deskBaseY;
+          } else if (draggedSprite.name === "curtain") {
+            curtainBaseX =
+              newX +
+              (curtainTexture.width * currentConfig.curtainScale) / 2 -
+              curtainPx;
+            curtainBaseY =
+              newY +
+              (curtainTexture.height * currentConfig.curtainScale) / 2 -
+              curtainPy;
+            newConfigX = curtainBaseX;
+            newConfigY = curtainBaseY;
+          } else if (draggedSprite.name === "pc") {
+            pcBaseX = newX + (pcTexture.width * currentConfig.pcScale) / 2 - pcPx;
+            pcBaseY = newY + (pcTexture.height * currentConfig.pcScale) / 2 - pcPy;
+            newConfigX = pcBaseX;
+            newConfigY = pcBaseY;
+          } else if (draggedSprite.name === "plan") {
+            planBaseX = newX - planPx;
+            planBaseY = newY - planPy;
+            newConfigX = planBaseX;
+            newConfigY = planBaseY;
+          }
+
+          uiPanel.innerHTML = `<b>Layer: ${draggedSprite.name}</b><br>${draggedSprite.name}X: ${newConfigX.toFixed(3)}<br>${draggedSprite.name}Y: ${newConfigY.toFixed(3)}<br><span style="color:#00FF00; font-size:11px;">(Auto-saving to Theatre...)</span>`;
+        }
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (draggedSprite) return; // Don't update parallax mouse while dragging
+        // Normalize mouse coordinates from -0.5 to +0.5
+        targetMouseX = e.clientX / window.innerWidth - 0.5;
+        targetMouseY = e.clientY / window.innerHeight - 0.5;
+      });
+
+      // Subscribe to Theatre.js changes
+      avatarObj.onValuesChange((config) => {
+        currentConfig = config;
+
+        plane.scale.set(config.bodyScale);
+        head.scale.set(config.headScale);
+        hand.scale.set(config.handScale);
+
+        sky.scale.set(config.skyScale);
+        desk.scale.set(config.deskScale);
+        curtain.scale.set(config.curtainScale);
+        pc.scale.set(config.pcScale);
+        plan.scale.set(config.planScale);
+
+        hand.rotation = config.handRotation;
+
+        const bodyW = bodyTexture.width;
+        const bodyH = bodyTexture.height;
+
+        // Store base positions for the ticker
+        // The plane renders from top-left, so we offset by half the texture width/height in the ticker, but the config X/Y maps 1:1 to the center point
+        bodyBaseX = config.bodyX;
+        bodyBaseY = config.bodyY;
+
+        headBaseX = config.headX;
+        headBaseY = config.headY;
+
+        handBaseX = config.handX;
+        handBaseY = config.handY;
+
+        skyBaseX = config.skyX;
+        skyBaseY = config.skyY;
+
+        deskBaseX = config.deskX;
+        deskBaseY = config.deskY;
+
+        curtainBaseX = config.curtainX;
+        curtainBaseY = config.curtainY;
+
+        pcBaseX = config.pcX;
+        pcBaseY = config.pcY;
+
+        planBaseX = config.planX;
+        planBaseY = config.planY;
+
+        // The actual images have transparent padding from Figma, so we use a smaller "logical" bounds to calculate the cover scale to ensure it zooms in enough to hide the transparent edges
+        const logicalBaseWidth = 1100;
+        const logicalBaseHeight = 800;
+
+        // Calculate "cover" scale with a bleed margin to hide edges during parallax/drift
+        const bleed = 300;
+        const scaleX = (app.screen.width + bleed) / logicalBaseWidth;
+        const scaleY = (app.screen.height + bleed) / logicalBaseHeight;
+        const coverScale = Math.max(scaleX, scaleY);
+        const finalScale = coverScale * config.scale;
+
+        pixiContainer.scale.set(finalScale);
+
+        // Center the container so 0,0 is exactly the middle of the screen
+        pixiContainer.x = app.screen.width / 2;
+        pixiContainer.y = app.screen.height / 2;
+      });
+
+      // Handle window resize centering
+      window.addEventListener("resize", () => {
+        const logicalBaseWidth = 1100;
+        const logicalBaseHeight = 800;
+        const bleed = 300;
+        const scaleX = (app.screen.width + bleed) / logicalBaseWidth;
+        const scaleY = (app.screen.height + bleed) / logicalBaseHeight;
+        const coverScale = Math.max(scaleX, scaleY);
+        const finalScale = coverScale * currentConfig.scale;
+
+        pixiContainer.scale.set(finalScale);
+        pixiContainer.x = app.screen.width / 2;
+        pixiContainer.y = app.screen.height / 2;
+      });
+
+      const advancePart = (fps, accumulator, timeVar, delta) => {
+        if (fps > 0) {
+          accumulator += app.ticker.elapsedMS;
+          const msPerFrame = 1000 / fps;
+          if (accumulator >= msPerFrame) {
+            const framesToAdvance = Math.floor(accumulator / msPerFrame);
+            accumulator -= framesToAdvance * msPerFrame;
+            const expectedDeltas = framesToAdvance * (msPerFrame / 16.66);
+            timeVar += expectedDeltas * currentConfig.speed;
+            return {
+              shouldUpdate: true,
+              newAccumulator: accumulator,
+              newTime: timeVar,
+            };
+          }
+          return {
+            shouldUpdate: false,
+            newAccumulator: accumulator,
+            newTime: timeVar,
+          };
+        } else {
+          timeVar += delta * currentConfig.speed;
+          return {
+            shouldUpdate: true,
+            newAccumulator: accumulator,
+            newTime: timeVar,
+          };
+        }
+      };
+
+      let headAmbientX = 0;
+      let headAmbientY = 0;
+      let headAmbientRot = 0;
+      let handAmbientX = 0;
+      let handAmbientY = 0;
+
+      // The main tick loop
+      app.ticker.add((delta) => {
+        currentMouseX += (targetMouseX - currentMouseX) * 0.05;
+        currentMouseY += (targetMouseY - currentMouseY) * 0.05;
+
+        // Parallax multipliers (depth illusion)
+        const skyPx = currentMouseX * -10;
+        const skyPy = currentMouseY * -10;
+
+        const deskPx = currentMouseX * -25;
+        const deskPy = currentMouseY * -25;
+
+        const curtainPx = currentMouseX * -25;
+        const curtainPy = currentMouseY * -25;
+
+        const pcPx = currentMouseX * -25;
+        const pcPy = currentMouseY * -25;
+
+        const planPx = currentMouseX * -35;
+        const planPy = currentMouseY * -35;
+
+        const bodyPx = currentMouseX * -45;
+        const bodyPy = currentMouseY * -45;
+
+        const headPx = currentMouseX * -55;
+        // Lock the vertical parallax of the head to the body so the neck doesn't detach
+        const headPy = currentMouseY * -45;
+
+        const handPx = currentMouseX * -50;
+        const handPy = currentMouseY * -50;
+
+        // Continuous slow sky drift (using smooth 60fps delta instead of choppy bodyTime)
+        if (typeof window.globalTime === "undefined") window.globalTime = 0;
+        window.globalTime += delta * 0.01;
+
+        const skyDriftX = Math.sin(window.globalTime * 0.5) * 150;
+        const skyDriftY = Math.cos(window.globalTime * 0.3) * 50;
+
+        const p = window.avatarController ? window.avatarController.diveProgress : 0;
+        
+        // --- DIVE IN SCALING ---
+        const bgScale = 1 + (p * 0.5);
+        sky.scale.set(currentConfig.skyScale * bgScale);
+        curtain.scale.set(currentConfig.curtainScale * bgScale);
+        plan.scale.set(currentConfig.planScale * bgScale);
+        
+        const monitorScale = 1 + (p * 3.5);
+        pc.scale.set(currentConfig.pcScale * monitorScale);
+        desk.scale.set(currentConfig.deskScale * monitorScale);
+        
+        const avatarScale = 1 + (p * 4.0);
+        avatarContainer.scale.set(avatarScale);
+        avatarContainer.x = p * 2500; // slide him out to the right much faster
+        avatarContainer.y = p * 1200; // slide him down
+        diveBlurFilter.blur = p * 20;
+
+        // Apply environment parallax globally
+        sky.position.set(skyBaseX + skyPx + skyDriftX, skyBaseY + skyPy + skyDriftY);
+        const scaledCurtainW =
+          curtain.texture.width * currentConfig.curtainScale;
+        const scaledCurtainH =
+          curtain.texture.height * currentConfig.curtainScale;
+        curtain.x = curtainBaseX - scaledCurtainW / 2 + curtainPx;
+        curtain.y = curtainBaseY - scaledCurtainH / 2 + curtainPy;
+
+        // Simulate wind deformation on the curtain
+        const windSpeed = window.globalTime * 2.5;
+        for (let i = 0; i < curtainVertices.data.length; i += 2) {
+          const initialX = initialCurtainVertices[i];
+          const initialY = initialCurtainVertices[i + 1];
+
+          // The curtain is pinned at the top (yProgress = 0) and blows freely at the bottom (yProgress = 1)
+          const yProgress = initialY / curtain.texture.height;
+          // Combine X and Y sine waves for a rippling fabric effect
+          const windEffect =
+            Math.sin(windSpeed + initialX * 0.005 + initialY * 0.01) *
+            45 *
+            yProgress;
+
+          curtainVertices.data[i] = initialX + windEffect;
+        }
+        curtainVertices.update();
+        
+        // Apply PC Warp based on diveProgress
+        pcVertices.data[0] = initialPcVertices[0] + (currentConfig.pcWarpTLX * p);
+        pcVertices.data[1] = initialPcVertices[1] + (currentConfig.pcWarpTLY * p);
+        pcVertices.data[2] = initialPcVertices[2] + (currentConfig.pcWarpTRX * p);
+        pcVertices.data[3] = initialPcVertices[3] + (currentConfig.pcWarpTRY * p);
+        pcVertices.data[4] = initialPcVertices[4] + (currentConfig.pcWarpBLX * p);
+        pcVertices.data[5] = initialPcVertices[5] + (currentConfig.pcWarpBLY * p);
+        pcVertices.data[6] = initialPcVertices[6] + (currentConfig.pcWarpBRX * p);
+        pcVertices.data[7] = initialPcVertices[7] + (currentConfig.pcWarpBRY * p);
+        pcVertices.update();
+        
+        // Interpolate PC and Desk position using a focal zoom so they physically stay attached
+        const focalX = pcBaseX + pcPx;
+        const focalY = pcBaseY + pcPy;
+        const currentFocalX = focalX * (1 - p); // Slides toward 0,0
+        const currentFocalY = focalY * (1 - p);
+        
+        const scaledPcW = pc.texture.width * currentConfig.pcScale * monitorScale;
+        const scaledPcH = pc.texture.height * currentConfig.pcScale * monitorScale;
+        pc.position.set(currentFocalX - (scaledPcW / 2), currentFocalY - (scaledPcH / 2));
+        
+        // Desk distance from focal point must scale by monitorScale to stay physically attached
+        const deskStartX = deskBaseX + deskPx;
+        const deskStartY = deskBaseY + deskPy;
+        desk.position.set(
+          currentFocalX + ((deskStartX - focalX) * monitorScale),
+          currentFocalY + ((deskStartY - focalY) * monitorScale)
+        );
+        
+        // Slide the plan out of the way to the right
+        plan.position.set(planBaseX + planPx + (p * 1500), planBaseY + planPy);
+
+        // Apply body parallax globally
+        // The plane draws from the top-left, so we offset by half the scaled dimensions to make config.bodyX/Y the exact center
+        const scaledBodyW = plane.texture.width * currentConfig.bodyScale;
+        const scaledBodyH = plane.texture.height * currentConfig.bodyScale;
+        plane.x = bodyBaseX - scaledBodyW / 2 + bodyPx;
+        plane.y = bodyBaseY - scaledBodyH / 2 + bodyPy;
+
+        const bodyRes = advancePart(
+          currentConfig.bodyFps,
+          bodyAccum,
+          bodyTime,
+          delta,
+        );
+        bodyAccum = bodyRes.newAccumulator;
+        bodyTime = bodyRes.newTime;
+
+        const headRes = advancePart(
+          currentConfig.headFps,
+          headAccum,
+          headTime,
+          delta,
+        );
+        headAccum = headRes.newAccumulator;
+        headTime = headRes.newTime;
+
+        const handRes = advancePart(
+          currentConfig.handFps,
+          handAccum,
+          handTime,
+          delta,
+        );
+        handAccum = handRes.newAccumulator;
+        handTime = handRes.newTime;
+
+        if (bodyRes.shouldUpdate) {
+          const expansion = Math.sin(bodyTime) * currentConfig.intensity;
+          for (let i = 0; i < bodyVertices.data.length; i += 2) {
+            const initialX = initialVertices[i];
+            const initialY = initialVertices[i + 1];
+
+            // Assume similar chest deformation logic, mapping right-side expansion
+            const xProgress = initialX / plane.texture.width;
+            const movementWeight = 0.15 + xProgress * 0.85;
+
+            bodyVertices.data[i] = initialX + expansion * movementWeight;
+            bodyVertices.data[i + 1] =
+              initialY - expansion * 0.3 * movementWeight;
+          }
+          bodyVertices.update();
+        }
+
+        if (headRes.shouldUpdate) {
+          const breathingExpansion =
+            Math.sin(bodyTime) * currentConfig.intensity;
+          const scanTime = headTime * 0.05;
+          headAmbientX = Math.sin(scanTime) * 5;
+          // Substantially reduce the vertical breathing bob so it doesn't look like heaving
+          headAmbientY =
+            -(breathingExpansion * 0.15) + Math.cos(scanTime * 0.6) * 2;
+          // Reduce the breathing rotation
+          headAmbientRot = breathingExpansion * 0.0005 + headAmbientX * 0.001;
+        }
+
+        if (handRes.shouldUpdate) {
+          handAmbientX = Math.sin(handTime * 0.2) * 15;
+          handAmbientY = Math.cos(handTime * 0.3) * 10;
+        }
+
+        // Apply every frame for smooth 60fps parallax and instant drag-and-drop response!
+        head.position.set(
+          headBaseX + headPx + headAmbientX,
+          headBaseY + headPy + headAmbientY,
+        );
+        head.rotation = currentConfig.headRotation + headAmbientRot;
+
+        hand.position.set(
+          handBaseX + handPx + handAmbientX,
+          handBaseY + handPy + handAmbientY,
+        );
+      });
+    } catch (error) {
+      console.error("PixiJS Initialization Error:", error);
+    }
+  }
+
+  initPixi();
+</script>
+
+<style>
+  #pixi-container canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>

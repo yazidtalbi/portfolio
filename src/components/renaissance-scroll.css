@@ -1,0 +1,136 @@
+.renaissance-scroll {
+  --renaissance-scroll-height: 320svh;
+  --renaissance-object-fit: cover;
+  position: relative;
+  height: var(--renaissance-scroll-height);
+  contain: layout paint;
+  pointer-events: none; /* Let clicks pass through to the hero section behind it before it expands */
+}
+
+.renaissance-scroll__sticky {
+  position: sticky;
+  inset-block-start: 0;
+  display: grid;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  place-items: center;
+  isolation: isolate;
+  background: #120906;
+  pointer-events: auto; /* Re-enable pointer events for the visible container */
+}
+
+.renaissance-scroll__ambient,
+.renaissance-scroll__scene,
+.renaissance-scroll__moving-layer,
+.renaissance-scroll__finish {
+  position: absolute;
+  inset: 0;
+}
+
+.renaissance-scroll__ambient {
+  z-index: -2;
+  overflow: hidden;
+  background: #120906;
+}
+
+.renaissance-scroll__ambient::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    radial-gradient(circle at 51% 43%, transparent 20%, rgb(14 6 4 / 20%) 72%),
+    linear-gradient(rgb(21 7 4 / 4%), rgb(9 4 3 / 18%));
+}
+
+.renaissance-scroll__ambient > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(34px) saturate(0.9) brightness(0.58);
+  transform: scale(1.12);
+}
+
+.renaissance-scroll__scene {
+  z-index: 0;
+  overflow: hidden;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.renaissance-scroll__layer,
+.renaissance-scroll__drawing {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.renaissance-scroll__layer {
+  object-fit: var(--renaissance-object-fit);
+  object-position: 50% 50%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.renaissance-scroll__background {
+  z-index: 0;
+}
+
+.renaissance-scroll__moving-layer {
+  z-index: 2;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.renaissance-scroll__eyelid {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.renaissance-scroll__drawing {
+  z-index: 1;
+  overflow: visible;
+  object-fit: var(--renaissance-object-fit);
+}
+
+.renaissance-scroll__drawing path {
+  fill: none;
+  stroke: rgb(92 60 41 / 72%);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.renaissance-scroll__finish {
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 55% 46%, transparent 43%, rgb(30 10 5 / 11%) 100%),
+    linear-gradient(180deg, rgb(255 222 187 / 2%), rgb(67 24 12 / 5%));
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .renaissance-scroll {
+    height: 100svh;
+  }
+
+  .renaissance-scroll__sticky {
+    position: relative;
+  }
+}
+
+@media (max-width: 700px) {
+  .renaissance-scroll {
+    --renaissance-scroll-height: 240svh;
+  }
+
+  .renaissance-scroll__ambient > img {
+    filter: blur(24px) saturate(0.9) brightness(0.54);
+  }
+}

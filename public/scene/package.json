@@ -1,0 +1,39 @@
+{
+  "name": "renaissance-r3f-scene",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "models:generate": "python scripts/generate-placeholder-models.py",
+    "models:optimize": "mkdir -p public/models/optimized && for file in public/models/*.glb; do gltf-transform optimize \"$file\" \"public/models/optimized/$(basename \"$file\")\" --compress meshopt; done"
+  },
+  "dependencies": {
+    "@astrojs/react": "4.4.0",
+    "@react-three/drei": "9.122.0",
+    "@react-three/fiber": "8.18.0",
+    "@react-three/postprocessing": "2.19.1",
+    "@theatre/core": "0.7.2",
+    "@theatre/r3f": "0.7.2",
+    "astro": "5.13.5",
+    "postprocessing": "6.36.6",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.4",
+    "@gltf-transform/cli": "4.1.1",
+    "@theatre/studio": "0.7.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "npm@10.9.2"
+}

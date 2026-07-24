@@ -184,7 +184,7 @@ export function ProjectCarousel({ images, title }) {
                         userSelect: 'none',
                         pointerEvents: 'none'
                       }}
-                      loading="eager" // Load immediately to help height calculation
+                      loading="lazy"
                       onError={(e) => {
                         e.currentTarget.src = 'https://placehold.co/600x400?text=Image+Not+Found';
                       }}

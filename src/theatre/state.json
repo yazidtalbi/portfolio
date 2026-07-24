@@ -1,0 +1,168 @@
+{
+  "sheetsById": {
+    "Main": {
+      "staticOverrides": {
+        "byObject": {
+          "Camera": {
+            "x": 0,
+            "y": 1.55,
+            "z": 7.1,
+            "targetX": 0,
+            "targetY": 0.82,
+            "targetZ": 0,
+            "fov": 46
+          },
+          "Character": {
+            "headTurn": 1.22,
+            "armReach": 0,
+            "bodyTurn": 0
+          },
+          "Scene": {
+            "canopyEnergy": 0.35,
+            "screenGlow": 0.45,
+            "boardTilt": 0.08
+          }
+        }
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 5,
+        "type": "PositionalSequence",
+        "tracksByObject": {
+          "Camera": {
+            "trackData": {
+              "cam_x": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_x_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "cam_x_1", "position": 2.5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": -0.12 },
+                  { "id": "cam_x_2", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": 0.18 }
+                ]
+              },
+              "cam_y": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_y_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 1.55 },
+                  { "id": "cam_y_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": 1.72 }
+                ]
+              },
+              "cam_z": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_z_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 7.1 },
+                  { "id": "cam_z_1", "position": 2.6, "connectedRight": true, "handles": [0.32, 1, 0.68, 0], "value": 6.45 },
+                  { "id": "cam_z_2", "position": 5, "connectedRight": true, "handles": [0.32, 1, 0.68, 0], "value": 5.88 }
+                ]
+              },
+              "cam_tx": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_tx_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "cam_tx_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": 0.18 }
+                ]
+              },
+              "cam_ty": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_ty_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0.82 },
+                  { "id": "cam_ty_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": 1.02 }
+                ]
+              },
+              "cam_tz": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_tz_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "cam_tz_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": 0.16 }
+                ]
+              },
+              "cam_fov": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "cam_fov_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 46 },
+                  { "id": "cam_fov_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": 42 }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"x\"]": "cam_x",
+              "[\"y\"]": "cam_y",
+              "[\"z\"]": "cam_z",
+              "[\"targetX\"]": "cam_tx",
+              "[\"targetY\"]": "cam_ty",
+              "[\"targetZ\"]": "cam_tz",
+              "[\"fov\"]": "cam_fov"
+            }
+          },
+          "Character": {
+            "trackData": {
+              "char_head": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "char_head_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 1.22 },
+                  { "id": "char_head_1", "position": 1.5, "connectedRight": true, "handles": [0.38, 1, 0.62, 0], "value": 1.32 },
+                  { "id": "char_head_2", "position": 3.5, "connectedRight": true, "handles": [0.38, 1, 0.62, 0], "value": 1.12 },
+                  { "id": "char_head_3", "position": 5, "connectedRight": true, "handles": [0.38, 1, 0.62, 0], "value": 1.25 }
+                ]
+              },
+              "char_arm": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "char_arm_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "char_arm_1", "position": 2.1, "connectedRight": true, "handles": [0.25, 1, 0.75, 0], "value": 0.23 },
+                  { "id": "char_arm_2", "position": 4, "connectedRight": true, "handles": [0.25, 1, 0.75, 0], "value": 0.56 },
+                  { "id": "char_arm_3", "position": 5, "connectedRight": true, "handles": [0.25, 1, 0.75, 0], "value": 0.31 }
+                ]
+              },
+              "char_body": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "char_body_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0 },
+                  { "id": "char_body_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": -0.07 }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"headTurn\"]": "char_head",
+              "[\"armReach\"]": "char_arm",
+              "[\"bodyTurn\"]": "char_body"
+            }
+          },
+          "Scene": {
+            "trackData": {
+              "scene_canopy": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "scene_canopy_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0.35 },
+                  { "id": "scene_canopy_1", "position": 2.6, "connectedRight": true, "handles": [0.3, 1, 0.7, 0], "value": 0.78 },
+                  { "id": "scene_canopy_2", "position": 5, "connectedRight": true, "handles": [0.3, 1, 0.7, 0], "value": 0.46 }
+                ]
+              },
+              "scene_glow": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "scene_glow_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0.45 },
+                  { "id": "scene_glow_1", "position": 3, "connectedRight": true, "handles": [0.3, 1, 0.7, 0], "value": 1 },
+                  { "id": "scene_glow_2", "position": 5, "connectedRight": true, "handles": [0.3, 1, 0.7, 0], "value": 0.67 }
+                ]
+              },
+              "scene_board": {
+                "type": "BasicKeyframedTrack",
+                "keyframes": [
+                  { "id": "scene_board_0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "value": 0.08 },
+                  { "id": "scene_board_1", "position": 5, "connectedRight": true, "handles": [0.42, 1, 0.58, 0], "value": -0.04 }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"canopyEnergy\"]": "scene_canopy",
+              "[\"screenGlow\"]": "scene_glow",
+              "[\"boardTilt\"]": "scene_board"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": ["renaissance-scene-v1"]
+}

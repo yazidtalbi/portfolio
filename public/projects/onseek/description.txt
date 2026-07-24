@@ -1,0 +1,6 @@
+Project: Onseek
+Date: 2025
+Services: Brand Identity, UI/UX Design, Wireframes, User Flows
+
+Description:
+Onseek is a platform where users request items, get tailored proposals from sellers, and quickly find what they need—no negotiations, just simple, quality connections.

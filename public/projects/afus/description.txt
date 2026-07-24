@@ -1,0 +1,6 @@
+Project: Afus
+Date: 2025
+Services: Brand Identity, Mobile App Design, UI/UX Design, Design System
+
+Description:
+Afus is a digital platform dedicated to connecting Morocco's most talented artisans with the world, celebrating traditional craftsmanship through a modern, soul-infused interface.

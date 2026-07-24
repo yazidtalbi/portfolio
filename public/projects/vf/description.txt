@@ -1,0 +1,11 @@
+Project: VisitFootball
+Date: 2024
+Services: Redesign, Web Design, Wireframes, Dashboard Design, Design System, Social Media Assets
+
+Description:
+VisitFootball's platform was redesigned to connect a global network of football fans with exclusive experiences across Europe.
+
+Key Points:
+- Connect a global network of football fans
+- Offer exclusive experiences across Europe
+- Streamline the purchase flow for tickets and events
