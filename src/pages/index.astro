@@ -17,16 +17,16 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     />
     <style is:global>
       body {
-        font-family: 'Instrument Sans', sans-serif;
+        font-family: "Instrument Sans", sans-serif;
       }
       .font-sans {
-        font-family: 'Instrument Sans', sans-serif !important;
+        font-family: "Instrument Sans", sans-serif !important;
       }
       .font-serif {
-        font-family: 'Cormorant Garamond', serif !important;
+        font-family: "Cormorant Garamond", serif !important;
       }
       .font-arabic-ui {
-        font-family: 'Noto Sans Arabic', sans-serif !important;
+        font-family: "Noto Sans Arabic", sans-serif !important;
       }
       /* Subtle noise texture to match the premium paper-like background in the reference */
       .bg-noise {
@@ -79,10 +79,18 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           <a href="#" class="font-medium hover:text-black transition-colors"
             >Creative Human Data</a
           >
-          <a href="#" class="font-medium hover:text-black transition-colors">Benchmark</a>
-          <a href="#" class="font-medium hover:text-black transition-colors">Research</a>
-          <a href="#" class="font-medium hover:text-black transition-colors">Datasets</a>
-          <a href="#" class="font-medium hover:text-black transition-colors">Jobs</a>
+          <a href="#" class="font-medium hover:text-black transition-colors"
+            >Benchmark</a
+          >
+          <a href="#" class="font-medium hover:text-black transition-colors"
+            >Research</a
+          >
+          <a href="#" class="font-medium hover:text-black transition-colors"
+            >Datasets</a
+          >
+          <a href="#" class="font-medium hover:text-black transition-colors"
+            >Jobs</a
+          >
         </div>
       </div>
       <button
@@ -157,43 +165,51 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div
         class="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-auto"
       >
-        <div class="px-4 w-full max-w-2xl flex flex-col items-center justify-center">
+        <div
+          class="px-4 w-full max-w-2xl flex flex-col items-center justify-center"
+        >
           <img
             src="/assets/yzd6.svg"
             alt="Yazid Talbi Arabic Logo"
             class="w-full h-auto object-contain max-h-[35vh]"
           />
-          <h1 class="mt-1 text-[4rem] md:text-[6.5rem] font-serif font-medium text-[#1A1A1A] uppercase leading-none">
+          <h1
+            class="mt-1 text-[4rem] md:text-[6.5rem] font-serif font-medium text-[#1A1A1A] uppercase leading-none"
+          >
             Yazid Talbi
           </h1>
         </div>
       </div>
     </main>
 
-  <script>
-    if (typeof window !== 'undefined') {
-      const slidingStrip = document.getElementById('sliding-strip');
-      const parallaxText = document.getElementById('parallax-text');
-      
-      window.addEventListener('scroll', () => {
-        const scrollY = window.scrollY;
-        
-        if (slidingStrip) {
-          slidingStrip.style.backgroundPosition = `-${scrollY * 0.4}px center`;
-        }
-        
-        if (parallaxText) {
-          const parent = parallaxText.parentElement;
-          if (parent) {
-            const rect = parent.getBoundingClientRect();
-            // Create a parallax effect based on the element's position in the viewport
-            const yOffset = rect.top * 0.2;
-            parallaxText.style.transform = `translate(-50%, calc(-50% + ${yOffset}px))`;
-          }
-        }
-      }, { passive: true });
-    }
-  </script>
+    <script>
+      if (typeof window !== "undefined") {
+        const slidingStrip = document.getElementById("sliding-strip");
+        const parallaxText = document.getElementById("parallax-text");
+
+        window.addEventListener(
+          "scroll",
+          () => {
+            const scrollY = window.scrollY;
+
+            if (slidingStrip) {
+              slidingStrip.style.backgroundPosition = `-${scrollY * 0.4}px center`;
+            }
+
+            if (parallaxText) {
+              const parent = parallaxText.parentElement;
+              if (parent) {
+                const rect = parent.getBoundingClientRect();
+                // Create a parallax effect based on the element's position in the viewport
+                const yOffset = rect.top * 0.2;
+                parallaxText.style.transform = `translate(-50%, calc(-50% + ${yOffset}px))`;
+              }
+            }
+          },
+          { passive: true },
+        );
+      }
+    </script>
 
     {/* Video/Avatar Section */}
     <section class="relative w-full z-10">
@@ -209,7 +225,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     >
       {/* Header */}
       <div class="text-center mb-16 px-4">
-        <h2 class="text-5xl font-serif font-medium text-[#2a2a2a] mb-6 tracking-tight">
+        <h2
+          class="text-5xl font-serif font-medium text-[#2a2a2a] mb-6 tracking-tight"
+        >
           Benchmark methodology
         </h2>
         <p class="text-[17px] text-[#4a4a4a] max-w-2xl mx-auto leading-relaxed">
@@ -380,13 +398,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Creative Class Banner Section */}
     <section
       id="creative-class-section"
-      class="relative w-full min-h-[75vh] bg-[#2072e4] flex items-center overflow-hidden border-t border-gray-200"
+      class="relative w-full min-h-[75vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
     >
       {/* Parallax Blueprint Lines (Section Wide) */}
       <div
         id="parallax-lines"
         class="absolute inset-[-50%] w-[200%] h-[200%] pointer-events-none transition-transform duration-100 ease-out z-0 opacity-[0.1]"
         style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 400px 400px;"
+      >
+      </div>
+
+      {/* Paint Overlay */}
+      <div
+        class="absolute inset-0 w-full h-full pointer-events-none z-50"
+        style="background-image: url('/assets/paint.png'); background-size: cover; background-position: center;"
       >
       </div>
 
@@ -617,14 +642,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
           const rect = section.getBoundingClientRect();
           const windowHeight = window.innerHeight;
-          
+
           // Calculate scroll progress relative to viewport center
           const normalizedY = (rect.top - windowHeight / 2) / windowHeight;
 
           const lines = document.getElementById("parallax-lines");
           if (lines) {
             // Move Y axis based on scroll position
-            const moveY = normalizedY * 150; 
+            const moveY = normalizedY * 150;
             lines.style.transform = `translate(0px, ${moveY}px)`;
           }
 
@@ -643,107 +668,219 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       }
     </script>
     {/* The Exhibition Section */}
-    <section
-      class="relative z-10 w-full bg-white text-[#1A1A1A] flex justify-center border-t border-[#3A2B24]/10 px-4 md:px-6 py-12 md:py-20 overflow-hidden"
-    >
-      {/* Left Image - Absolutely positioned to overlap */}
-      <div
-        class="hidden md:block absolute left-0 bottom-0 w-[45%] max-w-[750px] h-full pointer-events-none z-20"
-      >
-        <div
-          class="absolute inset-0 pl-8 md:pl-16 lg:pl-24 pb-0 pt-16 flex items-end"
-        >
-          <img
-            src="/assets/sticker.png"
-            alt="Illustration"
-            class="w-full h-auto object-contain object-left-bottom"
-          />
-        </div>
-      </div>
-
-      <div class="w-full max-w-[80%] mx-auto relative">
-        {/* Right Content */}
-        <div
-          class="w-full p-8 md:p-16 lg:p-24 flex flex-col justify-between relative z-10"
-          style="padding-inline: 0px;"
-        >
-          {/* Floating Red Arabic Text (Next to illustration) */}
-          <div class="absolute top-[10%] md:top-[15%] left-0 md:left-[5%] lg:left-[10%] z-30">
-            <span dir="rtl" class="text-red-600 text-[40px] md:text-[60px] tracking-wide transform -rotate-3 block" style="font-family: 'Aref Ruqaa', serif;">
-              الإبداع
-            </span>
-          </div>
-
-          {/* Foreground Black Arabic Text */}
-          <div class="relative w-full mb-16 md:mb-32 py-10 hidden">
-            <div
-              class="font-serif text-[80px] md:text-[120px] lg:text-[160px] leading-[0.8] tracking-tighter relative z-10 flex flex-col justify-center"
-            >
-              <div class="flex items-center gap-2 md:gap-4">
-                <span dir="rtl" style="font-family: 'Amiri', serif;">فلسفة</span>
-                <div class="h-[2px] w-16 md:w-40 bg-[#1A1A1A] mt-4 md:mt-10"></div>
-              </div>
-            </div>
-          </div>
-
-          {/* Large English Title */}
-          <div
-            class="w-full flex flex-col font-serif text-[45px] md:text-[80px] lg:text-[100px] xl:text-[130px] leading-[0.8] tracking-tighter text-[#1A1A1A] mb-16 md:mb-24 mt-8 md:mt-12"
-          >
-            <div class="w-full text-left md:pl-[5%]">The network</div>
-            <div class="w-full text-left md:pl-[35%]">for creative</div>
-            <div class="w-full text-left md:pl-[50%] flex flex-col items-start">
-              <div>intelligence.</div>
-            </div>
-            <div class="w-full flex justify-end mt-6">
-              <button class="border border-[#1A1A1A]/30 rounded-full px-6 py-2 text-xs md:text-sm font-sans font-medium tracking-wide hover:bg-[#1A1A1A]/5 transition-colors flex items-center gap-2 pointer-events-auto">Apply <span>&rarr;</span></button>
-            </div>
-          </div>
-
-          {/* Paragraph */}
-          <div
-            class="max-w-2xl font-sans text-[16px] md:text-[20px] lg:text-[24px] leading-[1.4] text-right tracking-tight self-end z-30 relative"
-          >
-            True mastery requires patience, observation, and an unwavering commitment
-            to the craft. By deeply studying the foundations of the past, we build
-            the visionary aesthetics of tomorrow. Every great work is born not just
-            from inspiration, but from years of relentless dedication.
+    <section class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-4 md:px-12 py-16 md:py-24 overflow-hidden">
+      <div class="w-full max-w-[85%] mx-auto flex flex-col gap-16 md:gap-24">
+        
+        {/* Title - Stairs Style Centered */}
+        <div class="w-full flex justify-center font-serif text-[60px] md:text-[100px] lg:text-[130px] xl:text-[160px] leading-[0.95] tracking-tighter text-[#1A1A1A] py-12 md:py-24 lg:py-32">
+          <div class="flex flex-col items-start w-fit">
+            <div>The design</div>
+            <div class="ml-[1.5em]">thinking</div>
+            <div class="ml-[3em]">philosophy.</div>
           </div>
         </div>
+
+        {/* Row 1: Text on Left, Empty on Right */}
+        <div class="w-full flex flex-col md:flex-row items-start justify-between gap-12 lg:gap-24 mb-4">
+          <div class="w-full md:w-[50%] font-sans text-[18px] md:text-[22px] lg:text-[26px] leading-[1.4] tracking-tight text-gray-800 text-left">
+            True mastery requires patience, observation, and an unwavering commitment to the craft. By deeply studying the foundations of the past, we build the visionary aesthetics of tomorrow. Every great work is born not just from inspiration, but from years of relentless dedication.
+          </div>
+          <div class="hidden md:block w-full md:w-[50%]"></div>
+        </div>
+
+        {/* Row 2: Image on Left, FAQ on Right */}
+        <div class="w-full flex flex-col md:flex-row items-end justify-between gap-12 lg:gap-24">
+          {/* Left Image */}
+          <div class="w-full md:w-[45%] flex justify-center md:justify-start">
+            <img
+              src="/assets/work.png"
+              alt="Illustration"
+              class="w-full max-w-[450px] h-auto object-contain"
+            />
+          </div>
+
+          {/* Right Accordion */}
+          <div class="w-full md:w-[55%] flex flex-col">
+            {/* Design Thinking Accordion */}
+            <div class="w-full flex flex-col border-t border-gray-300">
+              
+              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
+                <summary class="flex items-center justify-between list-none focus:outline-none">
+                  <div class="flex items-center">
+                    <div class="w-12 md:w-16 flex-shrink-0">
+                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">١</span>
+                    </div>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Empathizing</span>
+                  </div>
+                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
+                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  </span>
+                </summary>
+                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
+                  Setting aside assumptions is the only way to gain genuine insight into users and their deepest needs. By immersing myself in research and observation, I lay the empathetic groundwork required for truly meaningful solutions.
+                </div>
+              </details>
+
+              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
+                <summary class="flex items-center justify-between list-none focus:outline-none">
+                  <div class="flex items-center">
+                    <div class="w-12 md:w-16 flex-shrink-0">
+                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٢</span>
+                    </div>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Defining</span>
+                  </div>
+                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
+                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  </span>
+                </summary>
+                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
+                  To cut through the noise, I distill complex research into a razor-sharp core problem statement. This meticulous phase establishes the precise parameters, focusing my creative energy directly on solving the right challenge.
+                </div>
+              </details>
+
+              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
+                <summary class="flex items-center justify-between list-none focus:outline-none">
+                  <div class="flex items-center">
+                    <div class="w-12 md:w-16 flex-shrink-0">
+                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٣</span>
+                    </div>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Ideating</span>
+                  </div>
+                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
+                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  </span>
+                </summary>
+                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
+                  Pushing past obvious conventions allows me to generate radical, out-of-the-box ideas. Through unconstrained brainstorming, I ensure that every possible aesthetic and functional avenue is explored.
+                </div>
+              </details>
+
+              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
+                <summary class="flex items-center justify-between list-none focus:outline-none">
+                  <div class="flex items-center">
+                    <div class="w-12 md:w-16 flex-shrink-0">
+                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٤</span>
+                    </div>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Prototyping</span>
+                  </div>
+                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
+                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  </span>
+                </summary>
+                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
+                  Abstract ideas hold no weight until they are transformed into tangible, high-fidelity artifacts. By building rapid, scaled-down versions of my solutions, I actively investigate structural flaws and perfect the interactive experience.
+                </div>
+              </details>
+
+              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
+                <summary class="flex items-center justify-between list-none focus:outline-none">
+                  <div class="flex items-center">
+                    <div class="w-12 md:w-16 flex-shrink-0">
+                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٥</span>
+                    </div>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Testing</span>
+                  </div>
+                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
+                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  </span>
+                </summary>
+                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
+                  Real-world scenarios are the ultimate proving ground for any design. Leveraging tight feedback loops, I continuously iterate to guarantee the final output is not just beautiful, but flawlessly aligned with the initial vision.
+                </div>
+              </details>
+
+            </div>
+          </div>
+        </div>
+        
       </div>
     </section>
 
     {/* Full-width Image Strip */}
     <div class="w-full bg-white pt-16 md:pt-32 relative z-20">
-      <div 
+      <div
         id="sliding-strip"
-        class="w-full relative h-[8vh] md:h-[10vh] lg:h-[12vh]"
+        class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"
         style="background-image: url('/assets/strip.png'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
       >
       </div>
     </div>
 
     {/* Contact Section */}
-    <section id="contact" class="w-full bg-[#f6f6f6] flex flex-col md:flex-row min-h-[60vh] border-b border-gray-200 z-20 relative font-sans">
-      
+    <section
+      id="contact"
+      class="w-full bg-[#f5f0e5] flex flex-col md:flex-row min-h-[50vh] border-b border-[#E3DEC9] z-20 relative font-sans overflow-hidden"
+    >
       {/* Left Form Container */}
-      <div class="w-full md:w-1/2 flex flex-col justify-center items-center p-8 md:p-16 lg:p-24">
+      <div
+        class="w-full md:w-[55%] flex flex-col justify-center items-start pt-12 pb-16 md:py-16 lg:py-24 pl-12 md:pl-24 lg:pl-32 xl:pl-56 relative z-20"
+      >
         <div class="w-full max-w-lg flex flex-col">
-          <h3 class="text-[45px] md:text-[80px] lg:text-[100px] xl:text-[130px] leading-[0.8] font-serif font-medium mb-8 text-black tracking-tighter">United<br/>we thrive</h3>
-          <p class="text-gray-500 mb-12 text-lg">Send a direct message straight to my inbox.</p>
-          <form class="flex flex-col gap-8" action="mailto:contact@yazidtalbi.com" method="GET" enctype="text/plain">
-            <input type="email" name="subject" class="w-full border-b border-gray-300 bg-transparent px-0 py-2 focus:outline-none focus:border-black transition-colors text-base placeholder-gray-400 rounded-none" placeholder="Your Email" required />
-            
-            <textarea name="body" rows="4" class="w-full border-b border-gray-300 bg-transparent px-0 py-2 focus:outline-none focus:border-black transition-colors text-base placeholder-gray-400 resize-none rounded-none" placeholder="Tell me about your project..." required></textarea>
-            
-            <button type="submit" class="bg-black text-white rounded-full py-5 px-10 font-bold uppercase tracking-widest text-sm mt-4 hover:bg-gray-800 transition-colors w-fit">Send Message</button>
+          <h3
+            class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium mb-12 text-[#1A1A1A] tracking-tighter"
+          >
+            United<br />we thrive
+          </h3>
+          <form
+            class="flex flex-col gap-10"
+            action="mailto:contact@yazidtalbi.com"
+            method="GET"
+            enctype="text/plain"
+          >
+            <div class="relative w-full">
+              <input
+                type="email"
+                name="subject"
+                class="w-full border-b-2 border-black bg-transparent px-0 py-3 pr-8 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black rounded-none font-medium"
+                placeholder="Your Email"
+                required
+              />
+              <div
+                class="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-black"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
+                    d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg
+                >
+              </div>
+            </div>
+
+            <textarea
+              name="body"
+              rows="3"
+              class="w-full border-b-2 border-black bg-transparent px-0 py-3 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black resize-none rounded-none font-medium"
+              placeholder="Tell me about your project..."
+              required></textarea>
+
+            <div class="mt-6 flex flex-col gap-4 items-start">
+              <button
+                type="submit"
+                class="bg-[#1A1A1A] text-white rounded-full py-4 px-12 font-medium text-sm hover:bg-black transition-colors block"
+                >Send Message</button
+              >
+            </div>
           </form>
         </div>
       </div>
 
       {/* Right Image Container */}
-      <div class="w-full md:w-1/2 flex justify-end items-center">
-        <img src="/assets/pigeon.png" alt="Pigeon Carrier" class="w-full max-w-[600px] xl:max-w-[700px] h-auto object-contain object-right pointer-events-none" />
+      <div
+        class="absolute right-0 bottom-0 w-full md:w-[65%] h-[120%] flex justify-end items-end pointer-events-none z-10 overflow-hidden translate-y-0"
+      >
+        <img
+          src="/assets/bird-hd.png"
+          alt="Pigeon Carrier"
+          class="w-full max-w-[645px] xl:max-w-[815px] h-auto object-cover object-right-bottom translate-x-[5%]"
+        />
       </div>
     </section>
 
@@ -762,16 +899,22 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         />
       </div>
       {/* Top Pre-footer */}
-      <div class="flex flex-col items-center text-center px-4 mb-20 w-full font-sans">
-        
+      <div
+        class="flex flex-col items-center text-center px-4 mb-20 w-full font-sans"
+      >
         <div class="flex flex-col items-center gap-4 mb-6">
-          <h2 class="text-2xl md:text-3xl font-serif font-bold uppercase tracking-tighter text-black">
+          <h2
+            class="text-2xl md:text-3xl font-serif font-bold uppercase tracking-tighter text-black"
+          >
             Yazid Talbi
           </h2>
         </div>
 
-        <p class="text-gray-500 max-w-sm text-sm md:text-base mb-10 leading-normal">
-          The world's leading independent<br />human data & creative evaluation lab
+        <p
+          class="text-gray-500 max-w-sm text-sm md:text-base mb-10 leading-normal"
+        >
+          The world's leading independent<br />human data & creative evaluation
+          lab
         </p>
 
         {/* Social Links */}
@@ -780,11 +923,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
           <a
             href="mailto:contact@yazidtalbi.com"
-            class="hover:text-gray-500 transition-colors">Email</a>
+            class="hover:text-gray-500 transition-colors">Email</a
+          >
           <a
             href="https://www.linkedin.com/in/yxzid/"
             target="_blank"
-            class="hover:text-gray-500 transition-colors">LinkedIn</a>
+            class="hover:text-gray-500 transition-colors">LinkedIn</a
+          >
         </div>
       </div>
 
@@ -794,16 +939,24 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="flex flex-wrap justify-between items-center text-[9px] md:text-xs uppercase tracking-[0.15em] font-sans text-[#1A1A1A]"
         >
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">Introduction</a>
+            <a href="#" class="font-medium hover:text-black transition-colors"
+              >Introduction</a
+            >
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">Projects</a>
+            <a href="#" class="font-medium hover:text-black transition-colors"
+              >Projects</a
+            >
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">Benchmark</a>
+            <a href="#" class="font-medium hover:text-black transition-colors"
+              >Benchmark</a
+            >
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">The network for creative</a>
+            <a href="#" class="font-medium hover:text-black transition-colors"
+              >The network for creative</a
+            >
           </li>
         </ul>
       </div>
@@ -811,7 +964,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       {/* Centered footer image (40% smaller) with parallax text behind */}
       <div class="w-full flex justify-center relative items-center">
         {/* Parallax Background Text */}
-        <div 
+        <div
           id="parallax-text"
           class="absolute z-0 opacity-90 pointer-events-none bg-[#E9B63F]"
           style="width: 80vw; height: 50vh; top: 50%; left: 50%; transform: translate(-50%, -50%); will-change: transform; -webkit-mask: url('/assets/yzd6.svg') no-repeat center; -webkit-mask-size: contain; mask: url('/assets/yzd6.svg') no-repeat center; mask-size: contain;"
@@ -841,15 +994,15 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </footer>
 
     <script>
-      import Lenis from 'lenis';
+      import Lenis from "lenis";
 
       document.addEventListener("DOMContentLoaded", function () {
         // Lenis Smooth Scroll
         const lenis = new Lenis({
           duration: 1.2,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          orientation: 'vertical',
-          gestureOrientation: 'vertical',
+          orientation: "vertical",
+          gestureOrientation: "vertical",
           smoothWheel: true,
           wheelMultiplier: 1,
           touchMultiplier: 2,
