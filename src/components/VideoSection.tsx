@@ -261,14 +261,20 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         >
           <div 
             className="w-full max-w-[85vw] h-full bg-white rounded-3xl shadow-[0_0_80px_rgba(0,0,0,0.5)] overflow-y-auto relative scroll-smooth"
-            onWheel={(e) => e.stopPropagation()}
+            onWheel={(e) => {
+              const target = e.currentTarget;
+              if (target.scrollTop === 0 && e.deltaY < -100) {
+                closeProjectView();
+              }
+              e.stopPropagation();
+            }}
           >
             {/* Close Button */}
             <button 
               onClick={closeProjectView} 
               className="absolute top-6 right-6 z-50 p-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors text-black font-bold text-sm tracking-wide"
             >
-              ✕ Close
+              ← Return
             </button>
 
             {/* Content Container */}
