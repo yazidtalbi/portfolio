@@ -33,8 +33,21 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         background-color: #f6f5f0;
         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
       }
+      /* Lenis Scroll Base */
+      html.lenis {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
     </style>
-  <script>window.onerror = function(m, s, l, c, e) { document.body.innerHTML += "<div style=\"position:fixed; top:0; left:0; z-index:9999; background:red; color:white; padding:20px; font-size:20px;\">ERROR: " + m + " at " + s + ":" + l + ":" + c + "</div>"; }</script></head>
+  </head>
   <body
     class="bg-noise text-gray-900 selection:bg-black selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden"
   >
@@ -366,6 +379,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
     {/* Creative Class Banner Section */}
     <section
+      id="creative-class-section"
       class="relative w-full min-h-[75vh] bg-[#2072e4] flex items-center overflow-hidden border-t border-gray-200"
     >
       {/* Parallax Blueprint Lines (Section Wide) */}
@@ -597,26 +611,35 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           input.addEventListener("input", updateTransform);
         });
 
-        window.addEventListener("mousemove", (e) => {
+        const handleScroll = () => {
+          const section = document.getElementById("creative-class-section");
+          if (!section) return;
+
+          const rect = section.getBoundingClientRect();
+          const windowHeight = window.innerHeight;
+          
+          // Calculate scroll progress relative to viewport center
+          const normalizedY = (rect.top - windowHeight / 2) / windowHeight;
+
           const lines = document.getElementById("parallax-lines");
           if (lines) {
-            // Continuous parallax for lines based on normalized mouse coords (-0.5 to 0.5)
-            const mouseX = e.clientX / window.innerWidth - 0.5;
-            const mouseY = e.clientY / window.innerHeight - 0.5;
-            const moveX = mouseX * -40;
-            const moveY = mouseY * -40;
-            lines.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            // Move Y axis based on scroll position
+            const moveY = normalizedY * 150; 
+            lines.style.transform = `translate(0px, ${moveY}px)`;
           }
 
-          // Check if mouse is in the top or bottom half of the screen
-          const isTop = e.clientY / window.innerHeight < 0.5;
+          // Trigger state change based on how far the section is scrolled
+          const isTop = rect.top > windowHeight * 0.2;
           const newState = isTop ? "top" : "bottom";
 
           if (newState !== currentState) {
             currentState = newState;
             updateTransform();
           }
-        });
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll(); // Trigger initially on load
       }
     </script>
     {/* The Exhibition Section */}
@@ -700,6 +723,30 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
     </div>
 
+    {/* Contact Section */}
+    <section id="contact" class="w-full bg-[#f6f6f6] flex flex-col md:flex-row min-h-[60vh] border-b border-gray-200 z-20 relative font-sans">
+      
+      {/* Left Form Container */}
+      <div class="w-full md:w-1/2 flex flex-col justify-center items-center p-8 md:p-16 lg:p-24">
+        <div class="w-full max-w-lg flex flex-col">
+          <h3 class="text-[45px] md:text-[80px] lg:text-[100px] xl:text-[130px] leading-[0.8] font-serif font-medium mb-8 text-black tracking-tighter">United<br/>we thrive</h3>
+          <p class="text-gray-500 mb-12 text-lg">Send a direct message straight to my inbox.</p>
+          <form class="flex flex-col gap-8" action="mailto:contact@yazidtalbi.com" method="GET" enctype="text/plain">
+            <input type="email" name="subject" class="w-full border-b border-gray-300 bg-transparent px-0 py-2 focus:outline-none focus:border-black transition-colors text-base placeholder-gray-400 rounded-none" placeholder="Your Email" required />
+            
+            <textarea name="body" rows="4" class="w-full border-b border-gray-300 bg-transparent px-0 py-2 focus:outline-none focus:border-black transition-colors text-base placeholder-gray-400 resize-none rounded-none" placeholder="Tell me about your project..." required></textarea>
+            
+            <button type="submit" class="bg-black text-white rounded-full py-5 px-10 font-bold uppercase tracking-widest text-sm mt-4 hover:bg-gray-800 transition-colors w-fit">Send Message</button>
+          </form>
+        </div>
+      </div>
+
+      {/* Right Image Container */}
+      <div class="w-full md:w-1/2 flex justify-end items-center">
+        <img src="/assets/pigeon.png" alt="Pigeon Carrier" class="w-full max-w-[600px] xl:max-w-[700px] h-auto object-contain object-right pointer-events-none" />
+      </div>
+    </section>
+
     {/* Footer Section */}
     <footer
       class="relative z-10 w-full bg-white pt-32 flex flex-col items-center overflow-hidden"
@@ -715,59 +762,30 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         />
       </div>
       {/* Top Pre-footer */}
-      <div class="flex flex-col items-center text-center px-4 mb-20 w-full">
-        <h2
-          class="text-4xl md:text-[50px] font-bold text-[#1A1A1A] mb-4 flex items-center gap-3"
-        >
-          <span class="font-serif font-black tracking-tighter lowercase"
-            >contra</span
-          >
-          <span class="font-sans font-normal text-2xl tracking-[0.2em] mt-2"
-            >LABS</span
-          >
-        </h2>
-        <p
-          class="text-gray-500 max-w-sm text-sm mb-10 font-sans leading-relaxed"
-        >
-          The world's leading independent<br />human data & creative evaluation
-          lab
-        </p>
-
-        {/* Social Icons (using simple letters as placeholders for icons) */}
-        <div
-          class="flex items-center gap-6 text-[#1A1A1A] font-bold mb-10 text-sm"
-        >
-          <a
-            href="#"
-            class="hover:text-black hover:scale-110 transition-transform">X</a
-          >
-          <a
-            href="#"
-            class="hover:text-black hover:scale-110 transition-transform">YT</a
-          >
-          <a
-            href="#"
-            class="hover:text-black hover:scale-110 transition-transform">IN</a
-          >
-          <a
-            href="#"
-            class="hover:text-black hover:scale-110 transition-transform">IG</a
-          >
-          <a
-            href="#"
-            class="hover:text-black hover:scale-110 transition-transform">TT</a
-          >
-          <a
-            href="#"
-            class="hover:text-black hover:scale-110 transition-transform">P</a
-          >
+      <div class="flex flex-col items-center text-center px-4 mb-20 w-full font-sans">
+        
+        <div class="flex flex-col items-center gap-4 mb-6">
+          <h2 class="text-2xl md:text-3xl font-serif font-bold uppercase tracking-tighter text-black">
+            Yazid Talbi
+          </h2>
         </div>
 
-        <button
-          class="bg-[#1A1A1A] text-white px-8 py-3 rounded-full text-xs uppercase tracking-widest font-bold hover:bg-black transition-colors"
+        <p class="text-gray-500 max-w-sm text-sm md:text-base mb-10 leading-normal">
+          The world's leading independent<br />human data & creative evaluation lab
+        </p>
+
+        {/* Social Links */}
+        <div
+          class="flex items-center gap-8 text-[#1A1A1A] font-bold mb-10 text-sm uppercase tracking-widest"
         >
-          Request partnership
-        </button>
+          <a
+            href="mailto:contact@yazidtalbi.com"
+            class="hover:text-gray-500 transition-colors">Email</a>
+          <a
+            href="https://www.linkedin.com/in/yxzid/"
+            target="_blank"
+            class="hover:text-gray-500 transition-colors">LinkedIn</a>
+        </div>
       </div>
 
       {/* Horizontal Menu */}
@@ -776,21 +794,16 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="flex flex-wrap justify-between items-center text-[9px] md:text-xs uppercase tracking-[0.15em] font-sans text-[#1A1A1A]"
         >
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors"
-              >Creative Human Data</a
-            >
+            <a href="#" class="font-medium hover:text-black transition-colors">Introduction</a>
+          </li>
+          <li>
+            <a href="#" class="font-medium hover:text-black transition-colors">Projects</a>
           </li>
           <li>
             <a href="#" class="font-medium hover:text-black transition-colors">Benchmark</a>
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">Research</a>
-          </li>
-          <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">Datasets</a>
-          </li>
-          <li>
-            <a href="#" class="font-medium hover:text-black transition-colors">Jobs</a>
+            <a href="#" class="font-medium hover:text-black transition-colors">The network for creative</a>
           </li>
         </ul>
       </div>
@@ -826,5 +839,30 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         </div>
       </div>
     </footer>
+
+    <script>
+      import Lenis from 'lenis';
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Lenis Smooth Scroll
+        const lenis = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1,
+          touchMultiplier: 2,
+        });
+
+        function raf(time) {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        }
+
+        window.lenis = lenis;
+        requestAnimationFrame(raf);
+      });
+    </script>
   </body>
 </html>

@@ -29,11 +29,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
   const closeProjectView = () => {
     isProjectContentActive.current = false;
-    gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current], { opacity: 1, duration: 1, ease: 'power2.inOut' });
+    gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current], { opacity: 1, duration: 1, ease: 'power2.inOut' });
     gsap.to(menuBorderWrapperRef.current, { borderColor: 'rgba(255, 255, 255, 0.8)', duration: 1, ease: 'power2.inOut' });
-    gsap.to(menuListRef.current, { x: 0, y: 0, scale: 1, duration: 1, ease: 'power2.inOut' });
-    gsap.to(menuItemsRef.current, { color: 'white', duration: 1, ease: 'power2.inOut' });
-    gsap.to(menuNumeralsRef.current, { color: 'rgba(255,255,255,0.6)', opacity: 1, duration: 1, ease: 'power2.inOut' });
     gsap.to(projectContentRef.current, { opacity: 0, y: 50, pointerEvents: 'none', duration: 1, ease: 'power2.inOut' });
     const slider = document.getElementById('diveSliderContainer');
     if (slider) gsap.to(slider, { opacity: 1, pointerEvents: 'auto', duration: 1, ease: 'power2.inOut' });
@@ -90,10 +87,18 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
     const handleWheel = (e: WheelEvent) => {
       // If we've reached the buffer step and they want to scroll down, let the page scroll normally!
-      if (currentStep >= BUFFER_STEP && e.deltaY > 0) return;
+      if (currentStep >= BUFFER_STEP && e.deltaY > 0) {
+        // @ts-ignore
+        if (window.lenis) window.lenis.start();
+        return;
+      }
 
       // If they are scrolling up and the page is scrolled down, let it scroll up normally
-      if (window.scrollY > 0 && e.deltaY < 0) return;
+      if (window.scrollY > 0 && e.deltaY < 0) {
+        // @ts-ignore
+        if (window.lenis) window.lenis.start();
+        return;
+      }
 
       // Check if project content overlay is active and allows scrolling
       if (isProjectContentActive.current && projectContentRef.current) {
@@ -101,16 +106,20 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         
         // Allow native scroll down, or scroll up if not at the very top
         if (e.deltaY > 0 || (e.deltaY < 0 && !isAtTop)) {
-          return; // Do NOT preventDefault, let the browser scroll the div
+          // @ts-ignore
+          if (window.lenis) window.lenis.stop(); // Keep page locked while scrolling inside modal
+          return; // Do NOT preventDefault, let the browser scroll the modal div
         }
       }
 
       // Otherwise, we are in the presentation! Prevent normal scroll.
       e.preventDefault();
+      // @ts-ignore
+      if (window.lenis) window.lenis.stop();
 
       if (isAnimating) return;
 
-      if (e.deltaY > 50 && currentStep < BUFFER_STEP) {
+      if (e.deltaY > 15 && currentStep < BUFFER_STEP) {
         // Scroll Down
         isAnimating = true;
         currentStep++;
@@ -122,7 +131,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           // Reached Buffer Step. Don't animate, just absorb the scroll with an 800ms cooldown.
           setTimeout(() => { isAnimating = false; }, 800);
         }
-      } else if (e.deltaY < -50 && currentStep > 0) {
+      } else if (e.deltaY < -15 && currentStep > 0) {
         // Scroll Up
         isAnimating = true;
 
@@ -150,9 +159,21 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
   const handlePlayClick = () => {
     isProjectContentActive.current = true;
+
+    // Auto-scroll the page to perfectly align with this section
+    if (sectionRef.current) {
+      // @ts-ignore
+      if (window.lenis) {
+        // @ts-ignore
+        window.lenis.scrollTo(sectionRef.current, { duration: 1.0 });
+      } else {
+        sectionRef.current.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
     
-    // 1. Fade out the decorative elements (header, description, construction lines, and the border)
-    gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current], {
+
+    // 1. Fade out the decorative elements and the menu entirely
+    gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current], {
       opacity: 0,
       duration: 0.5,
       ease: 'power2.out'
@@ -161,32 +182,6 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       borderColor: 'rgba(255, 255, 255, 0)',
       duration: 0.5,
       ease: 'power2.out'
-    });
-
-    // 2. Animate the menu list to the bottom left and make the text dark
-    const windowWidth = window.innerWidth;
-    const windowHeight = window.innerHeight;
-    
-    gsap.to(menuListRef.current, {
-      x: -windowWidth * 0.35, // Move left 35vw
-      y: windowHeight * 0.2,  // Move down 20vh
-      scale: 0.8,             // Scale down slightly
-      duration: 3.0,
-      ease: 'power2.inOut'
-    });
-
-    // Color transition for the text items
-    gsap.to(menuItemsRef.current, {
-      color: '#1a1a1a',
-      duration: 3.0,
-      ease: 'power2.inOut'
-    });
-    
-    gsap.to(menuNumeralsRef.current, {
-      color: '#1a1a1a',
-      opacity: 0.6,
-      duration: 3.0,
-      ease: 'power2.inOut'
     });
 
     const diveTl = gsap.timeline();
@@ -226,18 +221,18 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   };
 
   const menuItems = [
-    { name: "Sidekick", numeral: "I" },
-    { name: "Agentic", numeral: "II" },
-    { name: "Online", numeral: "III" },
-    { name: "Retail", numeral: "IV" },
-    { name: "Marketing", numeral: "V" },
-    { name: "Checkout", numeral: "VI" },
-    { name: "Operations", numeral: "VII" },
-    { name: "Shop app", numeral: "VIII" },
-    { name: "B2B", numeral: "IX" },
-    { name: "Finance", numeral: "X" },
-    { name: "Shipping", numeral: "XI" },
-    { name: "Developer", numeral: "XII" },
+    { name: "Sidekick", numeral: "١" },
+    { name: "Agentic", numeral: "٢" },
+    { name: "Online", numeral: "٣" },
+    { name: "Retail", numeral: "٤" },
+    { name: "Marketing", numeral: "٥" },
+    { name: "Checkout", numeral: "٦" },
+    { name: "Operations", numeral: "٧" },
+    { name: "Shop app", numeral: "٨" },
+    { name: "B2B", numeral: "٩" },
+    { name: "Finance", numeral: "١٠" },
+    { name: "Shipping", numeral: "١١" },
+    { name: "Developer", numeral: "١٢" },
   ];
 
   return (
@@ -260,25 +255,44 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           style={{ opacity: 0 }}
         >
           <div 
-            className="w-full max-w-[85vw] h-full bg-white rounded-3xl shadow-[0_0_80px_rgba(0,0,0,0.5)] overflow-y-auto relative scroll-smooth"
-            onWheel={(e) => {
-              const target = e.currentTarget;
-              if (target.scrollTop === 0 && e.deltaY < -100) {
-                closeProjectView();
-              }
-              e.stopPropagation();
-            }}
+            className="w-full max-w-[90vw] h-full bg-white rounded-none shadow-[0_0_80px_rgba(0,0,0,0.5)] overflow-hidden relative flex flex-row"
           >
-            {/* Close Button */}
-            <button 
-              onClick={closeProjectView} 
-              className="absolute top-6 right-6 z-50 p-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors text-black font-bold text-sm tracking-wide"
-            >
-              ← Return
-            </button>
+            {/* Left Sidebar Menu */}
+            <div className="w-64 lg:w-80 shrink-0 p-8 pb-12 flex flex-col justify-end h-full overflow-y-auto hidden md:flex z-10 relative">
+               <div className="w-full mt-auto">
+                 <h3 className="text-gray-400 font-sans text-xs uppercase tracking-widest mb-6">Navigation</h3>
+                 <ul className="flex flex-col gap-0 w-full">
+                   {menuItems.map((item, i) => (
+                     <li key={i} className="flex items-center justify-between group cursor-pointer py-2 border-b border-gray-100/50 last:border-0 hover:pl-2 transition-all">
+                       <span className="text-gray-900 font-medium text-base">{item.name}</span>
+                       <span className="text-gray-400 text-lg" style={{ fontFamily: "'Amiri', serif" }}>{item.numeral}</span>
+                     </li>
+                   ))}
+                 </ul>
+               </div>
+            </div>
 
-            {/* Content Container */}
-            <div className="w-full max-w-5xl mx-auto flex flex-col pt-16 pb-32 px-4 lg:px-10">
+            {/* Main Content Area */}
+            <div 
+              className="flex-1 h-full overflow-y-auto relative scroll-smooth"
+              onWheel={(e) => {
+                const target = e.currentTarget;
+                if (target.scrollTop === 0 && e.deltaY < -100) {
+                  closeProjectView();
+                }
+                e.stopPropagation();
+              }}
+            >
+              {/* Close Button */}
+              <button 
+                onClick={closeProjectView} 
+                className="absolute top-6 right-6 z-50 p-2 px-4 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors text-black font-bold text-sm tracking-wide"
+              >
+                ← Return
+              </button>
+
+              {/* Content Container */}
+              <div className="w-full max-w-5xl mx-auto flex flex-col pt-24 pb-32 px-4 lg:px-10">
             {/* Top Typography Row */}
             <div className="w-full flex flex-col justify-start pb-8">
               <h1 className="text-[#2c2b2a] font-serif text-5xl lg:text-7xl mb-8 leading-[0.9] tracking-tight">
@@ -299,7 +313,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             
             {/* Bottom Image Row */}
             <div className="w-full flex flex-col items-center justify-start relative flex-1 min-h-[500px]">
-              <div className="w-full h-full bg-white rounded-t-xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
+              <div className="w-full h-full bg-white rounded-t-xl border border-gray-200 overflow-hidden flex flex-col">
                  {/* Fake UI Header */}
                  <div className="w-full h-12 bg-[#1A1A1A] flex items-center px-4 gap-4 shrink-0">
                    <div className="w-6 h-6 bg-white/20 rounded-full"></div>
@@ -332,7 +346,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
             {/* Second Image Row */}
             <div className="w-full flex flex-col items-center justify-start relative min-h-[400px]">
-              <div className="w-full h-full bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden flex">
+              <div className="w-full h-full bg-white rounded-xl border border-gray-200 overflow-hidden flex">
                 <div className="w-1/2 p-12 flex flex-col justify-center border-r border-gray-100">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-green-400 to-blue-500 mb-6"></div>
                   <h3 className="text-2xl font-bold text-[#1A1A1A] mb-4">Global Edge Network</h3>
@@ -349,6 +363,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               </div>
             </div>
 
+            </div>
           </div>
         </div>
       </div>
@@ -372,7 +387,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           ref={menuOverlayRef}
           className="absolute inset-0 pointer-events-none z-30 flex items-center justify-center"
         >
-          <div ref={menuBorderWrapperRef} className="relative w-[30vw] h-[60vh] max-w-6xl border-2 border-white/80 p-12 flex flex-col pointer-events-none">
+          <div ref={menuBorderWrapperRef} className="relative w-[20vw] h-[60vh] max-w-6xl border-2 border-white/80 p-12 flex flex-col pointer-events-none">
             
             {/* Blueprint Construction Lines */}
             <div ref={menuLinesRef}>
@@ -386,8 +401,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             <div ref={menuHeaderRef} className="text-white">
               <h1 className="text-6xl font-bold tracking-tighter leading-[0.9]">
                 The<br/>
-                Imperial<br/>
-                C<span className="italic font-serif font-medium">on</span>quest
+                <span className="italic font-serif font-medium">Conquests</span>
               </h1>
             </div>
 
@@ -406,7 +420,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     <span ref={el => menuItemsRef.current[i] = el} className="text-white text-xl font-bold tracking-tight group-hover:text-white/70 transition-colors">
                       {item.name}
                     </span>
-                    <span ref={el => menuNumeralsRef.current[i] = el} className="text-white/60 font-serif text-sm relative">
+                    <span 
+                      ref={el => menuNumeralsRef.current[i] = el} 
+                      className="text-white font-bold text-lg transition-colors group-hover:text-white/80"
+                      style={{ fontFamily: "'Amiri', serif" }}
+                    >
                       {item.numeral}
                     </span>
                   </li>
