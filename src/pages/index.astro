@@ -12,17 +12,29 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <style>
+    <style is:global>
+      body {
+        font-family: 'Instrument Sans', sans-serif;
+      }
+      .font-sans {
+        font-family: 'Instrument Sans', sans-serif !important;
+      }
+      .font-serif {
+        font-family: 'Cormorant Garamond', serif !important;
+      }
+      .font-arabic-ui {
+        font-family: 'Noto Sans Arabic', sans-serif !important;
+      }
       /* Subtle noise texture to match the premium paper-like background in the reference */
       .bg-noise {
         background-color: #f6f5f0;
         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
       }
     </style>
-  </head>
+  <script>window.onerror = function(m, s, l, c, e) { document.body.innerHTML += "<div style=\"position:fixed; top:0; left:0; z-index:9999; background:red; color:white; padding:20px; font-size:20px;\">ERROR: " + m + " at " + s + ":" + l + ":" + c + "</div>"; }</script></head>
   <body
     class="bg-noise text-gray-900 selection:bg-black selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden"
   >
@@ -51,13 +63,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         <div
           class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-600"
         >
-          <a href="#" class="hover:text-black transition-colors"
+          <a href="#" class="font-medium hover:text-black transition-colors"
             >Creative Human Data</a
           >
-          <a href="#" class="hover:text-black transition-colors">Benchmark</a>
-          <a href="#" class="hover:text-black transition-colors">Research</a>
-          <a href="#" class="hover:text-black transition-colors">Datasets</a>
-          <a href="#" class="hover:text-black transition-colors">Jobs</a>
+          <a href="#" class="font-medium hover:text-black transition-colors">Benchmark</a>
+          <a href="#" class="font-medium hover:text-black transition-colors">Research</a>
+          <a href="#" class="font-medium hover:text-black transition-colors">Datasets</a>
+          <a href="#" class="font-medium hover:text-black transition-colors">Jobs</a>
         </div>
       </div>
       <button
@@ -130,14 +142,17 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
       {/* Center Main Image - Fixed in center */}
       <div
-        class="absolute inset-0 flex items-center justify-center z-20 pointer-events-auto"
+        class="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-auto"
       >
-        <div class="px-4 w-full max-w-2xl flex justify-center mt-8">
+        <div class="px-4 w-full max-w-2xl flex flex-col items-center justify-center">
           <img
-            src="/remaster/main.png"
-            alt="Yazid Talbi"
-            class="w-full h-auto object-contain max-h-[45vh]"
+            src="/assets/yzd6.svg"
+            alt="Yazid Talbi Arabic Logo"
+            class="w-full h-auto object-contain max-h-[35vh]"
           />
+          <h1 class="mt-1 text-[4rem] md:text-[6.5rem] font-serif font-medium text-[#1A1A1A] uppercase leading-none">
+            Yazid Talbi
+          </h1>
         </div>
       </div>
     </main>
@@ -145,13 +160,25 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
   <script>
     if (typeof window !== 'undefined') {
       const slidingStrip = document.getElementById('sliding-strip');
-      if (slidingStrip) {
-        window.addEventListener('scroll', () => {
-          // Adjust multiplier to control speed (e.g. 0.5 is half speed)
-          const offset = window.scrollY * 0.4;
-          slidingStrip.style.backgroundPosition = `-${offset}px center`;
-        }, { passive: true });
-      }
+      const parallaxText = document.getElementById('parallax-text');
+      
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        
+        if (slidingStrip) {
+          slidingStrip.style.backgroundPosition = `-${scrollY * 0.4}px center`;
+        }
+        
+        if (parallaxText) {
+          const parent = parallaxText.parentElement;
+          if (parent) {
+            const rect = parent.getBoundingClientRect();
+            // Create a parallax effect based on the element's position in the viewport
+            const yOffset = rect.top * 0.2;
+            parallaxText.style.transform = `translate(-50%, calc(-50% + ${yOffset}px))`;
+          }
+        }
+      }, { passive: true });
     }
   </script>
 
@@ -169,7 +196,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     >
       {/* Header */}
       <div class="text-center mb-16 px-4">
-        <h2 class="text-5xl font-serif text-[#2a2a2a] mb-6 tracking-tight">
+        <h2 class="text-5xl font-serif font-medium text-[#2a2a2a] mb-6 tracking-tight">
           Benchmark methodology
         </h2>
         <p class="text-[17px] text-[#4a4a4a] max-w-2xl mx-auto leading-relaxed">
@@ -188,7 +215,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="aspect-square bg-[#B41A17] rounded-none p-6 md:p-8 flex flex-col justify-between"
           >
             <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-white"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
             >
               Visual quality &<br />aesthetics
             </h3>
@@ -212,7 +239,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col justify-between"
           >
             <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
             >
               Originality & creativity
             </h3>
@@ -245,7 +272,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col justify-between"
           >
             <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-white"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
             >
               Prompt adherence<br />& accuracy
             </h3>
@@ -263,7 +290,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="aspect-square bg-[#1F1A16] rounded-none p-6 md:p-8 flex flex-col justify-between"
           >
             <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-white"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
             >
               Utility & applied fit<br />(production readiness)
             </h3>
@@ -288,7 +315,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="aspect-square bg-white rounded-none p-6 md:p-8 flex flex-col justify-between"
           >
             <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
             >
               Motion realism (video<br />only)
             </h3>
@@ -303,7 +330,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col justify-between"
           >
             <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
             >
               Aesthetic<br />coherence
             </h3>
@@ -357,10 +384,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="relative w-full md:w-[55%] lg:w-[60%] p-10 md:p-14 flex flex-col justify-center"
         >
           <h2
-            class="text-white font-bold text-[56px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-12 relative z-10"
+            class="text-white font-serif font-medium text-[56px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-12 relative z-10"
           >
             The creative<br />
-            <span class="italic font-serif font-medium">sets</span> the standard.
+            <span class="italic">sets</span> the standard.
           </h2>
 
           <div class="max-w-xl relative mt-4">
@@ -646,7 +673,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               <div>intelligence.</div>
             </div>
             <div class="w-full flex justify-end mt-6">
-              <button class="border border-[#1A1A1A]/30 rounded-full px-6 py-2 text-xs md:text-sm font-sans tracking-wide hover:bg-[#1A1A1A]/5 transition-colors flex items-center gap-2 pointer-events-auto">Apply <span>&rarr;</span></button>
+              <button class="border border-[#1A1A1A]/30 rounded-full px-6 py-2 text-xs md:text-sm font-sans font-medium tracking-wide hover:bg-[#1A1A1A]/5 transition-colors flex items-center gap-2 pointer-events-auto">Apply <span>&rarr;</span></button>
             </div>
           </div>
 
@@ -667,7 +694,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     <div class="w-full bg-white pt-16 md:pt-32 relative z-20">
       <div 
         id="sliding-strip"
-        class="w-full relative h-[8vh] md:h-[12vh] lg:h-[15vh]"
+        class="w-full relative h-[8vh] md:h-[10vh] lg:h-[12vh]"
         style="background-image: url('/assets/strip.png'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
       >
       </div>
@@ -749,31 +776,39 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="flex flex-wrap justify-between items-center text-[9px] md:text-xs uppercase tracking-[0.15em] font-sans text-[#1A1A1A]"
         >
           <li>
-            <a href="#" class="hover:text-black transition-colors"
+            <a href="#" class="font-medium hover:text-black transition-colors"
               >Creative Human Data</a
             >
           </li>
           <li>
-            <a href="#" class="hover:text-black transition-colors">Benchmark</a>
+            <a href="#" class="font-medium hover:text-black transition-colors">Benchmark</a>
           </li>
           <li>
-            <a href="#" class="hover:text-black transition-colors">Research</a>
+            <a href="#" class="font-medium hover:text-black transition-colors">Research</a>
           </li>
           <li>
-            <a href="#" class="hover:text-black transition-colors">Datasets</a>
+            <a href="#" class="font-medium hover:text-black transition-colors">Datasets</a>
           </li>
           <li>
-            <a href="#" class="hover:text-black transition-colors">Jobs</a>
+            <a href="#" class="font-medium hover:text-black transition-colors">Jobs</a>
           </li>
         </ul>
       </div>
 
-      {/* Full width footer image */}
-      <div class="w-full flex relative">
+      {/* Centered footer image (40% smaller) with parallax text behind */}
+      <div class="w-full flex justify-center relative items-center">
+        {/* Parallax Background Text */}
+        <div 
+          id="parallax-text"
+          class="absolute z-0 opacity-90 pointer-events-none bg-[#E9B63F]"
+          style="width: 80vw; height: 50vh; top: 50%; left: 50%; transform: translate(-50%, -50%); will-change: transform; -webkit-mask: url('/assets/yzd6.svg') no-repeat center; -webkit-mask-size: contain; mask: url('/assets/yzd6.svg') no-repeat center; mask-size: contain;"
+        >
+        </div>
+
         <img
-          src="/assets/fikra.png"
+          src="/assets/footer2.png"
           alt="Footer Scene"
-          class="w-full h-auto object-cover object-top"
+          class="w-[60%] h-auto object-contain relative z-10"
         />
 
         {/* Floating Copyright Text */}

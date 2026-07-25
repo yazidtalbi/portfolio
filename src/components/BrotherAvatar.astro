@@ -42,6 +42,7 @@
           <div style="margin-bottom: 10px; font-weight: bold;">Dive-In Timeline (Manual Scrub)</div>
           <input type="range" id="diveSlider" min="0" max="1" step="0.01" value="0" style="width: 300px;">
         `;
+        sliderContainer.id = 'diveSliderContainer';
         document.body.appendChild(sliderContainer);
         
         document.getElementById('diveSlider').addEventListener('input', (e) => {
@@ -577,15 +578,15 @@
         const planPx = currentMouseX * -35;
         const planPy = currentMouseY * -35;
 
-        const bodyPx = currentMouseX * -45;
-        const bodyPy = currentMouseY * -45;
+        const bodyPx = currentMouseX * -90;
+        const bodyPy = currentMouseY * -90;
 
-        const headPx = currentMouseX * -55;
+        const headPx = currentMouseX * -110;
         // Lock the vertical parallax of the head to the body so the neck doesn't detach
-        const headPy = currentMouseY * -45;
+        const headPy = currentMouseY * -90;
 
-        const handPx = currentMouseX * -50;
-        const handPy = currentMouseY * -50;
+        const handPx = currentMouseX * -100;
+        const handPy = currentMouseY * -100;
 
         // Continuous slow sky drift (using smooth 60fps delta instead of choppy bodyTime)
         if (typeof window.globalTime === "undefined") window.globalTime = 0;
