@@ -98,44 +98,49 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       const contactSection = document.getElementById('contact');
       const footerSection = document.getElementById('footer-section');
       
+      let ticking = false;
       window.addEventListener('scroll', () => {
-        if (!nav) return;
+        if (!nav || ticking) return;
         
-        let isLightBackground = false;
+        window.requestAnimationFrame(() => {
+          let isLightBackground = false;
 
-        const checkSection = (section) => {
-          if (!section) return false;
-          const rect = section.getBoundingClientRect();
-          return (rect.top <= 80 && rect.bottom >= 80);
-        };
+          const checkSection = (section) => {
+            if (!section) return false;
+            const rect = section.getBoundingClientRect();
+            return (rect.top <= 80 && rect.bottom >= 80);
+          };
 
-        if (
-          checkSection(fikraSection) || 
-          checkSection(exhibitionSection) || 
-          checkSection(slidingStripContainer) ||
-          checkSection(contactSection) ||
-          checkSection(footerSection)
-        ) {
-          isLightBackground = true;
-        }
-
-        if (isLightBackground) {
-          nav.classList.remove('text-white');
-          nav.classList.add('text-black');
-          if (logo) logo.classList.remove('invert');
-          if (btn) {
-            btn.classList.remove('bg-white', 'text-black', 'hover:bg-gray-200');
-            btn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+          if (
+            checkSection(fikraSection) || 
+            checkSection(exhibitionSection) || 
+            checkSection(slidingStripContainer) ||
+            checkSection(contactSection) ||
+            checkSection(footerSection)
+          ) {
+            isLightBackground = true;
           }
-        } else {
-          nav.classList.remove('text-black');
-          nav.classList.add('text-white');
-          if (logo) logo.classList.add('invert');
-          if (btn) {
-            btn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
-            btn.classList.add('bg-white', 'text-black', 'hover:bg-gray-200');
+
+          if (isLightBackground) {
+            nav.classList.remove('text-white');
+            nav.classList.add('text-black');
+            if (logo) logo.classList.remove('invert');
+            if (btn) {
+              btn.classList.remove('bg-white', 'text-black', 'hover:bg-gray-200');
+              btn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+            }
+          } else {
+            nav.classList.remove('text-black');
+            nav.classList.add('text-white');
+            if (logo) logo.classList.add('invert');
+            if (btn) {
+              btn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+              btn.classList.add('bg-white', 'text-black', 'hover:bg-gray-200');
+            }
           }
-        }
+          ticking = false;
+        });
+        ticking = true;
       }, { passive: true });
     </script>
 
@@ -781,7 +786,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </section>
 
     {/* Full-width Image Strip */}
-    <div id="sliding-strip-container" class="w-full bg-white pt-16 md:pt-32 relative z-20">
+    <div id="sliding-strip-container" class="w-full bg-white pt-4 md:pt-8 relative z-20">
       <div
         id="sliding-strip"
         class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"

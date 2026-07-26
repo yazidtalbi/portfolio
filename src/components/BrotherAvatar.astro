@@ -545,19 +545,26 @@
       });
 
       // Handle window resize centering
+      let resizeTicking = false;
       window.addEventListener("resize", () => {
-        const logicalBaseWidth = 1100;
-        const logicalBaseHeight = 800;
-        const w = 2560;
-        const h = 1440;
-        const scaleX = w / logicalBaseWidth;
-        const scaleY = h / logicalBaseHeight;
-        const coverScale = Math.max(scaleX, scaleY);
-        const finalScale = coverScale * currentConfig.scale;
+        if (!resizeTicking) {
+          window.requestAnimationFrame(() => {
+            const logicalBaseWidth = 1100;
+            const logicalBaseHeight = 800;
+            const w = 2560;
+            const h = 1440;
+            const scaleX = w / logicalBaseWidth;
+            const scaleY = h / logicalBaseHeight;
+            const coverScale = Math.max(scaleX, scaleY);
+            const finalScale = coverScale * currentConfig.scale;
 
-        pixiContainer.scale.set(finalScale);
-        pixiContainer.x = w / 2;
-        pixiContainer.y = h / 2;
+            pixiContainer.scale.set(finalScale);
+            pixiContainer.x = w / 2;
+            pixiContainer.y = h / 2;
+            resizeTicking = false;
+          });
+          resizeTicking = true;
+        }
       });
 
       const advancePart = (fps, accumulator, timeVar, delta) => {
