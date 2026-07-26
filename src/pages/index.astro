@@ -228,61 +228,33 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         <h2
           class="text-5xl font-serif font-medium text-[#2a2a2a] mb-6 tracking-tight"
         >
-          Benchmark methodology
+          The Artisan Pact
         </h2>
         <p class="text-[17px] text-[#4a4a4a] max-w-2xl mx-auto leading-relaxed">
-          Each model output is scored by 3+ professional creative evaluators<br
-          />
-          from Contra's network based on the following categories:
+          Product design practice shaped by clarity, depth, and long-term thinking.
         </p>
       </div>
 
       {/* Bento Grid */}
-      <div class="w-full px-8 md:px-16 lg:px-32 xl:px-48 mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-1">
-          {/* --- ROW 1 --- */}
-          {/* Item 1: Visual quality (Card 1) */}
-          <div
-            class="aspect-square bg-[#B41A17] rounded-none p-6 md:p-8 flex flex-col justify-between"
-          >
-            <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
-            >
-              Visual quality &<br />aesthetics
+      <div class="w-full px-4 md:px-12 lg:px-24 xl:px-32 mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1">
+          {/* Row 1, Col 1: The Counsel */}
+          <div class="aspect-square bg-[#B41A17] rounded-none p-6 md:p-8 flex flex-col">
+            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white">
+              The Counsel
             </h3>
-            <div class="text-[13px] text-white/90 space-y-4">
-              <p>
-                Perceptual quality, composition, color balance,<br />absence of
-                artifacts
-              </p>
-              <p>1 (poor) &rarr; 5 (exceptional)</p>
+            <div class="text-[15px] text-white/90 mt-2 font-medium">
+              Strategic direction
+            </div>
+            <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
+              I help identify what matters, what should be simplified, and where the product should go—before time is spent designing the wrong solution.
             </div>
           </div>
 
-          {/* Item 2: Empty Space (no card) */}
-          <div
-            class="aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"
-          >
-          </div>
+          {/* Row 1, Col 2: Empty Space */}
+          <div class="hidden lg:block aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"></div>
 
-          {/* Item 3: Originality (Card 2) */}
-          <div
-            class="aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col justify-between"
-          >
-            <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
-            >
-              Originality & creativity
-            </h3>
-            <div class="text-[13px] text-[#1F1A16]/90 space-y-4">
-              <p>
-                Novelty of concept, non-derivative style,<br />imaginative value
-              </p>
-              <p>1 (generic/derivative) &rarr; 5 (highly original)</p>
-            </div>
-          </div>
-
-          {/* Item 4: Mosaic Image */}
+          {/* Row 1, Col 3: Mosaic */}
           <div class="aspect-square rounded-none overflow-hidden relative">
             <img
               src="/assets/mozaic.png"
@@ -291,103 +263,63 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             />
           </div>
 
-          {/* --- ROW 2 --- */}
-          {/* Item 5: Empty Space (no card) */}
-          <div
-            class="aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"
-          >
-          </div>
-
-          {/* Item 6: Prompt adherence (Card 3) */}
-          <div
-            class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col justify-between"
-          >
-            <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
-            >
-              Prompt adherence<br />& accuracy
+          {/* Row 1, Col 4: The Fine Hand */}
+          <div class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col">
+            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white">
+              The Fine Hand
             </h3>
-            <div class="text-[13px] text-white/90 space-y-4">
-              <p>
-                Fidelity to the prompt's requested subject,<br />action, or
-                style
-              </p>
-              <p>1 (not aligned) &rarr; 5 (perfect alignment)</p>
+            <div class="text-[15px] text-white/90 mt-2 font-medium">
+              Distinguished craft
+            </div>
+            <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
+              Thoughtful hierarchy, precise details, and a distinctive visual identity give the product credibility and make it memorable.
             </div>
           </div>
 
-          {/* Item 7: Utility (Card 4) */}
-          <div
-            class="aspect-square bg-[#1F1A16] rounded-none p-6 md:p-8 flex flex-col justify-between"
-          >
-            <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
-            >
-              Utility & applied fit<br />(production readiness)
+          {/* Row 2, Col 1: The Living System */}
+          <div class="aspect-square bg-[#1F1A16] rounded-none p-6 md:p-8 flex flex-col">
+            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white">
+              The Living System
             </h3>
-            <div class="text-[13px] text-white/90 space-y-4">
-              <p>
-                Usability in a real creative context (brand,<br />design,
-                storytelling)
-              </p>
-              <p>1 (unusable) &rarr; 5 (production-ready)</p>
+            <div class="text-[15px] text-white/90 mt-2 font-medium">
+              Systems built to last
+            </div>
+            <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
+              I design reusable patterns, responsive behaviours, connected flows, and thoughtful states—not isolated screens that become difficult to scale.
             </div>
           </div>
 
-          {/* Item 8: Empty Space (no card) */}
-          <div
-            class="aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"
-          >
-          </div>
-
-          {/* --- ROW 3 --- */}
-          {/* Item 9: Motion Realism (Card 5) */}
-          <div
-            class="aspect-square bg-white rounded-none p-6 md:p-8 flex flex-col justify-between"
-          >
-            <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
-            >
-              Motion realism (video<br />only)
+          {/* Row 2, Col 2: The Steady Accord */}
+          <div class="aspect-square bg-white rounded-none p-6 md:p-8 flex flex-col">
+            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]">
+              The Steady Accord
             </h3>
-            <div class="text-[13px] text-[#1F1A16]/90 space-y-4">
-              <p>Smoothness, physics consistency, natural<br />movement</p>
-              <p>1 (broken/jittery) &rarr; 5 (lifelike & fluid)</p>
+            <div class="text-[15px] text-[#1F1A16]/90 mt-2 font-medium">
+              A dependable partnership
+            </div>
+            <div class="mt-auto text-[14px] text-[#1F1A16]/80 leading-relaxed pr-4">
+              Clear communication, structured decisions, and close collaboration keep the work focused, transparent, and moving forward.
             </div>
           </div>
 
-          {/* Item 10: Extra Text Card (Card 6) */}
-          <div
-            class="aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col justify-between"
-          >
-            <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
-            >
-              Aesthetic<br />coherence
-            </h3>
-            <div class="text-[13px] text-[#1F1A16]/90 space-y-4">
-              <p>
-                Consistency of artistic style, tone,<br />and visual language
-              </p>
-              <p>1 (disjointed) &rarr; 5 (seamlessly unified)</p>
+          {/* Row 2, Col 3: Empty Space */}
+          <div class="hidden lg:block aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"></div>
+
+          {/* Row 2, Col 4: Call to Action */}
+          <div class="group aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col items-start relative overflow-hidden cursor-pointer">
+            {/* Background Hover Image */}
+            <div class="absolute inset-0 w-full h-full z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none">
+              <img
+                src="/assets/bird-hd.png"
+                alt="Pigeon Carrier"
+                class="absolute w-[150%] max-w-none h-full object-cover object-center -right-[40%] top-[40px] transform scale-105 group-hover:scale-100 transition-transform duration-700 ease-out"
+              />
             </div>
-          </div>
-
-          {/* Item 11: Empty Space (no card) */}
-          <div class="aspect-square bg-transparent rounded-none"></div>
-
-          {/* Item 12: Call to Action (Card 7) */}
-          <div
-            class="aspect-square bg-[#B41A17] rounded-none p-6 md:p-8 flex flex-col justify-between relative overflow-hidden"
-          >
-            <h3
-              class="font-serif text-[24px] md:text-[28px] leading-tight text-white relative z-10"
-            >
-              Work with the<br />industry's top<br />creative minds
+            
+            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16] relative z-10">
+              Together we thrive
             </h3>
-            <button
-              class="w-fit bg-[#D49D1D] text-[#1F1A16] px-5 py-2.5 rounded-full text-sm font-medium hover:bg-[#F4C430] transition-colors relative z-10 shadow-sm"
-            >
+            <button class="mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider">
               Request partnership
             </button>
           </div>
@@ -400,13 +332,6 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       id="creative-class-section"
       class="relative w-full min-h-[75vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
     >
-      {/* Parallax Blueprint Lines (Section Wide) */}
-      <div
-        id="parallax-lines"
-        class="absolute inset-[-50%] w-[200%] h-[200%] pointer-events-none transition-transform duration-100 ease-out z-0 opacity-[0.1]"
-        style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 400px 400px;"
-      >
-      </div>
 
       {/* Paint Overlay */}
       <div
@@ -646,13 +571,6 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           // Calculate scroll progress relative to viewport center
           const normalizedY = (rect.top - windowHeight / 2) / windowHeight;
 
-          const lines = document.getElementById("parallax-lines");
-          if (lines) {
-            // Move Y axis based on scroll position
-            const moveY = normalizedY * 150;
-            lines.style.transform = `translate(0px, ${moveY}px)`;
-          }
-
           // Trigger state change based on how far the section is scrolled
           const isTop = rect.top > windowHeight * 0.2;
           const newState = isTop ? "top" : "bottom";
@@ -668,11 +586,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       }
     </script>
     {/* The Exhibition Section */}
-    <section class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-4 md:px-12 py-16 md:py-24 overflow-hidden">
+    <section
+      class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-4 md:px-12 py-16 md:py-24 overflow-hidden"
+    >
       <div class="w-full max-w-[85%] mx-auto flex flex-col gap-16 md:gap-24">
-        
         {/* Title - Stairs Style Centered */}
-        <div class="w-full flex justify-center font-serif text-[60px] md:text-[100px] lg:text-[130px] xl:text-[160px] leading-[0.95] tracking-tighter text-[#1A1A1A] py-12 md:py-24 lg:py-32">
+        <div
+          class="w-full flex justify-center font-serif text-[60px] md:text-[100px] lg:text-[130px] xl:text-[160px] leading-[0.95] tracking-tighter text-[#1A1A1A] py-12 md:py-24 lg:py-32"
+        >
           <div class="flex flex-col items-start w-fit">
             <div>The design</div>
             <div class="ml-[1.5em]">thinking</div>
@@ -681,15 +602,25 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         </div>
 
         {/* Row 1: Text on Left, Empty on Right */}
-        <div class="w-full flex flex-col md:flex-row items-start justify-between gap-12 lg:gap-24 mb-4">
-          <div class="w-full md:w-[50%] font-sans text-[18px] md:text-[22px] lg:text-[26px] leading-[1.4] tracking-tight text-gray-800 text-left">
-            True mastery requires patience, observation, and an unwavering commitment to the craft. By deeply studying the foundations of the past, we build the visionary aesthetics of tomorrow. Every great work is born not just from inspiration, but from years of relentless dedication.
+        <div
+          class="w-full flex flex-col md:flex-row items-start justify-between gap-12 lg:gap-24 mb-4"
+        >
+          <div
+            class="w-full md:w-[50%] font-sans text-[18px] md:text-[22px] lg:text-[26px] leading-[1.4] tracking-tight text-gray-800 text-left"
+          >
+            True mastery requires patience, observation, and an unwavering
+            commitment to the craft. By deeply studying the foundations of the
+            past, we build the visionary aesthetics of tomorrow. Every great
+            work is born not just from inspiration, but from years of relentless
+            dedication.
           </div>
           <div class="hidden md:block w-full md:w-[50%]"></div>
         </div>
 
         {/* Row 2: Image on Left, FAQ on Right */}
-        <div class="w-full flex flex-col md:flex-row items-end justify-between gap-12 lg:gap-24">
+        <div
+          class="w-full flex flex-col md:flex-row items-end justify-between gap-12 lg:gap-24"
+        >
           {/* Left Image */}
           <div class="w-full md:w-[45%] flex justify-center md:justify-start">
             <img
@@ -703,96 +634,228 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           <div class="w-full md:w-[55%] flex flex-col">
             {/* Design Thinking Accordion */}
             <div class="w-full flex flex-col border-t border-gray-300">
-              
-              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
-                <summary class="flex items-center justify-between list-none focus:outline-none">
+              <details
+                class="group w-full cursor-pointer py-6 border-b border-gray-300"
+                name="design-thinking"
+              >
+                <summary
+                  class="flex items-center justify-between list-none focus:outline-none"
+                >
                   <div class="flex items-center">
                     <div class="w-12 md:w-16 flex-shrink-0">
-                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">١</span>
+                      <span
+                        class="text-2xl md:text-4xl text-gray-300"
+                        dir="rtl"
+                        style="font-family: 'Amiri', serif;">١</span
+                      >
                     </div>
-                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Empathizing</span>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]"
+                      >Empathizing</span
+                    >
                   </div>
-                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  <span
+                    class="transition-transform duration-300 group-open:rotate-180 text-gray-400"
+                  >
+                    <svg
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      viewBox="0 0 24 24"
+                      width="24"><path d="M6 9l6 6 6-6"></path></svg
+                    >
                   </span>
                 </summary>
-                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
-                  Setting aside assumptions is the only way to gain genuine insight into users and their deepest needs. By immersing myself in research and observation, I lay the empathetic groundwork required for truly meaningful solutions.
+                <div
+                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                >
+                  Setting aside assumptions is the only way to gain genuine
+                  insight into users and their deepest needs. By immersing
+                  myself in research and observation, I lay the empathetic
+                  groundwork required for truly meaningful solutions.
                 </div>
               </details>
 
-              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
-                <summary class="flex items-center justify-between list-none focus:outline-none">
+              <details
+                class="group w-full cursor-pointer py-6 border-b border-gray-300"
+                name="design-thinking"
+              >
+                <summary
+                  class="flex items-center justify-between list-none focus:outline-none"
+                >
                   <div class="flex items-center">
                     <div class="w-12 md:w-16 flex-shrink-0">
-                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٢</span>
+                      <span
+                        class="text-2xl md:text-4xl text-gray-300"
+                        dir="rtl"
+                        style="font-family: 'Amiri', serif;">٢</span
+                      >
                     </div>
-                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Defining</span>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]"
+                      >Defining</span
+                    >
                   </div>
-                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  <span
+                    class="transition-transform duration-300 group-open:rotate-180 text-gray-400"
+                  >
+                    <svg
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      viewBox="0 0 24 24"
+                      width="24"><path d="M6 9l6 6 6-6"></path></svg
+                    >
                   </span>
                 </summary>
-                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
-                  To cut through the noise, I distill complex research into a razor-sharp core problem statement. This meticulous phase establishes the precise parameters, focusing my creative energy directly on solving the right challenge.
+                <div
+                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                >
+                  To cut through the noise, I distill complex research into a
+                  razor-sharp core problem statement. This meticulous phase
+                  establishes the precise parameters, focusing my creative
+                  energy directly on solving the right challenge.
                 </div>
               </details>
 
-              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
-                <summary class="flex items-center justify-between list-none focus:outline-none">
+              <details
+                class="group w-full cursor-pointer py-6 border-b border-gray-300"
+                name="design-thinking"
+              >
+                <summary
+                  class="flex items-center justify-between list-none focus:outline-none"
+                >
                   <div class="flex items-center">
                     <div class="w-12 md:w-16 flex-shrink-0">
-                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٣</span>
+                      <span
+                        class="text-2xl md:text-4xl text-gray-300"
+                        dir="rtl"
+                        style="font-family: 'Amiri', serif;">٣</span
+                      >
                     </div>
-                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Ideating</span>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]"
+                      >Ideating</span
+                    >
                   </div>
-                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  <span
+                    class="transition-transform duration-300 group-open:rotate-180 text-gray-400"
+                  >
+                    <svg
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      viewBox="0 0 24 24"
+                      width="24"><path d="M6 9l6 6 6-6"></path></svg
+                    >
                   </span>
                 </summary>
-                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
-                  Pushing past obvious conventions allows me to generate radical, out-of-the-box ideas. Through unconstrained brainstorming, I ensure that every possible aesthetic and functional avenue is explored.
+                <div
+                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                >
+                  Pushing past obvious conventions allows me to generate
+                  radical, out-of-the-box ideas. Through unconstrained
+                  brainstorming, I ensure that every possible aesthetic and
+                  functional avenue is explored.
                 </div>
               </details>
 
-              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
-                <summary class="flex items-center justify-between list-none focus:outline-none">
+              <details
+                class="group w-full cursor-pointer py-6 border-b border-gray-300"
+                name="design-thinking"
+              >
+                <summary
+                  class="flex items-center justify-between list-none focus:outline-none"
+                >
                   <div class="flex items-center">
                     <div class="w-12 md:w-16 flex-shrink-0">
-                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٤</span>
+                      <span
+                        class="text-2xl md:text-4xl text-gray-300"
+                        dir="rtl"
+                        style="font-family: 'Amiri', serif;">٤</span
+                      >
                     </div>
-                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Prototyping</span>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]"
+                      >Prototyping</span
+                    >
                   </div>
-                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  <span
+                    class="transition-transform duration-300 group-open:rotate-180 text-gray-400"
+                  >
+                    <svg
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      viewBox="0 0 24 24"
+                      width="24"><path d="M6 9l6 6 6-6"></path></svg
+                    >
                   </span>
                 </summary>
-                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
-                  Abstract ideas hold no weight until they are transformed into tangible, high-fidelity artifacts. By building rapid, scaled-down versions of my solutions, I actively investigate structural flaws and perfect the interactive experience.
+                <div
+                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                >
+                  Abstract ideas hold no weight until they are transformed into
+                  tangible, high-fidelity artifacts. By building rapid,
+                  scaled-down versions of my solutions, I actively investigate
+                  structural flaws and perfect the interactive experience.
                 </div>
               </details>
 
-              <details class="group w-full cursor-pointer py-6 border-b border-gray-300" name="design-thinking">
-                <summary class="flex items-center justify-between list-none focus:outline-none">
+              <details
+                class="group w-full cursor-pointer py-6 border-b border-gray-300"
+                name="design-thinking"
+              >
+                <summary
+                  class="flex items-center justify-between list-none focus:outline-none"
+                >
                   <div class="flex items-center">
                     <div class="w-12 md:w-16 flex-shrink-0">
-                      <span class="text-2xl md:text-4xl text-gray-300" dir="rtl" style="font-family: 'Amiri', serif;">٥</span>
+                      <span
+                        class="text-2xl md:text-4xl text-gray-300"
+                        dir="rtl"
+                        style="font-family: 'Amiri', serif;">٥</span
+                      >
                     </div>
-                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]">Testing</span>
+                    <span class="font-serif text-3xl md:text-4xl text-[#1A1A1A]"
+                      >Testing</span
+                    >
                   </div>
-                  <span class="transition-transform duration-300 group-open:rotate-180 text-gray-400">
-                    <svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                  <span
+                    class="transition-transform duration-300 group-open:rotate-180 text-gray-400"
+                  >
+                    <svg
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      viewBox="0 0 24 24"
+                      width="24"><path d="M6 9l6 6 6-6"></path></svg
+                    >
                   </span>
                 </summary>
-                <div class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left">
-                  Real-world scenarios are the ultimate proving ground for any design. Leveraging tight feedback loops, I continuously iterate to guarantee the final output is not just beautiful, but flawlessly aligned with the initial vision.
+                <div
+                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                >
+                  Real-world scenarios are the ultimate proving ground for any
+                  design. Leveraging tight feedback loops, I continuously
+                  iterate to guarantee the final output is not just beautiful,
+                  but flawlessly aligned with the initial vision.
                 </div>
               </details>
-
             </div>
           </div>
         </div>
-        
       </div>
     </section>
 
@@ -809,11 +872,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Contact Section */}
     <section
       id="contact"
-      class="w-full bg-[#f5f0e5] flex flex-col md:flex-row min-h-[50vh] border-b border-[#E3DEC9] z-20 relative font-sans overflow-hidden"
+      class="w-full bg-[#f5f0e5] flex flex-col md:flex-row min-h-[70vh] z-20 relative font-sans overflow-hidden"
     >
       {/* Left Form Container */}
       <div
-        class="w-full md:w-[55%] flex flex-col justify-center items-start pt-12 pb-16 md:py-16 lg:py-24 pl-12 md:pl-24 lg:pl-32 xl:pl-56 relative z-20"
+        class="w-full md:w-[55%] flex flex-col justify-center items-start pt-12 pb-16 md:py-16 lg:py-24 pl-8 md:pl-16 lg:pl-24 xl:pl-40 relative z-20"
       >
         <div class="w-full max-w-lg flex flex-col">
           <h3
@@ -913,8 +976,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         <p
           class="text-gray-500 max-w-sm text-sm md:text-base mb-10 leading-normal"
         >
-          The world's leading independent<br />human data & creative evaluation
-          lab
+          Crafting digital experiences<br />that resonate with human.
         </p>
 
         {/* Social Links */}
