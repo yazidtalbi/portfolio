@@ -123,14 +123,19 @@
     const container = document.getElementById("pixi-container");
     if (!container || container.querySelector("canvas")) return;
 
-    // Setup Canvas and Application to fill screen
+    // Setup Canvas and Application to a fixed 1440p internal resolution
     const app = new PIXI.Application({
-      resizeTo: window,
+      width: 2560,
+      height: 1440,
       backgroundAlpha: 0,
       resolution: window.devicePixelRatio || 1,
+      autoDensity: true,
     });
 
     container.appendChild(app.view);
+    app.view.style.width = "100%";
+    app.view.style.height = "100%";
+    app.view.style.objectFit = "cover";
 
     const assetUrls = {
       sky: "/assets/brother/sky.png",
@@ -514,31 +519,37 @@
         const logicalBaseWidth = 1100;
         const logicalBaseHeight = 800;
 
-        // Calculate "cover" scale with a proportional bleed multiplier to hide edges during parallax/drift
-        const scaleX = app.screen.width / logicalBaseWidth;
-        const scaleY = app.screen.height / logicalBaseHeight;
-        const coverScale = Math.max(scaleX, scaleY) * 1.25; // 25% proportional bleed
+        // Calculate "cover" scale against the fixed 1440p logical frame
+        // This locks the composition to exactly how you programmed it on your monitor
+        const w = 2560;
+        const h = 1440;
+        
+        const scaleX = w / logicalBaseWidth;
+        const scaleY = h / logicalBaseHeight;
+        const coverScale = Math.max(scaleX, scaleY);
         const finalScale = coverScale * config.scale;
 
         pixiContainer.scale.set(finalScale);
 
         // Center the container so 0,0 is exactly the middle of the screen
-        pixiContainer.x = app.screen.width / 2;
-        pixiContainer.y = app.screen.height / 2;
+        pixiContainer.x = w / 2;
+        pixiContainer.y = h / 2;
       });
 
       // Handle window resize centering
       window.addEventListener("resize", () => {
         const logicalBaseWidth = 1100;
         const logicalBaseHeight = 800;
-        const scaleX = app.screen.width / logicalBaseWidth;
-        const scaleY = app.screen.height / logicalBaseHeight;
-        const coverScale = Math.max(scaleX, scaleY) * 1.25;
+        const w = 2560;
+        const h = 1440;
+        const scaleX = w / logicalBaseWidth;
+        const scaleY = h / logicalBaseHeight;
+        const coverScale = Math.max(scaleX, scaleY);
         const finalScale = coverScale * currentConfig.scale;
 
         pixiContainer.scale.set(finalScale);
-        pixiContainer.x = app.screen.width / 2;
-        pixiContainer.y = app.screen.height / 2;
+        pixiContainer.x = w / 2;
+        pixiContainer.y = h / 2;
       });
 
       const advancePart = (fps, accumulator, timeVar, delta) => {
