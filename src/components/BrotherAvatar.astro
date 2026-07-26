@@ -37,6 +37,7 @@
       sliderContainer.style.color = "white";
       sliderContainer.style.zIndex = "99999";
       sliderContainer.style.fontFamily = "monospace";
+      sliderContainer.style.display = "none"; // Hidden for the moment
 
       sliderContainer.innerHTML = `
           <div style="margin-bottom: 10px; font-weight: bold;">Dive-In Timeline (Manual Scrub)</div>
@@ -436,12 +437,7 @@
               (curtainTexture.height * currentConfig.curtainScale) / 2 -
               curtainPy;
 
-            // Fade out the PC screen towards the very end of the dive
-            if (diveProgress > 0.8) {
-              pc.alpha = Math.max(0, 1 - (diveProgress - 0.8) * 5); // Fades from 1 to 0
-            } else {
-              pc.alpha = 1;
-            }
+
 
             newConfigX = curtainBaseX;
             newConfigY = curtainBaseY;
@@ -631,12 +627,13 @@
           : 0;
 
         // --- DIVE IN SCALING ---
-        const bgScale = 1 + p * 0.5;
+        const bgBleed = 1.35; // 35% extra scale to hide edges during parallax and UI container shifts
+        const bgScale = bgBleed + p * 0.5;
         sky.scale.set(currentConfig.skyScale * bgScale);
         curtain.scale.set(currentConfig.curtainScale * bgScale);
         plan.scale.set(currentConfig.planScale * bgScale);
 
-        const monitorScale = 1 + p * 3.5;
+        const monitorScale = bgBleed + p * 3.5;
         pc.scale.set(currentConfig.pcScale * monitorScale);
         desk.scale.set(currentConfig.deskScale * monitorScale);
 
