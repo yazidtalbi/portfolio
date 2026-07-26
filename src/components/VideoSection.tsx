@@ -2,25 +2,54 @@ import { useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import projectsData from '../data/projects.json';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const LazyVideo = ({ src, className }: { src: string, className?: string }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={videoRef}
+      src={inView ? src : undefined}
+      muted
+      loop
+      playsInline
+      className={className}
+    />
+  );
+};
 
 export default function VideoSection({ children }: { children?: React.ReactNode }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const sceneContainerRef = useRef<HTMLDivElement>(null);
   const htmlOverlayRef = useRef<HTMLDivElement>(null);
-  const text0Ref = useRef<HTMLDivElement>(null);
-  const text1Ref = useRef<HTMLDivElement>(null);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const darkOverlayRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
-
-  // Text Animation Refs
-  const introLinesRef = useRef<(HTMLDivElement | null)[]>([]);
-  const introLingerRef = useRef<HTMLSpanElement>(null);
-  const introLine0Part1 = useRef<HTMLSpanElement>(null);
-  const introLine0Part3 = useRef<HTMLSpanElement>(null);
 
   // New refs for the complex menu animation
   const menuListRef = useRef<HTMLUListElement>(null);
@@ -32,6 +61,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const menuBorderWrapperRef = useRef<HTMLDivElement>(null);
 
   // Project Content
+  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const activeProject = projectsData[activeProjectIndex];
+  
   const projectContentRef = useRef<HTMLDivElement>(null);
   const isProjectContentActive = useRef(false);
   const whiteFlashRef = useRef<HTMLDivElement>(null);
@@ -41,6 +73,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current], { opacity: 1, duration: 1, ease: 'power2.inOut' });
     gsap.to(menuBorderWrapperRef.current, { borderColor: 'rgba(255, 255, 255, 0.8)', duration: 1, ease: 'power2.inOut' });
     gsap.to(projectContentRef.current, { opacity: 0, y: 50, pointerEvents: 'none', duration: 1, ease: 'power2.inOut' });
+    if (projectContentRef.current?.firstElementChild) {
+      gsap.to(projectContentRef.current.firstElementChild, { pointerEvents: 'none', duration: 1 });
+    }
     gsap.to(darkOverlayRef.current, { opacity: 1, duration: 1, ease: 'power2.inOut' });
     const slider = document.getElementById('diveSliderContainer');
     if (slider) gsap.to(slider, { opacity: 1, pointerEvents: 'auto', duration: 1, ease: 'power2.inOut' });
@@ -78,12 +113,12 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     };
     
     // Initial state
-    tl.set(text0Ref.current, { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }, 0);
-    tl.set(text1Ref.current, { opacity: 0 }, 0);
+    tl.set('.text-0-container', { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }, 0);
+    tl.set('.text-1-container', { opacity: 0 }, 0);
     tl.set(sceneContainerRef.current, { scale: 1 }, 0);
     
     // Transition 0 -> 1 (Apply slight overlay)
-    tl.to(text0Ref.current, { opacity: 0, y: -20, filter: 'blur(4px)', duration: 0.4 }, 0);
+    tl.to('.text-0-container', { opacity: 0, y: -20, filter: 'blur(4px)', duration: 0.4 }, 0);
     
     // Slight overlay fades in here
     tl.to(darkOverlayRef.current, { opacity: 0.8, duration: 1, ease: 'power2.inOut' }, 0);
@@ -92,8 +127,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     // Zoom in incredibly smoothly and slowly across BOTH screens!
     tl.to(sceneContainerRef.current, { scale: 1.08, duration: 2, ease: 'power1.inOut' }, 0);
 
-    tl.set(text1Ref.current, { opacity: 1, y: 0 }, 0.3);
-    tl.fromTo(introLinesRef.current,
+    tl.to('.text-1-container', { opacity: 1, y: 0, duration: 0.01 }, 0.3);
+    tl.fromTo('.intro-line',
       { y: 24, opacity: 0, filter: 'blur(4px)' },
       { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.4, stagger: 0.1, ease: 'power2.out' },
       0.3
@@ -101,11 +136,10 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     tl.addPause(1);
 
     // ---- STEP 2: Time 1 -> 2 (Intro Text to Menu) ----
-    const linesToFade = [introLinesRef.current[1], introLinesRef.current[2], introLinesRef.current[3]];
-    tl.to(text1Ref.current, { y: -40, duration: 1, ease: 'power2.inOut' }, 1);
-    tl.to(linesToFade, { opacity: 0, filter: 'blur(4px)', duration: 0.4, stagger: 0.05, ease: 'power2.inOut' }, 1);
-    tl.to([introLine0Part1.current, introLine0Part3.current], { opacity: 0, filter: 'blur(4px)', duration: 0.4, ease: 'power2.inOut' }, 1);
-    tl.to(introLingerRef.current, { opacity: 0, filter: 'blur(4px)', duration: 0.5, ease: 'power2.inOut' }, 1.3);
+    tl.to('.text-1-container', { y: -40, duration: 1, ease: 'power2.inOut' }, 1);
+    tl.to('.intro-line-fade', { opacity: 0, filter: 'blur(4px)', duration: 0.4, stagger: 0.05, ease: 'power2.inOut' }, 1);
+    tl.to(['.intro-part-1', '.intro-part-3'], { opacity: 0, filter: 'blur(4px)', duration: 0.4, ease: 'power2.inOut' }, 1);
+    tl.to('.intro-linger', { opacity: 0, filter: 'blur(4px)', duration: 0.5, ease: 'power2.inOut' }, 1.3);
 
     tl.to(menuOverlayRef.current, {
       opacity: 1,
@@ -154,7 +188,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
       if (isAnimating) return;
 
-      if (e.deltaY > 15 && currentStep < BUFFER_STEP) {
+      if (e.deltaY > 5 && currentStep < BUFFER_STEP) {
         // Scroll Down
         isAnimating = true;
         currentStep++;
@@ -167,7 +201,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           // Reached Buffer Step. Don't animate, just absorb the scroll with an 800ms cooldown.
           setTimeout(() => { isAnimating = false; }, 800);
         }
-      } else if (e.deltaY < -15 && currentStep > 0) {
+      } else if (e.deltaY < -5 && currentStep > 0) {
         // Scroll Up
         isAnimating = true;
 
@@ -194,7 +228,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
   }, { scope: sectionRef });
 
-  const handlePlayClick = () => {
+  const handlePlayClick = (index: number) => {
+    setActiveProjectIndex(index);
     isProjectContentActive.current = true;
 
     // Auto-scroll the page to perfectly align with this section
@@ -248,6 +283,10 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       pointerEvents: 'auto'
     }, 1.9);
 
+    diveTl.set(projectContentRef.current.firstElementChild, {
+      pointerEvents: 'auto'
+    }, 1.9);
+
     // 4. Snap the zoom to the end instantly while hidden by the white flash
     diveTl.add(() => {
       gsap.killTweensOf(diveObj);
@@ -265,30 +304,15 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     }
   };
 
-  const menuItems = [
-    { name: "Sidekick", numeral: "١" },
-    { name: "Agentic", numeral: "٢" },
-    { name: "Online", numeral: "٣" },
-    { name: "Retail", numeral: "٤" },
-    { name: "Marketing", numeral: "٥" },
-    { name: "Checkout", numeral: "٦" },
-    { name: "Operations", numeral: "٧" },
-    { name: "Shop app", numeral: "٨" },
-    { name: "B2B", numeral: "٩" },
-    { name: "Finance", numeral: "١٠" },
-    { name: "Shipping", numeral: "١١" },
-    { name: "Developer", numeral: "١٢" },
-  ];
-
   const caseStudySections = [
     { name: "Overview" },
     { name: "Context" },
     { name: "Problem" },
     { name: "Strategy" },
     { name: "UX system" },
-    { name: "Interface" },
-    { name: "Outcome" },
-    { name: "Learnings" },
+    { name: "UI design" },
+    { name: "Development" },
+    { name: "Results" }
   ];
 
   return (
@@ -328,7 +352,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           style={{ opacity: 0 }}
         >
           <div
-            className="w-full max-w-[95vw] h-[95vh] bg-white rounded-2xl shadow-2xl overflow-y-auto relative scroll-smooth pointer-events-auto"
+            className="w-full max-w-[95vw] h-[95vh] bg-white rounded-2xl shadow-2xl overflow-y-auto relative scroll-smooth"
             onWheel={(e) => {
               e.stopPropagation();
             }}
@@ -374,93 +398,49 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               <div className="flex-1 w-full max-w-5xl flex flex-col pt-24">
                 {/* Top Typography Row */}
                 <div className="w-full flex flex-col justify-start pb-8">
-                  <h1 className="text-[#2c2b2a] font-serif text-5xl lg:text-7xl mb-8 leading-[0.9] tracking-tight">
-                    <span className="italic text-6xl lg:text-[110px] leading-[0.5] font-light mr-1">I</span>nsights, proactively delivered
+                  <h1 className="text-[#2c2b2a] font-sans text-5xl lg:text-7xl mb-8 leading-[0.9] tracking-tight uppercase">
+                    {activeProject.name}
                   </h1>
 
-                  <h3 className="text-lg font-bold text-[#2c2b2a] mb-2 font-sans tracking-tight">Smart suggestions</h3>
-                  <p className="text-[#4a4947] text-[22px] leading-tight mb-6 font-serif tracking-tight max-w-2xl">
-                    Sidekick Pulse delivers personalized recommendations and next steps for your business using market trends and data from your store.
-                  </p>
-
-                  <div>
-                    <button className="bg-white border border-[#2c2b2a]/20 text-[#2c2b2a] px-3 py-1 text-[11px] font-bold flex items-center gap-1.5 hover:bg-gray-50 transition-colors shadow-sm rounded-sm uppercase tracking-wide">
-                      Read help doc <span className="text-[14px]">↗</span>
-                    </button>
+                  <div className="flex gap-12 mb-6">
+                    <div>
+                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Date</h3>
+                      <p className="text-[#4a4947] text-sm font-sans tracking-tight">{activeProject.date}</p>
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Services</h3>
+                      <p className="text-[#4a4947] text-sm font-sans tracking-tight">{activeProject.services}</p>
+                    </div>
                   </div>
+
+                  <p className="text-[#4a4947] text-[22px] leading-tight mb-6 font-sans tracking-tight max-w-2xl">
+                    {activeProject.description}
+                  </p>
                 </div>
 
                 {/* Bottom Image Row */}
-                <div className="w-full flex flex-col items-center justify-start relative flex-1 min-h-[500px]">
-                  <div className="w-full h-full bg-white rounded-t-xl border border-gray-200 overflow-hidden flex flex-col">
-                    {/* Fake UI Header */}
-                    <div className="w-full h-12 bg-[#1A1A1A] flex items-center px-4 gap-4 shrink-0">
-                      <div className="w-6 h-6 bg-white/20 rounded-full"></div>
-                      <div className="w-48 h-6 bg-white/10 rounded-full"></div>
-                    </div>
-                    {/* Fake UI Body */}
-                    <div className="flex-1 w-full flex bg-white h-full overflow-hidden">
-                      {/* Sidebar */}
-                      <div className="w-48 h-full border-r border-gray-100 bg-[#F6F6F6] p-4 flex flex-col gap-4 shrink-0">
-                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => <div key={i} className="w-full h-3 bg-gray-200/50 rounded-full"></div>)}
-                      </div>
-                      {/* Main Content Area */}
-                      <div className="flex-1 p-12 overflow-y-auto flex flex-col">
-                        <h2 className="text-[40px] leading-[1.1] font-bold text-[#1A1A1A] mb-8 tracking-tight font-sans">New year momentum:<br />convert, bundle, and scale</h2>
-                        <div className="w-full min-h-[300px] flex-1 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 shadow-inner"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Second Text Row */}
-                <div className="w-full flex flex-col justify-start pt-24 pb-8">
-                  <h2 className="text-[#2c2b2a] font-serif text-4xl lg:text-5xl mb-6 leading-[1.1] tracking-tight">
-                    Seamless Integration & Performance
-                  </h2>
-                  <p className="text-[#4a4947] text-[20px] leading-relaxed mb-6 font-serif tracking-tight max-w-3xl">
-                    Experience unparalleled speed and reliability. Our infrastructure is designed to handle immense scale while providing a buttery smooth experience for your end users. We've optimized every layer of the stack to ensure your store stays lightning fast during peak events.
-                  </p>
-                </div>
-
-                {/* Second Image Row */}
-                <div className="w-full flex flex-col items-center justify-start relative min-h-[400px]">
-                  <div className="w-full h-full bg-white rounded-xl border border-gray-200 overflow-hidden flex">
-                    <div className="w-1/2 p-12 flex flex-col justify-center border-r border-gray-100">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-green-400 to-blue-500 mb-6"></div>
-                      <h3 className="text-2xl font-bold text-[#1A1A1A] mb-4">Global Edge Network</h3>
-                      <p className="text-gray-500">Your content is served from the closest edge node to your customer, reducing latency by up to 80% worldwide.</p>
-                    </div>
-                    <div className="w-1/2 bg-gray-50 p-8 flex items-center justify-center">
-                      <div className="w-full aspect-square rounded-full border-4 border-dashed border-gray-300 flex items-center justify-center relative">
-                        <div className="w-3/4 aspect-square rounded-full bg-gradient-to-br from-blue-100 to-indigo-50 absolute"></div>
-                        <div className="w-1/2 aspect-square rounded-full bg-blue-500 shadow-xl z-10 flex items-center justify-center">
-                          <span className="text-white font-bold text-xl">99.99%</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Next Conquest Card */}
-                <div className="mt-32 w-full min-h-[450px] bg-[#1a1a1a] rounded-2xl p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden group cursor-pointer shadow-2xl">
-                  {/* Background Effect */}
-                  <div className="absolute inset-0 bg-gradient-to-tr from-orange-900/30 to-transparent z-0 transition-transform duration-700 group-hover:scale-105"></div>
-                  
-                  <div className="relative z-10">
-                    <h4 className="text-white/50 font-sans text-[11px] font-bold uppercase tracking-widest mb-6">Next Conquest</h4>
-                    <h2 className="text-white font-serif text-5xl md:text-7xl leading-none tracking-tight mb-6">
-                      Afus
-                    </h2>
-                    <p className="text-white/80 font-serif text-xl md:text-2xl max-w-xl leading-snug">
-                      A marketplace shaped around Moroccan craftsmanship.
-                    </p>
-                  </div>
-                  
-                  <div className="relative z-10 flex justify-end mt-12">
-                    <button className="bg-white/10 hover:bg-white/20 text-white backdrop-blur-md px-6 py-3 rounded-full text-sm font-semibold transition-all flex items-center gap-2 group-hover:bg-white group-hover:text-black border border-white/10">
-                      Enter project <span>→</span>
-                    </button>
+                <div className="w-full flex flex-col items-center justify-start relative flex-1 min-h-[500px] bg-white rounded-t-xl overflow-hidden pb-24">
+                  <div className="w-full flex flex-col gap-8">
+                    {activeProject.images.map((src, idx) => {
+                      const isVideo = src.toLowerCase().endsWith('.mp4');
+                      if (isVideo) {
+                        return (
+                          <LazyVideo
+                            key={idx}
+                            src={src}
+                            className="w-full h-auto rounded-lg"
+                          />
+                        );
+                      }
+                      return (
+                        <img
+                          key={idx}
+                          src={src}
+                          alt={`${activeProject.name} visual ${idx + 1}`}
+                          className="w-full h-auto rounded-lg"
+                        />
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -470,45 +450,38 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         </div>
 
         {/* Scroll Sequence Text 0 (Logo) */}
-        <div ref={text0Ref} className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none drop-shadow-lg" style={{ opacity: 1 }}>
+        <div className="text-0-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none drop-shadow-lg opacity-100">
           <div className="px-4 w-full max-w-xl flex flex-col items-center">
             <img src="/assets/yzd6.svg" className="w-full h-auto object-contain max-h-[28vh] filter invert" alt="YZD Logo" />
             <h2 className="mt-1 text-[3.2rem] md:text-[5.2rem] font-serif font-medium uppercase text-white leading-none">
               Yazid Talbi
             </h2>
-            <p className="text-sm md:text-base font-serif italic text-white/80 lowercase mt-1">
+            <p className="text-xl md:text-2xl font-serif italic text-white/80 lowercase mt-1">
               product designer
             </p>
           </div>
         </div>
 
         {/* Scroll Sequence Text 1 */}
-        <div ref={text1Ref} className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none" style={{ opacity: 0 }}>
-          <div className="flex flex-col items-center justify-center space-y-1 text-center max-w-5xl px-8 font-serif text-[clamp(12px,3.2vw,48px)] leading-snug tracking-tight mt-[15vh]">
+        <div className="text-1-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-0">
+          <div className="flex flex-col items-center justify-center text-center max-w-5xl px-8 font-serif text-[clamp(12px,3.2vw,48px)] leading-[1.1] tracking-tight">
 
-            <div className="overflow-hidden py-1">
-              <div ref={el => introLinesRef.current[0] = el} className="inline-block text-white whitespace-nowrap">
-                <span ref={introLine0Part1} className="hidden"></span>
-                <span ref={introLingerRef} className="font-semibold pr-1">Moroccan product designer</span>
-                <span ref={introLine0Part3} className=""> with 7+ years</span>
+            <div className="overflow-hidden pb-2 -mb-2">
+              <div className="intro-line inline-block text-white whitespace-nowrap">
+                <span className="intro-part-1 hidden"></span>
+                <span className="intro-linger font-semibold pr-1">7+ years shaping distinctive</span>
               </div>
             </div>
 
-            <div className="overflow-hidden py-1">
-              <div ref={el => introLinesRef.current[1] = el} className="inline-block text-white whitespace-nowrap">
-                across strategy, UX, and UI, favouring <span className="font-semibold italic">independent thought</span>
+            <div className="overflow-hidden pb-2 -mb-2">
+              <div className="intro-line intro-line-fade inline-block text-white whitespace-nowrap">
+                digital products through strategy,
               </div>
             </div>
 
-            <div className="overflow-hidden py-1">
-              <div ref={el => introLinesRef.current[2] = el} className="inline-block text-white whitespace-nowrap">
-                and <span className="font-semibold italic">purposeful creativity</span> to shape clear, useful,
-              </div>
-            </div>
-
-            <div className="overflow-hidden py-1">
-              <div ref={el => introLinesRef.current[3] = el} className="inline-block text-white whitespace-nowrap">
-                and distinctive digital experiences.
+            <div className="overflow-hidden pb-2 -mb-2">
+              <div className="intro-line intro-line-fade inline-block text-white whitespace-nowrap">
+                craft and <span className="font-semibold italic">independent thought.</span>
               </div>
             </div>
 
@@ -560,9 +533,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               </div>
 
               <ul ref={menuListRef} className="flex flex-col gap-0 w-full pr-2">
-                {menuItems.map((item, i) => (
-                  <li key={i} className="flex items-center justify-between group cursor-pointer py-[2px]" onClick={handlePlayClick}>
-                    <span ref={el => menuItemsRef.current[i] = el} className="text-white text-base font-semibold tracking-tight leading-none group-hover:text-white/70 transition-colors">
+                {projectsData.map((item, i) => (
+                  <li key={i} className="flex items-center justify-between group cursor-pointer py-[2px]" onClick={() => handlePlayClick(i)}>
+                    <span ref={el => menuItemsRef.current[i] = el} className="text-white text-base font-semibold tracking-tight leading-none group-hover:text-white/70 transition-colors uppercase">
                       {item.name}
                     </span>
                     <span

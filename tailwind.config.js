@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        sans: ['"Instrument Sans"', 'sans-serif'],
         serif: ['"Cormorant Garamond"', 'serif'],
       },
     },

@@ -788,6 +788,27 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         style="background-image: url('/assets/strip.png'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
       >
       </div>
+      <script>
+        import { gsap } from "gsap";
+        import { ScrollTrigger } from "gsap/ScrollTrigger";
+        
+        document.addEventListener("DOMContentLoaded", () => {
+          gsap.registerPlugin(ScrollTrigger);
+          const strip = document.getElementById("sliding-strip");
+          if (strip) {
+            gsap.to(strip, {
+              backgroundPositionX: "-400px",
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#sliding-strip-container",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1,
+              }
+            });
+          }
+        });
+      </script>
     </div>
 
     {/* Contact Section */}

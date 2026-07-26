@@ -17,9 +17,10 @@
   import * as PIXI from "pixi.js";
   import { getProject, types } from "@theatre/core";
   import studio from "@theatre/studio";
+  import projectState from "../brother.json";
 
   // Toggle this to false when you want to hide the editor in production
-  const ENABLE_STUDIO = true;
+  const ENABLE_STUDIO = false;
 
   if (ENABLE_STUDIO) {
     studio.initialize();
@@ -56,8 +57,8 @@
     }, 1000); // Wait for DOM
   }
 
-  // Load the project with the config (no saved state initially)
-  const projectConfig = {};
+  // Load the project with the saved state config
+  const projectConfig = { state: projectState };
   const project = getProject("Brother Project", projectConfig);
   const sheet = project.sheet("Brother Timeline");
 
@@ -145,6 +146,7 @@
       pc: "/assets/brother/pc.png",
       plan: "/assets/brother/plan.png",
       head: "/assets/brother/head.png",
+      blink: "/assets/brother/blink.png",
       body: "/assets/brother/body.png",
       hand: "/assets/brother/hand.png",
     };
@@ -172,6 +174,16 @@
 
       const head = new PIXI.Sprite(resources.head);
       head.anchor.set(0.5, 1);
+
+      // Blinking logic
+      setInterval(() => {
+        if (resources.blink && resources.head) {
+          head.texture = resources.blink;
+          setTimeout(() => {
+            head.texture = resources.head;
+          }, 150);
+        }
+      }, 4000 + Math.random() * 2000); // Randomize blink interval slightly
 
       const sky = new PIXI.Sprite(resources.sky);
       sky.anchor.set(0.5);

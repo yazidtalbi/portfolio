@@ -1,0 +1,75 @@
+{
+  "sheetsById": {
+    "Brother Timeline": {
+      "staticOverrides": {
+        "byObject": {
+          "Brother Properties": {
+            "headFps": 1.8987341772151896,
+            "handFps": 5.924050632911354,
+            "bodyScale": 0.5930379746835442,
+            "bodyX": 79.28006457459162,
+            "bodyY": 279.1927731544499,
+            "scale": 0.49683544303797583,
+            "skyX": 48.381778763783444,
+            "curtainScale": 1.2164556962025308,
+            "pcScale": 1.1411392405063294,
+            "handX": 602.8731465460334,
+            "handY": 197.35969603704962,
+            "pcX": -678.5699277104177,
+            "pcY": 27.46577495126042,
+            "headX": -14.94965535485748,
+            "headY": 25.010596981644678,
+            "curtainX": -59.17250871479763,
+            "curtainY": 13.476617611639568,
+            "headScale": 0.5959493670886077,
+            "planX": 712.028506564008,
+            "planY": 30.449315716976333,
+            "planScale": 1.017088607594937,
+            "skyScale": 1.8993670886075944,
+            "speed": 0.024430379746835443,
+            "skyY": 47.78212376175756,
+            "deskX": 9.101196629747681,
+            "deskY": -118.30734665384733,
+            "deskScale": 1.3721518987341765,
+            "bodyFps": 5.544303797468335,
+            "pcWarpTLX": 139.24050632911388,
+            "pcWarpTLY": -12.65822784810127,
+            "pcWarpBLX": 139.24050632911366,
+            "pcWarpBLY": -1.7763568394002505e-14,
+            "pcWarpBRX": -50.63291139240506,
+            "pcWarpBRY": 0,
+            "pcWarpTRX": -3.552713678800501e-15
+          }
+        }
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 10,
+        "type": "PositionalSequence",
+        "tracksByObject": {
+          "Brother Properties": {
+            "trackData": {
+              "cMd14VVo5h": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "Brother Properties:[\"pcWarpBLX\"]",
+                "keyframes": []
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"pcWarpBLX\"]": "cMd14VVo5h"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": [
+    "IY3hcTA384c6c8_F",
+    "kp0q-cYLqZ70gRyc",
+    "orye_DsPEMql70lG",
+    "NE0gCxnKtLiZr7B2",
+    "kNP0ZeVHT305WqXr",
+    "sis_lPa1OSDKW53h"
+  ]
+}
