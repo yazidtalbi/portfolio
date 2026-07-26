@@ -23,33 +23,35 @@
 
   if (ENABLE_STUDIO) {
     studio.initialize();
-    
+
     // Add a timeline scrubber slider when studio is enabled
     setTimeout(() => {
-        const sliderContainer = document.createElement('div');
-        sliderContainer.style.position = 'fixed';
-        sliderContainer.style.bottom = '20px';
-        sliderContainer.style.left = '50%';
-        sliderContainer.style.transform = 'translateX(-50%)';
-        sliderContainer.style.backgroundColor = 'rgba(0,0,0,0.8)';
-        sliderContainer.style.padding = '20px';
-        sliderContainer.style.borderRadius = '10px';
-        sliderContainer.style.color = 'white';
-        sliderContainer.style.zIndex = '99999';
-        sliderContainer.style.fontFamily = 'monospace';
-        
-        sliderContainer.innerHTML = `
+      const sliderContainer = document.createElement("div");
+      sliderContainer.style.position = "fixed";
+      sliderContainer.style.bottom = "20px";
+      sliderContainer.style.left = "50%";
+      sliderContainer.style.transform = "translateX(-50%)";
+      sliderContainer.style.backgroundColor = "rgba(0,0,0,0.8)";
+      sliderContainer.style.padding = "20px";
+      sliderContainer.style.borderRadius = "10px";
+      sliderContainer.style.color = "white";
+      sliderContainer.style.zIndex = "99999";
+      sliderContainer.style.fontFamily = "monospace";
+
+      sliderContainer.innerHTML = `
           <div style="margin-bottom: 10px; font-weight: bold;">Dive-In Timeline (Manual Scrub)</div>
           <input type="range" id="diveSlider" min="0" max="1" step="0.01" value="0" style="width: 300px;">
         `;
-        sliderContainer.id = 'diveSliderContainer';
-        document.body.appendChild(sliderContainer);
-        
-        document.getElementById('diveSlider').addEventListener('input', (e) => {
-          if (window.avatarController) {
-            window.avatarController.updateDiveProgress(parseFloat(e.target.value));
-          }
-        });
+      sliderContainer.id = "diveSliderContainer";
+      document.body.appendChild(sliderContainer);
+
+      document.getElementById("diveSlider").addEventListener("input", (e) => {
+        if (window.avatarController) {
+          window.avatarController.updateDiveProgress(
+            parseFloat(e.target.value),
+          );
+        }
+      });
     }, 1000); // Wait for DOM
   }
 
@@ -180,7 +182,7 @@
 
       const pcTexture = resources.pc;
       const pc = new PIXI.SimplePlane(pcTexture, 2, 2);
-      const pcVertices = pc.geometry.getBuffer('aVertexPosition');
+      const pcVertices = pc.geometry.getBuffer("aVertexPosition");
       const initialPcVertices = new Float32Array(pcVertices.data);
       pc.x = 0;
       pc.y = 0;
@@ -195,22 +197,40 @@
       pixiContainer.addChild(pc);
       pixiContainer.addChild(plan);
 
+      // Background Dark Overlay (between background and avatar)
+      const bgDarkOverlay = new PIXI.Graphics();
+      bgDarkOverlay.beginFill(0x000000);
+      bgDarkOverlay.drawRect(-5000, -5000, 10000, 10000); // Massive to cover all parallax movement
+      bgDarkOverlay.endFill();
+      bgDarkOverlay.alpha = 0;
+      pixiContainer.addChild(bgDarkOverlay);
+
       // Avatar container (allows us to scale and blur the whole character at once during the dive)
       const avatarContainer = new PIXI.Container();
       avatarContainer.addChild(head);
       avatarContainer.addChild(hand);
       avatarContainer.addChild(plane); // Body in front of head and hand
       pixiContainer.addChild(avatarContainer);
-      
+
       const diveBlurFilter = new PIXI.BlurFilter();
       diveBlurFilter.blur = 0;
-      avatarContainer.filters = [diveBlurFilter];
-      
+      const colorMatrixFilter = new PIXI.filters.ColorMatrixFilter();
+      colorMatrixFilter.brightness(1, false);
+      avatarContainer.filters = [diveBlurFilter, colorMatrixFilter];
+
       // Global controller for React GSAP to talk to PixiJS
       window.avatarController = {
         diveProgress: 0,
-        updateDiveProgress: function(progress) {
+        avatarBrightness: 1,
+        updateDiveProgress: function (progress) {
           this.diveProgress = Math.max(0, Math.min(1, progress));
+        },
+        updateAvatarBrightness: function (brightness) {
+          this.avatarBrightness = brightness;
+          colorMatrixFilter.brightness(brightness, false);
+        },
+        updateBgOverlayOpacity: function (opacity) {
+          bgDarkOverlay.alpha = opacity;
         }
       };
       const uiPanel = document.createElement("div");
@@ -410,10 +430,10 @@
               newY +
               (curtainTexture.height * currentConfig.curtainScale) / 2 -
               curtainPy;
-            
+
             // Fade out the PC screen towards the very end of the dive
             if (diveProgress > 0.8) {
-              pc.alpha = Math.max(0, 1 - ((diveProgress - 0.8) * 5)); // Fades from 1 to 0
+              pc.alpha = Math.max(0, 1 - (diveProgress - 0.8) * 5); // Fades from 1 to 0
             } else {
               pc.alpha = 1;
             }
@@ -421,8 +441,10 @@
             newConfigX = curtainBaseX;
             newConfigY = curtainBaseY;
           } else if (draggedSprite.name === "pc") {
-            pcBaseX = newX + (pcTexture.width * currentConfig.pcScale) / 2 - pcPx;
-            pcBaseY = newY + (pcTexture.height * currentConfig.pcScale) / 2 - pcPy;
+            pcBaseX =
+              newX + (pcTexture.width * currentConfig.pcScale) / 2 - pcPx;
+            pcBaseY =
+              newY + (pcTexture.height * currentConfig.pcScale) / 2 - pcPy;
             newConfigX = pcBaseX;
             newConfigY = pcBaseY;
           } else if (draggedSprite.name === "plan") {
@@ -595,26 +617,31 @@
         const skyDriftX = Math.sin(window.globalTime * 0.5) * 150;
         const skyDriftY = Math.cos(window.globalTime * 0.3) * 50;
 
-        const p = window.avatarController ? window.avatarController.diveProgress : 0;
-        
+        const p = window.avatarController
+          ? window.avatarController.diveProgress
+          : 0;
+
         // --- DIVE IN SCALING ---
-        const bgScale = 1 + (p * 0.5);
+        const bgScale = 1 + p * 0.5;
         sky.scale.set(currentConfig.skyScale * bgScale);
         curtain.scale.set(currentConfig.curtainScale * bgScale);
         plan.scale.set(currentConfig.planScale * bgScale);
-        
-        const monitorScale = 1 + (p * 3.5);
+
+        const monitorScale = 1 + p * 3.5;
         pc.scale.set(currentConfig.pcScale * monitorScale);
         desk.scale.set(currentConfig.deskScale * monitorScale);
-        
-        const avatarScale = 1 + (p * 4.0);
+
+        const avatarScale = 1 + p * 4.0;
         avatarContainer.scale.set(avatarScale);
         avatarContainer.x = p * 2500; // slide him out to the right much faster
         avatarContainer.y = p * 1200; // slide him down
         diveBlurFilter.blur = p * 20;
 
         // Apply environment parallax globally
-        sky.position.set(skyBaseX + skyPx + skyDriftX, skyBaseY + skyPy + skyDriftY);
+        sky.position.set(
+          skyBaseX + skyPx + skyDriftX,
+          skyBaseY + skyPy + skyDriftY,
+        );
         const scaledCurtainW =
           curtain.texture.width * currentConfig.curtainScale;
         const scaledCurtainH =
@@ -639,45 +666,50 @@
           curtainVertices.data[i] = initialX + windEffect;
         }
         curtainVertices.update();
-        
+
         // Apply PC Warp based on diveProgress
-        pcVertices.data[0] = initialPcVertices[0] + (currentConfig.pcWarpTLX * p);
-        pcVertices.data[1] = initialPcVertices[1] + (currentConfig.pcWarpTLY * p);
-        pcVertices.data[2] = initialPcVertices[2] + (currentConfig.pcWarpTRX * p);
-        pcVertices.data[3] = initialPcVertices[3] + (currentConfig.pcWarpTRY * p);
-        pcVertices.data[4] = initialPcVertices[4] + (currentConfig.pcWarpBLX * p);
-        pcVertices.data[5] = initialPcVertices[5] + (currentConfig.pcWarpBLY * p);
-        pcVertices.data[6] = initialPcVertices[6] + (currentConfig.pcWarpBRX * p);
-        pcVertices.data[7] = initialPcVertices[7] + (currentConfig.pcWarpBRY * p);
+        pcVertices.data[0] = initialPcVertices[0] + currentConfig.pcWarpTLX * p;
+        pcVertices.data[1] = initialPcVertices[1] + currentConfig.pcWarpTLY * p;
+        pcVertices.data[2] = initialPcVertices[2] + currentConfig.pcWarpTRX * p;
+        pcVertices.data[3] = initialPcVertices[3] + currentConfig.pcWarpTRY * p;
+        pcVertices.data[4] = initialPcVertices[4] + currentConfig.pcWarpBLX * p;
+        pcVertices.data[5] = initialPcVertices[5] + currentConfig.pcWarpBLY * p;
+        pcVertices.data[6] = initialPcVertices[6] + currentConfig.pcWarpBRX * p;
+        pcVertices.data[7] = initialPcVertices[7] + currentConfig.pcWarpBRY * p;
         pcVertices.update();
-        
+
         // Interpolate PC and Desk position using a focal zoom so they physically stay attached
         const focalX = pcBaseX + pcPx;
         const focalY = pcBaseY + pcPy;
         const currentFocalX = focalX * (1 - p); // Slides toward 0,0
         const currentFocalY = focalY * (1 - p);
-        
-        const scaledPcW = pc.texture.width * currentConfig.pcScale * monitorScale;
-        const scaledPcH = pc.texture.height * currentConfig.pcScale * monitorScale;
-        pc.position.set(currentFocalX - (scaledPcW / 2), currentFocalY - (scaledPcH / 2));
-        
+
+        const scaledPcW =
+          pc.texture.width * currentConfig.pcScale * monitorScale;
+        const scaledPcH =
+          pc.texture.height * currentConfig.pcScale * monitorScale;
+        pc.position.set(
+          currentFocalX - scaledPcW / 2,
+          currentFocalY - scaledPcH / 2,
+        );
+
         // Fade out the PC screen towards the very end of the dive
         if (p > 0.8) {
-          pc.alpha = Math.max(0, 1 - ((p - 0.8) * 5)); // Fades from 1 to 0 between 0.8 and 1.0
+          pc.alpha = Math.max(0, 1 - (p - 0.8) * 5); // Fades from 1 to 0 between 0.8 and 1.0
         } else {
           pc.alpha = 1;
         }
-        
+
         // Desk distance from focal point must scale by monitorScale to stay physically attached
         const deskStartX = deskBaseX + deskPx;
         const deskStartY = deskBaseY + deskPy;
         desk.position.set(
-          currentFocalX + ((deskStartX - focalX) * monitorScale),
-          currentFocalY + ((deskStartY - focalY) * monitorScale)
+          currentFocalX + (deskStartX - focalX) * monitorScale,
+          currentFocalY + (deskStartY - focalY) * monitorScale,
         );
-        
+
         // Slide the plan out of the way to the right
-        plan.position.set(planBaseX + planPx + (p * 1500), planBaseY + planPy);
+        plan.position.set(planBaseX + planPx + p * 1500, planBaseY + planPy);
 
         // Apply body parallax globally
         // The plane draws from the top-left, so we offset by half the scaled dimensions to make config.bodyX/Y the exact center

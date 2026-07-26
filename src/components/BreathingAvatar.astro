@@ -1,19 +1,23 @@
 ---
+
 ---
 
-<div class="relative w-full h-screen flex justify-center items-center overflow-hidden">
-  
-  <div id="pixi-container" class="absolute inset-0 w-full h-full flex justify-center items-center">
+<div
+  class="relative w-full h-screen flex justify-center items-center overflow-hidden"
+>
+  <div
+    id="pixi-container"
+    class="absolute inset-0 w-full h-full flex justify-center items-center"
+  >
     <!-- PixiJS canvas will be injected here -->
   </div>
-
 </div>
 
 <script>
-  import * as PIXI from 'pixi.js';
-  import { getProject, types } from '@theatre/core';
-  import studio from '@theatre/studio';
-  import avatarState from '../data/avatar-state.json';
+  import * as PIXI from "pixi.js";
+  import { getProject, types } from "@theatre/core";
+  import studio from "@theatre/studio";
+  import avatarState from "../data/avatar-state.json";
 
   // Toggle this to false when you want to hide the editor in production
   const ENABLE_STUDIO = true;
@@ -29,8 +33,8 @@
   }
 
   // Load the project with the config
-  const project = getProject('Avatar Project', projectConfig);
-  const sheet = project.sheet('Avatar Timeline');
+  const project = getProject("Avatar Project", projectConfig);
+  const sheet = project.sheet("Avatar Timeline");
 
   // Play the timeline automatically in a loop if we actually loaded a state
   if (projectConfig.state) {
@@ -38,12 +42,12 @@
   }
 
   // Define the animatable object
-  const avatarObj = sheet.object('Avatar Properties', {
-    scale: types.number(0.40, { range: [0.1, 2.0] }),
+  const avatarObj = sheet.object("Avatar Properties", {
+    scale: types.number(0.4, { range: [0.1, 2.0] }),
     bodyScale: types.number(1.0, { range: [0.1, 2.0] }),
     headScale: types.number(1.0, { range: [0.1, 2.0] }),
     handScale: types.number(0.9, { range: [0.1, 2.0] }),
-    headX: types.number(0.40, { range: [-0.5, 1.5] }),
+    headX: types.number(0.4, { range: [-0.5, 1.5] }),
     headY: types.number(280, { range: [-200, 800] }),
     headRotation: types.number(0, { range: [-Math.PI, Math.PI] }),
     handX: types.number(0.78, { range: [-0.5, 1.5] }),
@@ -69,8 +73,8 @@
   });
 
   async function initPixi() {
-    const container = document.getElementById('pixi-container');
-    if (!container || container.querySelector('canvas')) return;
+    const container = document.getElementById("pixi-container");
+    if (!container || container.querySelector("canvas")) return;
 
     // Setup Canvas and Application to fill screen
     const app = new PIXI.Application({
@@ -82,38 +86,46 @@
     container.appendChild(app.view);
 
     const assetUrls = {
-      bg: '/assets/breathing/bg.png',
-      screen: '/assets/breathing/screen.png',
-      board: '/assets/breathing/board.png',
-      cap: '/assets/breathing/cap.png',
-      head: '/assets/breathing/head.png',
-      body: '/assets/breathing/body.png',
-      hand: '/assets/breathing/hand.png'
+      bg: "/assets/breathing/bg.png",
+      screen: "/assets/breathing/screen.png",
+      board: "/assets/breathing/board.png",
+      cap: "/assets/breathing/cap.png",
+      head: "/assets/breathing/head.png",
+      body: "/assets/breathing/body.png",
+      hand: "/assets/breathing/hand.png",
     };
 
     try {
       for (const [key, url] of Object.entries(assetUrls)) {
         PIXI.Assets.add(key, url);
       }
-      
-      const resources = await PIXI.Assets.load(['bg', 'screen', 'board', 'cap', 'head', 'body', 'hand']);
+
+      const resources = await PIXI.Assets.load([
+        "bg",
+        "screen",
+        "board",
+        "cap",
+        "head",
+        "body",
+        "hand",
+      ]);
 
       const pixiContainer = new PIXI.Container();
       app.stage.addChild(pixiContainer);
 
       const bodyTexture = resources.body;
       if (!bodyTexture) throw new Error("Body texture failed to load.");
-      
+
       const plane = new PIXI.SimplePlane(bodyTexture, 10, 10);
-      const bodyVertices = plane.geometry.getBuffer('aVertexPosition');
+      const bodyVertices = plane.geometry.getBuffer("aVertexPosition");
       const initialVertices = new Float32Array(bodyVertices.data);
-      
+
       plane.x = 0;
       plane.y = 0;
 
       const hand = new PIXI.Sprite(resources.hand);
       hand.anchor.set(0.5);
-      
+
       const head = new PIXI.Sprite(resources.head);
       head.anchor.set(0.5, 1);
 
@@ -128,13 +140,13 @@
 
       const cap = new PIXI.Sprite(resources.cap);
       cap.anchor.set(0.5);
-      
+
       // Add children in Z-index order (back to front)
       pixiContainer.addChild(bg);
       pixiContainer.addChild(screen);
       pixiContainer.addChild(board);
       pixiContainer.addChild(cap);
-      
+
       // Avatar parts in front of environment
       pixiContainer.addChild(head);
       pixiContainer.addChild(hand);
@@ -144,14 +156,23 @@
       let currentConfig = avatarObj.value;
       let headBaseX = 0;
       let headBaseY = 0;
-      let capBaseX = 0, capBaseY = 0;
-      let bgBaseX = 0, bgBaseY = 0;
-      let screenBaseX = 0, screenBaseY = 0;
-      let boardBaseX = 0, boardBaseY = 0;
-      let handBaseX = 0, handBaseY = 0;
-      
-      let bodyTime = 0, headTime = 0, handTime = 0;
-      let bodyAccum = 0, headAccum = 0, handAccum = 0;
+      let capBaseX = 0,
+        capBaseY = 0;
+      let bgBaseX = 0,
+        bgBaseY = 0;
+      let screenBaseX = 0,
+        screenBaseY = 0;
+      let boardBaseX = 0,
+        boardBaseY = 0;
+      let handBaseX = 0,
+        handBaseY = 0;
+
+      let bodyTime = 0,
+        headTime = 0,
+        handTime = 0;
+      let bodyAccum = 0,
+        headAccum = 0,
+        handAccum = 0;
 
       // Mouse Parallax variables
       let targetMouseX = 0;
@@ -159,34 +180,34 @@
       let currentMouseX = 0;
       let currentMouseY = 0;
 
-      window.addEventListener('mousemove', (e) => {
+      window.addEventListener("mousemove", (e) => {
         // Normalize mouse coordinates from -0.5 to +0.5
-        targetMouseX = (e.clientX / window.innerWidth) - 0.5;
-        targetMouseY = (e.clientY / window.innerHeight) - 0.5;
+        targetMouseX = e.clientX / window.innerWidth - 0.5;
+        targetMouseY = e.clientY / window.innerHeight - 0.5;
       });
 
       // Subscribe to Theatre.js changes
       avatarObj.onValuesChange((config) => {
         currentConfig = config;
-        
+
         plane.scale.set(config.bodyScale);
         head.scale.set(config.headScale);
         hand.scale.set(config.handScale);
-        
+
         bg.scale.set(config.bgScale);
         screen.scale.set(config.screenScale);
         board.scale.set(config.boardScale);
         cap.scale.set(config.capScale);
-        
+
         hand.rotation = config.handRotation;
-        
+
         const bodyW = bodyTexture.width;
         const bodyH = bodyTexture.height;
 
         // Store base positions for the ticker to use (ignoring dynamic parallax)
         headBaseX = bodyW * config.bodyScale * config.headX;
         headBaseY = config.headY;
-        
+
         handBaseX = bodyW * config.bodyScale * config.handX;
         handBaseY = bodyH * config.bodyScale * config.handY;
 
@@ -201,38 +222,38 @@
 
         capBaseX = bodyW * config.capX;
         capBaseY = bodyH * config.capY;
-        
+
         // The base dimensions of your background images
         const baseWidth = 1448;
         const baseHeight = 1086;
-        
+
         // Calculate "cover" scale so the 1448x1086 box always fills the window
         const scaleX = app.screen.width / baseWidth;
         const scaleY = app.screen.height / baseHeight;
         const coverScale = Math.max(scaleX, scaleY);
-        
+
         // Apply the user's scale modifier on top of the cover scale
         const finalScale = coverScale * config.scale;
-        
+
         pixiContainer.scale.set(finalScale);
-        
+
         // Center the container based on the fixed 1448x1086 size, NOT dynamic children bounds
-        pixiContainer.x = (app.screen.width - (baseWidth * finalScale)) / 2;
-        pixiContainer.y = (app.screen.height - (baseHeight * finalScale)) / 2;
+        pixiContainer.x = (app.screen.width - baseWidth * finalScale) / 2;
+        pixiContainer.y = (app.screen.height - baseHeight * finalScale) / 2;
       });
 
       // Handle window resize centering
-      window.addEventListener('resize', () => {
+      window.addEventListener("resize", () => {
         const baseWidth = 1448;
         const baseHeight = 1086;
         const scaleX = app.screen.width / baseWidth;
         const scaleY = app.screen.height / baseHeight;
         const coverScale = Math.max(scaleX, scaleY);
         const finalScale = coverScale * currentConfig.scale;
-        
+
         pixiContainer.scale.set(finalScale);
-        pixiContainer.x = (app.screen.width - (baseWidth * finalScale)) / 2;
-        pixiContainer.y = (app.screen.height - (baseHeight * finalScale)) / 2;
+        pixiContainer.x = (app.screen.width - baseWidth * finalScale) / 2;
+        pixiContainer.y = (app.screen.height - baseHeight * finalScale) / 2;
       });
 
       // Helper to process individual part FPS
@@ -245,12 +266,24 @@
             accumulator -= framesToAdvance * msPerFrame;
             const expectedDeltas = framesToAdvance * (msPerFrame / 16.66);
             timeVar += expectedDeltas * currentConfig.speed;
-            return { shouldUpdate: true, newAccumulator: accumulator, newTime: timeVar };
+            return {
+              shouldUpdate: true,
+              newAccumulator: accumulator,
+              newTime: timeVar,
+            };
           }
-          return { shouldUpdate: false, newAccumulator: accumulator, newTime: timeVar };
+          return {
+            shouldUpdate: false,
+            newAccumulator: accumulator,
+            newTime: timeVar,
+          };
         } else {
           timeVar += delta * currentConfig.speed;
-          return { shouldUpdate: true, newAccumulator: accumulator, newTime: timeVar };
+          return {
+            shouldUpdate: true,
+            newAccumulator: accumulator,
+            newTime: timeVar,
+          };
         }
       };
 
@@ -274,7 +307,7 @@
 
         const bodyPx = currentMouseX * -45;
         const bodyPy = currentMouseY * -45;
-        
+
         const capPx = currentMouseX * -45;
         const capPy = currentMouseY * -45;
 
@@ -294,66 +327,89 @@
         plane.x = bodyPx;
         plane.y = bodyPy;
 
-        const bodyRes = advancePart(currentConfig.bodyFps, bodyAccum, bodyTime, delta);
-        bodyAccum = bodyRes.newAccumulator; bodyTime = bodyRes.newTime;
+        const bodyRes = advancePart(
+          currentConfig.bodyFps,
+          bodyAccum,
+          bodyTime,
+          delta,
+        );
+        bodyAccum = bodyRes.newAccumulator;
+        bodyTime = bodyRes.newTime;
 
-        const headRes = advancePart(currentConfig.headFps, headAccum, headTime, delta);
-        headAccum = headRes.newAccumulator; headTime = headRes.newTime;
+        const headRes = advancePart(
+          currentConfig.headFps,
+          headAccum,
+          headTime,
+          delta,
+        );
+        headAccum = headRes.newAccumulator;
+        headTime = headRes.newTime;
 
-        const handRes = advancePart(currentConfig.handFps, handAccum, handTime, delta);
-        handAccum = handRes.newAccumulator; handTime = handRes.newTime;
+        const handRes = advancePart(
+          currentConfig.handFps,
+          handAccum,
+          handTime,
+          delta,
+        );
+        handAccum = handRes.newAccumulator;
+        handTime = handRes.newTime;
 
         if (bodyRes.shouldUpdate) {
           const expansion = Math.sin(bodyTime) * currentConfig.intensity;
           for (let i = 0; i < bodyVertices.data.length; i += 2) {
             const initialX = initialVertices[i];
-            const initialY = initialVertices[i+1];
-            
-            // Calculate a weight for the expansion based on horizontal position. 
+            const initialY = initialVertices[i + 1];
+
+            // Calculate a weight for the expansion based on horizontal position.
             // Left side (back) moves a little, right side (chest) moves a lot.
             const xProgress = initialX / plane.texture.width;
-            const movementWeight = 0.15 + (xProgress * 0.85); // Left edge gets 15%, right edge gets 100%
-            
-            bodyVertices.data[i] = initialX + (expansion * movementWeight);
+            const movementWeight = 0.15 + xProgress * 0.85; // Left edge gets 15%, right edge gets 100%
+
+            bodyVertices.data[i] = initialX + expansion * movementWeight;
             // Add slight vertical movement (chest lifts up as it expands)
-            bodyVertices.data[i+1] = initialY - (expansion * 0.3 * movementWeight);
+            bodyVertices.data[i + 1] =
+              initialY - expansion * 0.3 * movementWeight;
           }
           bodyVertices.update();
         }
 
         if (headRes.shouldUpdate) {
           // Re-sync head movement to the body's breathing time so the neck doesn't detach!
-          const breathingExpansion = Math.sin(bodyTime) * currentConfig.intensity;
-          
+          const breathingExpansion =
+            Math.sin(bodyTime) * currentConfig.intensity;
+
           // Slower ambient scanning motion (reading lines on a screen)
           // Duration is now significantly longer than the body's breathing cycle
           const scanTime = headTime * 0.05;
-          
+
           // Less intensity (reduced from 12 and 4 down to 5 and 2)
           const scanX = Math.sin(scanTime) * 5; // Pan head forward and back horizontally
           const scanY = Math.cos(scanTime * 0.6) * 2; // Slowly drift up and down to different lines
 
           head.x = headBaseX + headPx + scanX;
-          head.y = headBaseY - (breathingExpansion * 0.5) + headPy + scanY; 
-          
+          head.y = headBaseY - breathingExpansion * 0.5 + headPy + scanY;
+
           // Actually make the head "breathe" by adding a very subtle squish/stretch scale
           head.scale.set(
-            currentConfig.headScale + (breathingExpansion * 0.0015), // gets wider
-            currentConfig.headScale - (breathingExpansion * 0.0005)  // gets slightly shorter
+            currentConfig.headScale + breathingExpansion * 0.0015, // gets wider
+            currentConfig.headScale - breathingExpansion * 0.0005, // gets slightly shorter
           );
 
           // Combine breathing tilt with scanning tilt
           // Changed to tilt forward (+) during expansion instead of backward (-)
-          head.rotation = currentConfig.headRotation + (breathingExpansion * 0.002) + (scanX * 0.001); 
+          head.rotation =
+            currentConfig.headRotation +
+            breathingExpansion * 0.002 +
+            scanX * 0.001;
         }
 
         if (handRes.shouldUpdate) {
           const expansion = Math.sin(handTime) * currentConfig.intensity;
-          hand.x = handBaseX + (expansion * 0.5 * currentConfig.bodyScale) + handPx;
+          hand.x =
+            handBaseX + expansion * 0.5 * currentConfig.bodyScale + handPx;
           hand.y = handBaseY + handPy;
         }
       });
-
     } catch (error) {
       console.error("PixiJS Initialization Error:", error);
     }

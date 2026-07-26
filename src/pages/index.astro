@@ -53,163 +53,92 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
   >
     {/* Navigation Bar */}
     <nav
-      class="fixed top-0 left-0 w-full px-8 py-6 flex items-center justify-between z-50 pointer-events-auto"
+      id="main-nav"
+      class="fixed top-0 left-0 w-full px-8 py-6 bg-transparent flex items-center justify-between z-[100] pointer-events-auto text-white"
     >
-      <div class="flex items-center gap-12">
-        <div class="flex items-center gap-3 font-bold text-xl tracking-tight">
-          {/* Decorative Logo Icon */}
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="opacity-80"
-          >
-            <path d="M12 2L2 12l10 10 10-10L12 2z"></path>
-          </svg>
-          contra LABS
-        </div>
-        <div
-          class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-600"
-        >
-          <a href="#" class="font-medium hover:text-black transition-colors"
-            >Creative Human Data</a
-          >
-          <a href="#" class="font-medium hover:text-black transition-colors"
-            >Benchmark</a
-          >
-          <a href="#" class="font-medium hover:text-black transition-colors"
-            >Research</a
-          >
-          <a href="#" class="font-medium hover:text-black transition-colors"
-            >Datasets</a
-          >
-          <a href="#" class="font-medium hover:text-black transition-colors"
-            >Jobs</a
-          >
-        </div>
-      </div>
-      <button
-        class="bg-[#2a2a2a] text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-black transition-colors shadow-sm"
+      {/* Left: Links */}
+      <div
+        class="hidden lg:flex flex-1 justify-start items-center gap-10 text-[12px] font-bold tracking-widest uppercase"
       >
-        Get in touch
-      </button>
+        <a href="#fikra-section" class="hover:opacity-70 transition-opacity"
+          >Work</a
+        >
+        <a href="#creative-class-section" class="hover:opacity-70 transition-opacity"
+          >Approach</a
+        >
+        <a href="#contact" class="hover:opacity-70 transition-opacity"
+          >Contact</a
+        >
+      </div>
+
+      {/* Center: Logo */}
+      <div class="flex-1 flex justify-center items-center">
+        <a href="#" class="flex items-center">
+          <img id="nav-logo" src="/assets/yzd6.svg" alt="YZD Logo" class="h-6 w-auto filter invert transition-all duration-300" />
+        </a>
+      </div>
+      
+      {/* Right: Button */}
+      <div class="flex-1 flex justify-end">
+        <a id="nav-btn" href="#contact"
+          class="bg-white text-black px-6 py-2.5 rounded-full text-[13px] font-bold tracking-wide hover:bg-gray-200 transition-colors duration-300 uppercase"
+        >
+          Request partnership
+        </a>
+      </div>
     </nav>
 
-    {/* Main Collage Area (Fixed in background) */}
-    <main class="fixed inset-0 w-full h-full pointer-events-none z-0">
-      {
-        /* Surrounding Placeholder Images - Positioned exactly like the reference image */
-      }
-
-      {/* Top Center - Horizontal - Flush to top edge */}
-      <div
-        class="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[280px] z-10 shadow-sm pointer-events-auto"
-      >
-        <img
-          src="https://placehold.co/1300x560/e3e1da/737373?text=Top+Center"
-          alt="Placeholder"
-          class="w-full h-full object-cover"
-        />
-      </div>
-
-      {/* Left Center - Vertical */}
-      <div
-        class="absolute top-[10%] left-0 w-[240px] lg:w-[300px] h-[40vh] z-10 shadow-sm pointer-events-auto"
-      >
-        <img
-          src="https://placehold.co/600x800/e3e1da/737373?text=Left+Middle"
-          alt="Placeholder"
-          class="w-full h-full object-cover"
-        />
-      </div>
-
-      {/* Right Center - Vertical */}
-      <div
-        class="absolute top-[6%] right-0 w-[240px] lg:w-[300px] h-[40vh] z-10 shadow-sm pointer-events-auto"
-      >
-        <img
-          src="https://placehold.co/600x800/e3e1da/737373?text=Right+Middle"
-          alt="Placeholder"
-          class="w-full h-full object-cover"
-        />
-      </div>
-
-      {/* Bottom Left - Vertical */}
-      <div
-        class="absolute bottom-0 left-0 w-[240px] lg:w-[300px] h-[45vh] z-10 shadow-sm pointer-events-auto"
-      >
-        <img
-          src="https://placehold.co/600x900/e3e1da/737373?text=Bottom+Left"
-          alt="Placeholder"
-          class="w-full h-full object-cover"
-        />
-      </div>
-
-      {/* Bottom Right - Vertical */}
-      <div
-        class="absolute bottom-0 right-0 w-[240px] lg:w-[300px] h-[45vh] z-10 shadow-sm pointer-events-auto"
-      >
-        <img
-          src="https://placehold.co/600x900/e3e1da/737373?text=Bottom+Right"
-          alt="Placeholder"
-          class="w-full h-full object-cover"
-        />
-      </div>
-
-      {/* Center Main Image - Fixed in center */}
-      <div
-        class="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-auto"
-      >
-        <div
-          class="px-4 w-full max-w-2xl flex flex-col items-center justify-center"
-        >
-          <img
-            src="/assets/yzd6.svg"
-            alt="Yazid Talbi Arabic Logo"
-            class="w-full h-auto object-contain max-h-[35vh]"
-          />
-          <h1
-            class="mt-1 text-[4rem] md:text-[6.5rem] font-serif font-medium text-[#1A1A1A] uppercase leading-none"
-          >
-            Yazid Talbi
-          </h1>
-        </div>
-      </div>
-    </main>
-
     <script>
-      if (typeof window !== "undefined") {
-        const slidingStrip = document.getElementById("sliding-strip");
-        const parallaxText = document.getElementById("parallax-text");
+      const nav = document.getElementById('main-nav');
+      const logo = document.getElementById('nav-logo');
+      const btn = document.getElementById('nav-btn');
+      const fikraSection = document.getElementById('fikra-section');
+      const exhibitionSection = document.getElementById('exhibition-section');
+      const slidingStripContainer = document.getElementById('sliding-strip-container');
+      const contactSection = document.getElementById('contact');
+      const footerSection = document.getElementById('footer-section');
+      
+      window.addEventListener('scroll', () => {
+        if (!nav) return;
+        
+        let isLightBackground = false;
 
-        window.addEventListener(
-          "scroll",
-          () => {
-            const scrollY = window.scrollY;
+        const checkSection = (section) => {
+          if (!section) return false;
+          const rect = section.getBoundingClientRect();
+          return (rect.top <= 80 && rect.bottom >= 80);
+        };
 
-            if (slidingStrip) {
-              slidingStrip.style.backgroundPosition = `-${scrollY * 0.4}px center`;
-            }
+        if (
+          checkSection(fikraSection) || 
+          checkSection(exhibitionSection) || 
+          checkSection(slidingStripContainer) ||
+          checkSection(contactSection) ||
+          checkSection(footerSection)
+        ) {
+          isLightBackground = true;
+        }
 
-            if (parallaxText) {
-              const parent = parallaxText.parentElement;
-              if (parent) {
-                const rect = parent.getBoundingClientRect();
-                // Create a parallax effect based on the element's position in the viewport
-                const yOffset = rect.top * 0.2;
-                parallaxText.style.transform = `translate(-50%, calc(-50% + ${yOffset}px))`;
-              }
-            }
-          },
-          { passive: true },
-        );
-      }
+        if (isLightBackground) {
+          nav.classList.remove('text-white');
+          nav.classList.add('text-black');
+          if (logo) logo.classList.remove('invert');
+          if (btn) {
+            btn.classList.remove('bg-white', 'text-black', 'hover:bg-gray-200');
+            btn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+          }
+        } else {
+          nav.classList.remove('text-black');
+          nav.classList.add('text-white');
+          if (logo) logo.classList.add('invert');
+          if (btn) {
+            btn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+            btn.classList.add('bg-white', 'text-black', 'hover:bg-gray-200');
+          }
+        }
+      }, { passive: true });
     </script>
+
 
     {/* Video/Avatar Section */}
     <section class="relative w-full z-10">
@@ -312,7 +241,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               <img
                 src="/assets/bird-hd.png"
                 alt="Pigeon Carrier"
-                class="absolute w-[150%] max-w-none h-full object-cover object-center -right-[40%] top-[40px] transform scale-105 group-hover:scale-100 transition-transform duration-700 ease-out"
+                class="absolute w-[90%] md:w-[85%] h-auto max-h-[95%] bottom-0 right-[-5%] object-contain object-right-bottom transform group-hover:scale-105 transition-transform duration-700 ease-out origin-bottom-right"
               />
             </div>
             
@@ -330,7 +259,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Creative Class Banner Section */}
     <section
       id="creative-class-section"
-      class="relative w-full min-h-[75vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
+      class="relative w-full min-h-[100vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
     >
 
       {/* Paint Overlay */}
@@ -350,47 +279,38 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           <h2
             class="text-white font-serif font-medium text-[56px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-12 relative z-10"
           >
-            The creative<br />
-            <span class="italic">sets</span> the standard.
+            The craft evolves.
           </h2>
 
           <div class="max-w-xl relative mt-4">
             <p
-              class="text-white text-[19px] md:text-[21px] font-medium leading-snug mb-8 pr-8"
+              class="text-white/90 text-[15px] md:text-[17px] font-normal leading-relaxed mb-8 pr-8"
             >
-              Real-world creative professionals on Contra are earning more per
-              project than on other online marketplaces.
+              Combining strategic thinking, UX craft and AI experimentation, with the right tools carefully selected for each project to create intelligent, memorable products.
             </p>
 
-            <div class="flex flex-wrap gap-2.5 relative z-20">
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Designers</span
-              >
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Writers</span
-              >
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Marketers</span
-              >
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Engineers</span
-              >
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Social Media Experts</span
-              >
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Video Editors & Animators</span
-              >
-              <span
-                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight hover:bg-white/10 transition-colors cursor-pointer"
-                >Music & Audio Engineers</span
-              >
+            <div class="flex flex-wrap gap-2.5 relative z-20 mb-10">
+              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Product Strategy</span>
+              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">UX & UI Design</span>
+              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">AI Prototyping</span>
+              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Agentic Experiences</span>
+              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Design Systems</span>
+              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Product Audits</span>
+            </div>
+            
+            <div class="flex flex-wrap gap-8 items-start text-white relative z-20 border-t border-white/20 pt-8">
+              <div>
+                <div class="text-4xl font-bold font-serif mb-1">7+</div>
+                <div class="text-sm font-medium text-white/80 max-w-[120px] leading-tight">Years shaping digital products</div>
+              </div>
+              <div>
+                <div class="text-4xl font-bold font-serif mb-1">XX+</div>
+                <div class="text-sm font-medium text-white/80 max-w-[140px] leading-tight">Products and experiences delivered</div>
+              </div>
+              <div>
+                <div class="text-4xl font-bold font-serif mb-1">XX+</div>
+                <div class="text-sm font-medium text-white/80 max-w-[150px] leading-tight">AI workflows and prototypes created</div>
+              </div>
             </div>
           </div>
         </div>
@@ -399,13 +319,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       {/* Right Image (Absolute positioned) */}
       <div
         id="parallax-knife"
-        class="absolute right-0 top-0 h-full w-full md:w-[65%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
+        class="absolute right-0 top-0 h-full w-full md:w-[85%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
         style="transform: translate(0, 0);"
       >
         <img
           src="/assets/knife2.png"
           alt="Creative Standard"
-          class="w-full h-full object-cover object-left md:object-center"
+          class="w-full h-full object-cover object-right"
         />
       </div>
 
@@ -587,6 +507,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </script>
     {/* The Exhibition Section */}
     <section
+      id="exhibition-section"
       class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-4 md:px-12 py-16 md:py-24 overflow-hidden"
     >
       <div class="w-full max-w-[85%] mx-auto flex flex-col gap-16 md:gap-24">
@@ -860,7 +781,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </section>
 
     {/* Full-width Image Strip */}
-    <div class="w-full bg-white pt-16 md:pt-32 relative z-20">
+    <div id="sliding-strip-container" class="w-full bg-white pt-16 md:pt-32 relative z-20">
       <div
         id="sliding-strip"
         class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"
@@ -949,6 +870,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
     {/* Footer Section */}
     <footer
+      id="footer-section"
       class="relative z-10 w-full bg-white pt-32 flex flex-col items-center overflow-hidden"
     >
       {/* Abstract Background Typography / Mark */}
