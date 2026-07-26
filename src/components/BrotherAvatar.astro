@@ -231,7 +231,7 @@
         },
         updateBgOverlayOpacity: function (opacity) {
           bgDarkOverlay.alpha = opacity;
-        }
+        },
       };
       const uiPanel = document.createElement("div");
       uiPanel.style.position = "fixed";
@@ -514,11 +514,10 @@
         const logicalBaseWidth = 1100;
         const logicalBaseHeight = 800;
 
-        // Calculate "cover" scale with a bleed margin to hide edges during parallax/drift
-        const bleed = 300;
-        const scaleX = (app.screen.width + bleed) / logicalBaseWidth;
-        const scaleY = (app.screen.height + bleed) / logicalBaseHeight;
-        const coverScale = Math.max(scaleX, scaleY);
+        // Calculate "cover" scale with a proportional bleed multiplier to hide edges during parallax/drift
+        const scaleX = app.screen.width / logicalBaseWidth;
+        const scaleY = app.screen.height / logicalBaseHeight;
+        const coverScale = Math.max(scaleX, scaleY) * 1.25; // 25% proportional bleed
         const finalScale = coverScale * config.scale;
 
         pixiContainer.scale.set(finalScale);
@@ -532,10 +531,9 @@
       window.addEventListener("resize", () => {
         const logicalBaseWidth = 1100;
         const logicalBaseHeight = 800;
-        const bleed = 300;
-        const scaleX = (app.screen.width + bleed) / logicalBaseWidth;
-        const scaleY = (app.screen.height + bleed) / logicalBaseHeight;
-        const coverScale = Math.max(scaleX, scaleY);
+        const scaleX = app.screen.width / logicalBaseWidth;
+        const scaleY = app.screen.height / logicalBaseHeight;
+        const coverScale = Math.max(scaleX, scaleY) * 1.25;
         const finalScale = coverScale * currentConfig.scale;
 
         pixiContainer.scale.set(finalScale);
@@ -798,6 +796,14 @@
 
   initPixi();
 </script>
+
+<style>
+  #pixi-container canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
 
 <style>
   #pixi-container canvas {
