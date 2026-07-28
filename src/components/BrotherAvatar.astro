@@ -130,7 +130,7 @@
       width: 2560,
       height: 1440,
       backgroundAlpha: 0,
-      resolution: window.devicePixelRatio || 1,
+      resolution: 1, // Clamped to 1 to prevent massive retina display sluggishness
       autoDensity: true,
     });
 
@@ -239,9 +239,13 @@
       // Global controller for React GSAP to talk to PixiJS
       window.avatarController = {
         diveProgress: 0,
+        planDiveProgress: 0,
         avatarBrightness: 1,
         updateDiveProgress: function (progress) {
           this.diveProgress = Math.max(0, Math.min(1, progress));
+        },
+        updatePlanDiveProgress: function (progress) {
+          this.planDiveProgress = Math.max(0, Math.min(1, progress));
         },
         updateAvatarBrightness: function (brightness) {
           this.avatarBrightness = brightness;
@@ -644,33 +648,35 @@
         const p = window.avatarController
           ? window.avatarController.diveProgress
           : 0;
+        const q = window.avatarController
+          ? window.avatarController.planDiveProgress
+          : 0;
 
         // --- DIVE IN SCALING ---
         const bgBleed = 1.35; // 35% extra scale to hide edges during parallax and UI container shifts
-        const bgScale = bgBleed + p * 0.5;
+        const bgScale = bgBleed + p * 0.5 + q * 0.5;
         sky.scale.set(currentConfig.skyScale * bgScale);
         curtain.scale.set(currentConfig.curtainScale * bgScale);
-        plan.scale.set(currentConfig.planScale * bgScale);
 
         const monitorScale = bgBleed + p * 3.5;
         pc.scale.set(currentConfig.pcScale * monitorScale);
         desk.scale.set(currentConfig.deskScale * monitorScale);
 
-        const avatarScale = 1 + p * 4.0;
+        const planScaleMultiplier = bgBleed + q * 3.5;
+
+        const avatarScale = 1 + (p * 4.0) + (q * 4.0);
         avatarContainer.scale.set(avatarScale);
-        avatarContainer.x = p * 2500; // slide him out to the right much faster
-        avatarContainer.y = p * 1200; // slide him down
-        diveBlurFilter.blur = p * 20;
+        avatarContainer.x = (p * 2500) + (q * -1500); // Slide right for PC dive, slide left for Plan dive
+        avatarContainer.y = (p * 1200) + (q * 1200); // Slide down
+        diveBlurFilter.blur = (p * 20) + (q * 20);
 
         // Apply environment parallax globally
         sky.position.set(
           skyBaseX + skyPx + skyDriftX,
           skyBaseY + skyPy + skyDriftY,
         );
-        const scaledCurtainW =
-          curtain.texture.width * currentConfig.curtainScale;
-        const scaledCurtainH =
-          curtain.texture.height * currentConfig.curtainScale;
+        const scaledCurtainW = curtain.texture.width * currentConfig.curtainScale;
+        const scaledCurtainH = curtain.texture.height * currentConfig.curtainScale;
         curtain.x = curtainBaseX - scaledCurtainW / 2 + curtainPx;
         curtain.y = curtainBaseY - scaledCurtainH / 2 + curtainPy;
 
@@ -679,20 +685,13 @@
         for (let i = 0; i < curtainVertices.data.length; i += 2) {
           const initialX = initialCurtainVertices[i];
           const initialY = initialCurtainVertices[i + 1];
-
-          // The curtain is pinned at the top (yProgress = 0) and blows freely at the bottom (yProgress = 1)
           const yProgress = initialY / curtain.texture.height;
-          // Combine X and Y sine waves for a rippling fabric effect
-          const windEffect =
-            Math.sin(windSpeed + initialX * 0.005 + initialY * 0.01) *
-            45 *
-            yProgress;
-
+          const windEffect = Math.sin(windSpeed + initialX * 0.005 + initialY * 0.01) * 45 * yProgress;
           curtainVertices.data[i] = initialX + windEffect;
         }
         curtainVertices.update();
 
-        // Apply PC Warp based on diveProgress
+        // Apply PC Warp
         pcVertices.data[0] = initialPcVertices[0] + currentConfig.pcWarpTLX * p;
         pcVertices.data[1] = initialPcVertices[1] + currentConfig.pcWarpTLY * p;
         pcVertices.data[2] = initialPcVertices[2] + currentConfig.pcWarpTRX * p;
@@ -703,29 +702,23 @@
         pcVertices.data[7] = initialPcVertices[7] + currentConfig.pcWarpBRY * p;
         pcVertices.update();
 
-        // Interpolate PC and Desk position using a focal zoom so they physically stay attached
+        // Interpolate PC and Desk position
         const focalX = pcBaseX + pcPx;
         const focalY = pcBaseY + pcPy;
-        const currentFocalX = focalX * (1 - p); // Slides toward 0,0
+        const currentFocalX = focalX * (1 - p) + (q * -1500); // Slides toward 0,0 on p, slides left on q
         const currentFocalY = focalY * (1 - p);
 
-        const scaledPcW =
-          pc.texture.width * currentConfig.pcScale * monitorScale;
-        const scaledPcH =
-          pc.texture.height * currentConfig.pcScale * monitorScale;
-        pc.position.set(
-          currentFocalX - scaledPcW / 2,
-          currentFocalY - scaledPcH / 2,
-        );
+        const scaledPcW = pc.texture.width * currentConfig.pcScale * monitorScale;
+        const scaledPcH = pc.texture.height * currentConfig.pcScale * monitorScale;
+        pc.position.set(currentFocalX - scaledPcW / 2, currentFocalY - scaledPcH / 2);
 
-        // Fade out the PC screen towards the very end of the dive
         if (p > 0.8) {
           pc.alpha = Math.max(0, 1 - (p - 0.8) * 5); // Fades from 1 to 0 between 0.8 and 1.0
         } else {
           pc.alpha = 1;
         }
 
-        // Desk distance from focal point must scale by monitorScale to stay physically attached
+        // Desk distance from focal point
         const deskStartX = deskBaseX + deskPx;
         const deskStartY = deskBaseY + deskPy;
         desk.position.set(
@@ -733,8 +726,20 @@
           currentFocalY + (deskStartY - focalY) * monitorScale,
         );
 
-        // Slide the plan out of the way to the right
-        plan.position.set(planBaseX + planPx + p * 1500, planBaseY + planPy);
+        // Plan Dive Interpolation
+        const planFocalX = planBaseX + planPx;
+        const planFocalY = planBaseY + planPy;
+        const currentPlanFocalX = planFocalX * (1 - q) + (p * 1500); 
+        const currentPlanFocalY = planFocalY * (1 - q);
+
+        plan.scale.set(currentConfig.planScale * planScaleMultiplier);
+        plan.position.set(currentPlanFocalX, currentPlanFocalY);
+
+        if (q > 0.8) {
+          plan.alpha = Math.max(0, 1 - (q - 0.8) * 5);
+        } else {
+          plan.alpha = 1;
+        }
 
         // Apply body parallax globally
         // The plane draws from the top-left, so we offset by half the scaled dimensions to make config.bodyX/Y the exact center

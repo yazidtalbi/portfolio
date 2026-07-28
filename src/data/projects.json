@@ -10,74 +10,30 @@
       "/projects/afus/3.jpg",
       "/projects/afus/4.jpg"
     ],
-    "numeral": "١"
-  },
-  {
-    "id": "allied",
-    "name": "Allied",
-    "date": "2025",
-    "services": "Web Design, UX Strategy, Brand Identity",
-    "description": "Allied Home is a leader in sustainable home textiles, focused on developing innovative fabrics and fills for the modern home.",
-    "images": [
-      "/projects/allied/1.jpg",
-      "/projects/allied/2a.jpg",
-      "/projects/allied/3.jpg",
-      "/projects/allied/4.jpg",
-      "/projects/allied/X.jpg"
-    ],
-    "numeral": "٢"
-  },
-  {
-    "id": "casablanca",
-    "name": "Casablanca",
-    "date": "2024",
-    "services": "Digital Experience, UI/UX Design, Virtual Tour",
-    "description": "A sophisticated digital experience for Le Casablanca Hotel, featuring an immersive virtual tour and reservation system for its refined dining venues.",
-    "images": [
-      "/projects/casablanca/1.jpg",
-      "/projects/casablanca/2.jpg",
-      "/projects/casablanca/3.jpg"
-    ],
-    "numeral": "٣"
-  },
-  {
-    "id": "folklore",
-    "name": "Folklore",
-    "date": "2024",
-    "services": "Branding, Landing Page Design",
-    "description": "Festival International du Folklore Traditionnel 2024 was a project and promote the celebration of diverse cultural heritage through vibrant traditional performances.",
-    "images": [
-      "/projects/folklore/1.png",
-      "/projects/folklore/2.png",
-      "/projects/folklore/3.png"
-    ],
-    "numeral": "٤"
-  },
-  {
-    "id": "knockout",
-    "name": "Knockout",
-    "date": "2025",
-    "services": "Social Media Assets, Flyer Design",
-    "description": "Knockout is a volleyball tournament that benefits Bonei Olam Florida to fund treatments for local Florida couples struggling with infertility.",
-    "images": [
-      "/projects/knockout/2.jpg",
-      "/projects/knockout/3.jpg",
-      "/projects/knockout/4.jpg",
-      "/projects/knockout/knockout-social.jpg"
-    ],
-    "numeral": "٥"
-  },
-  {
-    "id": "masterpiece",
-    "name": "The mxsterpiece",
-    "date": "2025",
-    "services": "Studio Branding, Web Design, Portfolio Design",
-    "description": "The Masterpiece is a London-based product design studio dedicated to crafting high-end digital experiences and avant-garde design solutions. --- To create a smooth, continuous breathing animation with these parts, you need a standard rig with bones for the limbs and a custom vertex mesh for the torso deformation. Since PixiJS offers the best combination of performance and low-level control, here is how you would set it up. You would need to export your specific body part images as assets and update the asset URLs in the code below. The PixiJS \"Puppet Tool\" Mesh Implementation ```javascript import * as PIXI from 'pixi.js'; // Setup Canvas and Application const app = new PIXI.Application({ width: 800, height: 600, backgroundColor: 0x000000 }); document.body.appendChild(app.view); // 1. Load your actual asset URLs here const assets = { head: 'head.jpg', body: 'body.jpg', hand: 'hand.png' // your provided right hand }; app.loader.add(Object.values(assets)).load(setup); function setup(loader, resources) { const container = new PIXI.Container(); app.stage.addChild(container); // ========================================== // 2. The Body (Mesh Deformation / Breathing) // ========================================== const bodyTexture = resources[assets.body].texture; // Create a 2D mesh by defining a grid of vertices // The more subdivisions (e.g., 20x20), the smoother the breathing. const plane = new PIXI.SimplePlane(bodyTexture, 10, 10); const bodyVertices = plane.geometry.getBuffer('aVertexPosition'); // Save initial vertex positions as a baseline const initialVertices = new Float32Array(bodyVertices.data); container.addChild(plane); plane.position.set(200, 150); // ========================================== // 3. The Organs (Bones/Containers) // ========================================== // Attach fixed objects (head and hand) to the body \"rig\" // Head (Left Profile) const head = new PIXI.Sprite(resources[assets.head].texture); head.anchor.set(0.5, 1); // Anchor at the neck base head.position.set(plane.x + plane.width / 2, plane.y + 20); container.addChild(head); // Hand (Right hand with stylus) const hand = new PIXI.Sprite(resources[assets.hand].texture); hand.anchor.set(0.5); // Center the hand hand.scale.set(0.6);  // Scale to fit the scene hand.position.set(plane.x + plane.width, plane.y + (plane.height / 2)); container.addChild(hand); // ========================================== // 4. The Animation Loop (Breathing Logic) // ========================================== let time = 0; const breatheSpeed = 0.02; // How fast he breathes const breatheIntensity = 15; // How much the chest expands app.ticker.add((delta) => { time += delta * breatheSpeed; // Use a Sine wave to create a smooth expansion/contraction cycle const expansion = Math.sin(time) * breatheIntensity; // Loop through the body mesh vertices for (let i = 0; i < bodyVertices.data.length; i += 2) { // Check if the vertex is on the left edge (static) or right/center (expands) // Initial u values go from 0 (left) to 1 (right) const initialX = initialVertices[i]; // We only want to move the \"chest\" (right-side/center vertices) if (initialX > (plane.texture.width / 3)) { // Shift vertices rightward based on expansion value bodyVertices.data[i] = initialX + expansion; } } // IMPORTANT: Tell the GPU the vertices have been updated bodyVertices.update(); // Optional: Make the hand drift slightly with the breath hand.x = plane.x + plane.width + (expansion * 0.5); }); } ```",
-    "images": [
-      "/projects/masterpiece/1.jpg",
-      "/projects/masterpiece/2.jpg"
-    ],
-    "numeral": "٦"
+    "numeral": "١",
+    "shortCategory": "Marketplace · Product design",
+    "hoverDesc": "Marketplace for Moroccan artisans",
+    "hoverTags": "Product strategy · UX/UI · 2025",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Afus is a digital platform dedicated to connecting Morocco's most talented artisans with the world, celebrating traditional craftsmanship through a modern, soul-infused interface.",
+        "services": "Brand Identity, Mobile App Design, UI/UX Design, Design System"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Afus, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/afus/2.jpg",
+          "/projects/afus/3.jpg",
+          "/projects/afus/4.jpg"
+        ]
+      }
+    ]
   },
   {
     "id": "onseek",
@@ -92,33 +48,32 @@
       "/projects/onseek/4.jpg",
       "/projects/onseek/5.webp"
     ],
-    "numeral": "٧"
-  },
-  {
-    "id": "pvenergy",
-    "name": "PVE",
-    "date": "2022",
-    "services": "Branding, Landing Page Design",
-    "description": "PVEnergy was a Belgian provider specializing in solar panels and green energy solutions.",
-    "images": [
-      "/projects/pvenergy/1.png",
-      "/projects/pvenergy/2.png",
-      "/projects/pvenergy/3.png"
-    ],
-    "numeral": "٨"
-  },
-  {
-    "id": "selenitis",
-    "name": "Selenitis",
-    "date": "2023",
-    "services": "Branding, Social Media Assets",
-    "description": "Selenitis is a Moroccan luxury brand crafting lampshades and pendant lights, inspired by the serene mineral purity of selenite.",
-    "images": [
-      "/projects/selenitis/1.jpg",
-      "/projects/selenitis/2.jpg",
-      "/projects/selenitis/3.jpg"
-    ],
-    "numeral": "٩"
+    "numeral": "٢",
+    "shortCategory": "AI-native product · Strategy",
+    "hoverDesc": "AI-powered marketplace connecting buyers and sellers",
+    "hoverTags": "Brand Identity · UI/UX · 2025",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Onseek is a platform where users request items, get tailored proposals from sellers, and quickly find what they need—no negotiations, just simple, quality connections.",
+        "services": "Brand Identity, UI/UX Design, Wireframes, User Flows"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Onseek, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/onseek/1.jpg",
+          "/projects/onseek/2.jpg",
+          "/projects/onseek/3.jpg",
+          "/projects/onseek/4.jpg",
+          "/projects/onseek/5.webp"
+        ]
+      }
+    ]
   },
   {
     "id": "vf",
@@ -136,7 +91,65 @@
       "/projects/vf/7.webp",
       "/projects/vf/8.jpg"
     ],
-    "numeral": "١٠"
+    "numeral": "٣",
+    "shortCategory": "Product redesign · Design system",
+    "hoverDesc": "Platform connecting a global network of football fans",
+    "hoverTags": "Redesign · Design System · 2024",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "The Redesign Strategy",
+        "text": "VisitFootball required an overhaul to modernize its brand and streamline booking exclusive experiences. Following Design Thinking, I empathized with frustrated fans to define core pain points. Using Tailwind UI, I prototyped a scalable, accessible interface.",
+        "services": "Redesign, Web Design, Tailwind UI, Checkout Flow, Strapi Dashboard"
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/vf/1.jpg",
+          "/projects/vf/2.jpg"
+        ]
+      },
+      {
+        "type": "quote",
+        "text": "Rebuilding the core checkout process was an exercise in empathy to minimize friction without sacrificing security."
+      },
+      {
+        "type": "text",
+        "title": "Ideating a Frictionless Checkout",
+        "text": "Users were abandoning carts due to a fragmented booking process. I ideated solutions and consolidated the flow into a single-page checkout. By integrating real-time seat availability, I tested a workflow that increased conversions."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/vf/3.jpg",
+          "/projects/vf/4.jpg"
+        ]
+      },
+      {
+        "type": "text",
+        "title": "Defining The Strapi CMS",
+        "text": "Managing tickets and events required a robust backend. I redesigned their internal CMS utilizing Strapi UI. The challenge was organizing complex relational data like VIP packages and stadiums into an intuitive dashboard for the operational team."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/vf/5.jpg",
+          "/projects/vf/6.jpg"
+        ]
+      },
+      {
+        "type": "text",
+        "title": "Prototyping for Scale",
+        "text": "Handling massive traffic spikes during high-profile matches was a major challenge. I collaborated with engineering to prototype edge caching strategies and rigorously tested the system to ensure fast delivery under extreme load."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/vf/7.webp",
+          "/projects/vf/8.jpg"
+        ]
+      }
+    ]
   },
   {
     "id": "zemium",
@@ -150,6 +163,271 @@
       "/projects/zemium/3.jpg",
       "/projects/zemium/4.jpg"
     ],
-    "numeral": "١١"
+    "numeral": "٤",
+    "shortCategory": "Brand · Digital experience",
+    "hoverDesc": "Specialized SAP recruitment firm connecting businesses worldwide",
+    "hoverTags": "Branding · Web Design · 2024",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Zemium is a specialized SAP recruitment firm connecting businesses worldwide with top SAP talent for seamless digital transformation.",
+        "services": "Branding, Web Design, Wireframes, Visual Identity"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Zemium, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/zemium/1.webp",
+          "/projects/zemium/2.jpg",
+          "/projects/zemium/3.jpg",
+          "/projects/zemium/4.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pvenergy",
+    "name": "PVE",
+    "date": "2022",
+    "services": "Branding, Landing Page Design",
+    "description": "PVEnergy was a Belgian provider specializing in solar panels and green energy solutions.",
+    "images": [
+      "/projects/pvenergy/1.png",
+      "/projects/pvenergy/2.png",
+      "/projects/pvenergy/3.png"
+    ],
+    "numeral": "٥",
+    "shortCategory": "B2B platform · Web design",
+    "hoverDesc": "Belgian provider specializing in solar panels and green energy",
+    "hoverTags": "Branding · Landing Page · 2022",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "PVEnergy was a Belgian provider specializing in solar panels and green energy solutions.",
+        "services": "Branding, Landing Page Design"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For PVE, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/pvenergy/1.png",
+          "/projects/pvenergy/2.png",
+          "/projects/pvenergy/3.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "selenitis",
+    "name": "Selenitis",
+    "date": "2023",
+    "services": "Branding, Social Media Assets",
+    "description": "Selenitis is a Moroccan luxury brand crafting lampshades and pendant lights, inspired by the serene mineral purity of selenite.",
+    "images": [
+      "/projects/selenitis/1.jpg",
+      "/projects/selenitis/2.jpg",
+      "/projects/selenitis/3.jpg"
+    ],
+    "numeral": "٦",
+    "shortCategory": "Brand · E-commerce",
+    "hoverDesc": "Moroccan luxury brand crafting lampshades and pendant lights",
+    "hoverTags": "Branding · Social Media · 2023",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Selenitis is a Moroccan luxury brand crafting lampshades and pendant lights, inspired by the serene mineral purity of selenite.",
+        "services": "Branding, Social Media Assets"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Selenitis, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/selenitis/1.jpg",
+          "/projects/selenitis/2.jpg",
+          "/projects/selenitis/3.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "allied",
+    "name": "Allied",
+    "date": "2025",
+    "services": "Web Design, UX Strategy, Brand Identity",
+    "description": "Allied Home is a leader in sustainable home textiles, focused on developing innovative fabrics and fills for the modern home.",
+    "images": [
+      "/projects/allied/1.jpg",
+      "/projects/allied/2a.jpg",
+      "/projects/allied/3.jpg",
+      "/projects/allied/4.jpg",
+      "/projects/allied/X.jpg"
+    ],
+    "numeral": "٢",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Allied Home is a leader in sustainable home textiles, focused on developing innovative fabrics and fills for the modern home.",
+        "services": "Web Design, UX Strategy, Brand Identity"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Allied, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/allied/1.jpg",
+          "/projects/allied/2a.jpg",
+          "/projects/allied/3.jpg",
+          "/projects/allied/4.jpg",
+          "/projects/allied/X.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "casablanca",
+    "name": "Casablanca",
+    "date": "2024",
+    "services": "Digital Experience, UI/UX Design, Virtual Tour",
+    "description": "A sophisticated digital experience for Le Casablanca Hotel, featuring an immersive virtual tour and reservation system for its refined dining venues.",
+    "images": [
+      "/projects/casablanca/1.jpg",
+      "/projects/casablanca/2.jpg",
+      "/projects/casablanca/3.jpg"
+    ],
+    "numeral": "٣",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "A sophisticated digital experience for Le Casablanca Hotel, featuring an immersive virtual tour and reservation system for its refined dining venues.",
+        "services": "Digital Experience, UI/UX Design, Virtual Tour"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Casablanca, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/casablanca/1.jpg",
+          "/projects/casablanca/2.jpg",
+          "/projects/casablanca/3.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "folklore",
+    "name": "Folklore",
+    "date": "2024",
+    "services": "Branding, Landing Page Design",
+    "description": "Festival International du Folklore Traditionnel 2024 was a project and promote the celebration of diverse cultural heritage through vibrant traditional performances.",
+    "images": [
+      "/projects/folklore/1.png",
+      "/projects/folklore/2.png",
+      "/projects/folklore/3.png"
+    ],
+    "numeral": "٤",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Festival International du Folklore Traditionnel 2024 was a project and promote the celebration of diverse cultural heritage through vibrant traditional performances.",
+        "services": "Branding, Landing Page Design"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Folklore, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/folklore/1.png",
+          "/projects/folklore/2.png",
+          "/projects/folklore/3.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "knockout",
+    "name": "Knockout",
+    "date": "2025",
+    "services": "Social Media Assets, Flyer Design",
+    "description": "Knockout is a volleyball tournament that benefits Bonei Olam Florida to fund treatments for local Florida couples struggling with infertility.",
+    "images": [
+      "/projects/knockout/2.jpg",
+      "/projects/knockout/3.jpg",
+      "/projects/knockout/4.jpg",
+      "/projects/knockout/knockout-social.jpg"
+    ],
+    "numeral": "٥",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "Knockout is a volleyball tournament that benefits Bonei Olam Florida to fund treatments for local Florida couples struggling with infertility.",
+        "services": "Social Media Assets, Flyer Design"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For Knockout, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/knockout/2.jpg",
+          "/projects/knockout/3.jpg",
+          "/projects/knockout/4.jpg",
+          "/projects/knockout/knockout-social.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "masterpiece",
+    "name": "The mxsterpiece",
+    "date": "2025",
+    "services": "Studio Branding, Web Design, Portfolio Design",
+    "description": "The Masterpiece is a London-based product design studio dedicated to crafting high-end digital experiences and avant-garde design solutions. --- To create a smooth, continuous breathing animation with these parts, you need a standard rig with bones for the limbs and a custom vertex mesh for the torso deformation. Since PixiJS offers the best combination of performance and low-level control, here is how you would set it up. You would need to export your specific body part images as assets and update the asset URLs in the code below. The PixiJS \"Puppet Tool\" Mesh Implementation ```javascript import * as PIXI from 'pixi.js'; // Setup Canvas and Application const app = new PIXI.Application({ width: 800, height: 600, backgroundColor: 0x000000 }); document.body.appendChild(app.view); // 1. Load your actual asset URLs here const assets = { head: 'head.jpg', body: 'body.jpg', hand: 'hand.png' // your provided right hand }; app.loader.add(Object.values(assets)).load(setup); function setup(loader, resources) { const container = new PIXI.Container(); app.stage.addChild(container); // ========================================== // 2. The Body (Mesh Deformation / Breathing) // ========================================== const bodyTexture = resources[assets.body].texture; // Create a 2D mesh by defining a grid of vertices // The more subdivisions (e.g., 20x20), the smoother the breathing. const plane = new PIXI.SimplePlane(bodyTexture, 10, 10); const bodyVertices = plane.geometry.getBuffer('aVertexPosition'); // Save initial vertex positions as a baseline const initialVertices = new Float32Array(bodyVertices.data); container.addChild(plane); plane.position.set(200, 150); // ========================================== // 3. The Organs (Bones/Containers) // ========================================== // Attach fixed objects (head and hand) to the body \"rig\" // Head (Left Profile) const head = new PIXI.Sprite(resources[assets.head].texture); head.anchor.set(0.5, 1); // Anchor at the neck base head.position.set(plane.x + plane.width / 2, plane.y + 20); container.addChild(head); // Hand (Right hand with stylus) const hand = new PIXI.Sprite(resources[assets.hand].texture); hand.anchor.set(0.5); // Center the hand hand.scale.set(0.6);  // Scale to fit the scene hand.position.set(plane.x + plane.width, plane.y + (plane.height / 2)); container.addChild(hand); // ========================================== // 4. The Animation Loop (Breathing Logic) // ========================================== let time = 0; const breatheSpeed = 0.02; // How fast he breathes const breatheIntensity = 15; // How much the chest expands app.ticker.add((delta) => { time += delta * breatheSpeed; // Use a Sine wave to create a smooth expansion/contraction cycle const expansion = Math.sin(time) * breatheIntensity; // Loop through the body mesh vertices for (let i = 0; i < bodyVertices.data.length; i += 2) { // Check if the vertex is on the left edge (static) or right/center (expands) // Initial u values go from 0 (left) to 1 (right) const initialX = initialVertices[i]; // We only want to move the \"chest\" (right-side/center vertices) if (initialX > (plane.texture.width / 3)) { // Shift vertices rightward based on expansion value bodyVertices.data[i] = initialX + expansion; } } // IMPORTANT: Tell the GPU the vertices have been updated bodyVertices.update(); // Optional: Make the hand drift slightly with the breath hand.x = plane.x + plane.width + (expansion * 0.5); }); } ```",
+    "images": [
+      "/projects/masterpiece/1.jpg",
+      "/projects/masterpiece/2.jpg"
+    ],
+    "numeral": "٦",
+    "content": [
+      {
+        "type": "intro_text",
+        "title": "About the project",
+        "text": "The Masterpiece is a London-based product design studio dedicated to crafting high-end digital experiences and avant-garde design solutions. --- To create a smooth, continuous breathing animation with these parts, you need a standard rig with bones for the limbs and a custom vertex mesh for the torso deformation. Since PixiJS offers the best combination of performance and low-level control, here is how you would set it up. You would need to export your specific body part images as assets and update the asset URLs in the code below. The PixiJS \"Puppet Tool\" Mesh Implementation ```javascript import * as PIXI from 'pixi.js'; // Setup Canvas and Application const app = new PIXI.Application({ width: 800, height: 600, backgroundColor: 0x000000 }); document.body.appendChild(app.view); // 1. Load your actual asset URLs here const assets = { head: 'head.jpg', body: 'body.jpg', hand: 'hand.png' // your provided right hand }; app.loader.add(Object.values(assets)).load(setup); function setup(loader, resources) { const container = new PIXI.Container(); app.stage.addChild(container); // ========================================== // 2. The Body (Mesh Deformation / Breathing) // ========================================== const bodyTexture = resources[assets.body].texture; // Create a 2D mesh by defining a grid of vertices // The more subdivisions (e.g., 20x20), the smoother the breathing. const plane = new PIXI.SimplePlane(bodyTexture, 10, 10); const bodyVertices = plane.geometry.getBuffer('aVertexPosition'); // Save initial vertex positions as a baseline const initialVertices = new Float32Array(bodyVertices.data); container.addChild(plane); plane.position.set(200, 150); // ========================================== // 3. The Organs (Bones/Containers) // ========================================== // Attach fixed objects (head and hand) to the body \"rig\" // Head (Left Profile) const head = new PIXI.Sprite(resources[assets.head].texture); head.anchor.set(0.5, 1); // Anchor at the neck base head.position.set(plane.x + plane.width / 2, plane.y + 20); container.addChild(head); // Hand (Right hand with stylus) const hand = new PIXI.Sprite(resources[assets.hand].texture); hand.anchor.set(0.5); // Center the hand hand.scale.set(0.6);  // Scale to fit the scene hand.position.set(plane.x + plane.width, plane.y + (plane.height / 2)); container.addChild(hand); // ========================================== // 4. The Animation Loop (Breathing Logic) // ========================================== let time = 0; const breatheSpeed = 0.02; // How fast he breathes const breatheIntensity = 15; // How much the chest expands app.ticker.add((delta) => { time += delta * breatheSpeed; // Use a Sine wave to create a smooth expansion/contraction cycle const expansion = Math.sin(time) * breatheIntensity; // Loop through the body mesh vertices for (let i = 0; i < bodyVertices.data.length; i += 2) { // Check if the vertex is on the left edge (static) or right/center (expands) // Initial u values go from 0 (left) to 1 (right) const initialX = initialVertices[i]; // We only want to move the \"chest\" (right-side/center vertices) if (initialX > (plane.texture.width / 3)) { // Shift vertices rightward based on expansion value bodyVertices.data[i] = initialX + expansion; } } // IMPORTANT: Tell the GPU the vertices have been updated bodyVertices.update(); // Optional: Make the hand drift slightly with the breath hand.x = plane.x + plane.width + (expansion * 0.5); }); } ```",
+        "services": "Studio Branding, Web Design, Portfolio Design"
+      },
+      {
+        "type": "quote",
+        "text": "Every digital experience requires a soul. For The mxsterpiece, my goal was to tear down the sterile grid and breathe humanity back into the interface."
+      },
+      {
+        "type": "image_grid",
+        "images": [
+          "/projects/masterpiece/1.jpg",
+          "/projects/masterpiece/2.jpg"
+        ]
+      }
+    ]
   }
 ]

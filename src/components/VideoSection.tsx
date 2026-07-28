@@ -1,8 +1,11 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect, useMemo, useTransition } from 'react';
+import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import projectsData from '../data/projects.json';
+
+gsap.registerPlugin(ScrollTrigger);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,12 +16,12 @@ const LazyVideo = ({ src, className }: { src: string, className?: string }) => {
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-    
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setInView(true);
-          el.play().catch(() => {});
+          el.play().catch(() => { });
         } else {
           el.pause();
         }
@@ -62,28 +65,90 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
   // Project Content
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
-  const activeProject = projectsData[activeProjectIndex];
-  
+  const [imagesReady, setImagesReady] = useState(false);
+  const [hoveredProjectIndex, setHoveredProjectIndex] = useState<number | null>(null);
+  const activeProject = activeProjectIndex === -1 ? null : projectsData[activeProjectIndex];
+
   const projectContentRef = useRef<HTMLDivElement>(null);
   const isProjectContentActive = useRef(false);
   const whiteFlashRef = useRef<HTMLDivElement>(null);
+  const modalLenisRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (activeProjectIndex !== null && activeProjectIndex !== -1) {
+      const modalElement = document.getElementById('project-scroll-modal');
+      if (modalElement) {
+        const lenis = new Lenis({
+          wrapper: modalElement,
+          content: modalElement.firstElementChild as HTMLElement,
+          lerp: 0.08,
+          smoothWheel: true,
+        });
+        
+        modalLenisRef.current = lenis;
+
+        const raf = (time: number) => {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+      }
+    }
+
+    return () => {
+      if (modalLenisRef.current) {
+        modalLenisRef.current.destroy();
+        modalLenisRef.current = null;
+      }
+    };
+  }, [activeProjectIndex]);
 
   const closeProjectView = () => {
     isProjectContentActive.current = false;
-    gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current], { opacity: 1, duration: 1, ease: 'power2.inOut' });
-    gsap.to(menuBorderWrapperRef.current, { borderColor: 'rgba(255, 255, 255, 0.8)', duration: 1, ease: 'power2.inOut' });
-    gsap.to(projectContentRef.current, { opacity: 0, y: 50, pointerEvents: 'none', duration: 1, ease: 'power2.inOut' });
-    if (projectContentRef.current?.firstElementChild) {
-      gsap.to(projectContentRef.current.firstElementChild, { pointerEvents: 'none', duration: 1 });
-    }
-    gsap.to(darkOverlayRef.current, { opacity: 1, duration: 1, ease: 'power2.inOut' });
-    const slider = document.getElementById('diveSliderContainer');
-    if (slider) gsap.to(slider, { opacity: 1, pointerEvents: 'auto', duration: 1, ease: 'power2.inOut' });
+    setImagesReady(false); // Unmount heavy images immediately before reverse animation
+
     // @ts-ignore
-    if (window.avatarController && window.avatarController.diveProgress > 0) {
-      // @ts-ignore
-      gsap.to({ p: window.avatarController.diveProgress }, { p: 0, duration: 1, onUpdate: function () { window.avatarController.updateDiveProgress(this.targets()[0].p); } });
+    if (window.lenis) window.lenis.start(); // Unlock page scroll when modal closes
+
+    const closeTl = gsap.timeline();
+
+    // Slide the modal back out
+    closeTl.to(projectContentRef.current, {
+      x: '100%',
+      duration: 1.2,
+      ease: 'power3.inOut',
+      onComplete: () => {
+        gsap.set(projectContentRef.current, { autoAlpha: 0, pointerEvents: 'none' });
+        setActiveProjectIndex(null);
+      }
+    }, 0);
+
+    // Pan the scene back to center
+    if (window.innerWidth >= 1024) {
+      closeTl.to(sceneContainerRef.current, {
+        x: '0vw',
+        duration: 1.2,
+        ease: 'power3.inOut'
+      }, 0);
     }
+
+    // Fade the menu back in
+    closeTl.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current], {
+      opacity: 1,
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0.2);
+
+    closeTl.to(menuBorderWrapperRef.current, {
+      borderColor: 'rgba(255, 255, 255, 0.8)',
+      duration: 1,
+      ease: 'power2.inOut'
+    }, 0.2);
+
+    closeTl.to(darkOverlayRef.current, { opacity: 1, duration: 1, ease: 'power2.inOut' }, 0.2);
+
+    const slider = document.getElementById('diveSliderContainer');
+    if (slider) closeTl.to(slider, { opacity: 1, pointerEvents: 'auto', duration: 1, ease: 'power2.inOut' }, 0.2);
   };
 
   useGSAP(() => {
@@ -111,19 +176,19 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         }
       }
     };
-    
+
     // Initial state
     tl.set('.text-0-container', { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }, 0);
     tl.set('.text-1-container', { opacity: 0 }, 0);
     tl.set(sceneContainerRef.current, { scale: 1 }, 0);
-    
+
     // Transition 0 -> 1 (Apply slight overlay)
     tl.to('.text-0-container', { opacity: 0, y: -20, filter: 'blur(4px)', duration: 0.4 }, 0);
-    
+
     // Slight overlay fades in here
     tl.to(darkOverlayRef.current, { opacity: 0.8, duration: 1, ease: 'power2.inOut' }, 0);
     tl.to(avatarProxy, { brightness: 0.6, bgOpacity: 0.4, onUpdate: applyPixiState, duration: 1, ease: 'power2.inOut' }, 0);
-    
+
     // Zoom in incredibly smoothly and slowly across BOTH screens!
     tl.to(sceneContainerRef.current, { scale: 1.08, duration: 2, ease: 'power1.inOut' }, 0);
 
@@ -155,30 +220,25 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     const BUFFER_STEP = 3;
 
     const handleWheel = (e: WheelEvent) => {
-      // If we've reached the buffer step and they want to scroll down, let the page scroll normally!
+      // 1. If modal is open, NEVER let the page scroll!
+      if (isProjectContentActive.current) {
+        // @ts-ignore
+        if (window.lenis) window.lenis.stop(); // Keep page locked
+        return; // Allow the local Lenis instance on the modal to handle all scrolling
+      }
+
+      // 2. If we've reached the buffer step and they want to scroll down, let the page scroll normally!
       if (currentStep >= BUFFER_STEP && e.deltaY > 0) {
         // @ts-ignore
         if (window.lenis) window.lenis.start();
         return;
       }
 
-      // If they are scrolling up and the page is scrolled down, let it scroll up normally
-      if (window.scrollY > 0 && e.deltaY < 0) {
+      // 3. If they are scrolling up and we are at step 0 (the logo), let the page scroll up!
+      if (window.scrollY > 0 && e.deltaY < 0 && currentStep === 0) {
         // @ts-ignore
         if (window.lenis) window.lenis.start();
         return;
-      }
-
-      // Check if project content overlay is active and allows scrolling
-      if (isProjectContentActive.current && projectContentRef.current) {
-        const isAtTop = projectContentRef.current.scrollTop === 0;
-
-        // Allow native scroll down, or scroll up if not at the very top
-        if (e.deltaY > 0 || (e.deltaY < 0 && !isAtTop)) {
-          // @ts-ignore
-          if (window.lenis) window.lenis.stop(); // Keep page locked while scrolling inside modal
-          return; // Do NOT preventDefault, let the browser scroll the modal div
-        }
       }
 
       // Otherwise, we are in the presentation! Prevent normal scroll.
@@ -226,10 +286,12 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       window.removeEventListener('wheel', handleWheel);
     };
 
-  }, { scope: sectionRef });
+  }, { scope: sectionRef, dependencies: [] });
+
+  const [isPending, startTransition] = useTransition();
 
   const handlePlayClick = (index: number) => {
-    setActiveProjectIndex(index);
+    setImagesReady(false);
     isProjectContentActive.current = true;
 
     // Auto-scroll the page to perfectly align with this section
@@ -257,50 +319,45 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     });
 
     const diveTl = gsap.timeline();
-    const diveObj = { p: 0 };
 
-    // 1. PixiJS Scene Dive (initial 3.0s trajectory)
-    diveTl.to(diveObj, {
-      p: 1,
-      duration: 3.0,
-      ease: 'power2.inOut',
-      onUpdate: function () {
-        // @ts-ignore
-        if (window.avatarController) {
-          // @ts-ignore
-          window.avatarController.updateDiveProgress(diveObj.p);
-        }
-      }
+    // 2. Pan the 3D scene to the left on desktop
+    if (window.innerWidth >= 1024) {
+      diveTl.to(sceneContainerRef.current, {
+        x: '-18vw',
+        duration: 1.2,
+        ease: 'power3.inOut'
+      }, 0);
+    }
+
+    // 3. Make modal visible and slide it in from the right
+    diveTl.set(projectContentRef.current, {
+      autoAlpha: 1,
+      pointerEvents: 'auto'
     }, 0);
 
-    // 2. White Flash Transition (occurs while the scene is actively zooming)
-    diveTl.to(whiteFlashRef.current, { opacity: 1, duration: 0.5, ease: 'power2.in' }, 1.4);
+    diveTl.to(projectContentRef.current, {
+      x: '0%',
+      duration: 1.2,
+      ease: 'power3.inOut'
+    }, 0);
 
-    // 3. Show Project Content instantly behind the flash at peak white
-    diveTl.set(projectContentRef.current, {
-      y: 0,
-      opacity: 1,
-      pointerEvents: 'auto'
-    }, 1.9);
-
-    diveTl.set(projectContentRef.current.firstElementChild, {
-      pointerEvents: 'auto'
-    }, 1.9);
-
-    // 4. Snap the zoom to the end instantly while hidden by the white flash
     diveTl.add(() => {
-      gsap.killTweensOf(diveObj);
+      setActiveProjectIndex(index);
+
+      // HARD LOCK LENIS
       // @ts-ignore
-      if (window.avatarController) window.avatarController.updateDiveProgress(1.0);
-    }, 1.9);
+      if (window.lenis) window.lenis.stop();
+    }, 0.2); // Mount the lightweight React components early during the slide
 
-    // 5. Fade out the white flash to reveal the modal while the zoom concludes
-    diveTl.to(whiteFlashRef.current, { opacity: 0, duration: 0.7, ease: 'power2.out' }, 1.9);
+    // 4. Mount the heavy images ONLY after the slide is 100% finished
+    diveTl.add(() => {
+      setImagesReady(true);
+    }, 1.2);
 
-    // 4. Fade out the debug slider container if it exists
+    // Fade out the debug slider container if it exists
     const slider = document.getElementById('diveSliderContainer');
     if (slider) {
-      diveTl.to(slider, { opacity: 0, pointerEvents: 'none', duration: 0.5, ease: 'power2.out' }, 0);
+      gsap.to(slider, { opacity: 0, pointerEvents: 'none', duration: 0.5, ease: 'power2.out' });
     }
   };
 
@@ -332,8 +389,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         <div ref={darkOverlayRef} className="absolute inset-0 bg-black/40 z-10 pointer-events-none" style={{ opacity: 0 }}></div>
 
         {/* Scroll Indicator */}
-        <div 
-          ref={scrollIndicatorRef} 
+        <div
+          ref={scrollIndicatorRef}
           className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 opacity-100"
         >
           <div className="w-[18px] h-[28px] border-[1.5px] border-white rounded-full flex justify-center p-[3px]">
@@ -342,112 +399,218 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           <span className="text-white font-serif text-[15px] tracking-wide drop-shadow-sm">Scroll</span>
         </div>
 
-        {/* White Flash Overlay */}
-        <div ref={whiteFlashRef} className="absolute inset-0 bg-white z-[9999] pointer-events-none opacity-0"></div>
-
         {/* Project Content Modal */}
-        <div
-          ref={projectContentRef}
-          className="absolute inset-0 z-40 flex justify-center items-center pointer-events-none bg-black/40 backdrop-blur-sm"
-          style={{ opacity: 0 }}
-        >
+        {useMemo(() => (
           <div
-            className="w-full max-w-[95vw] h-[95vh] bg-white rounded-2xl shadow-2xl overflow-y-auto relative scroll-smooth"
-            onWheel={(e) => {
-              e.stopPropagation();
-            }}
+            ref={projectContentRef}
+            className="absolute inset-y-0 right-0 z-40 flex justify-end items-stretch pointer-events-none invisible"
+            style={{ opacity: 0, transform: 'translateX(100%)' }}
           >
-            {/* Top Right Controls - Fixed within the scrolling container bounds */}
-            <div className="sticky top-0 z-50 w-full flex justify-end p-8 pointer-events-none">
-              <div className="flex items-center gap-6 pointer-events-auto">
-                {/* Project Navigation */}
-                <div className="flex items-center gap-4 text-gray-400 font-serif text-sm">
-                  <span className="tracking-widest uppercase text-[10px] font-sans font-bold">01 / 05</span>
-                  <div className="flex items-center gap-2">
-                    <button className="hover:text-black transition-colors px-2">→</button>
-                    <button className="hover:text-black transition-colors px-2">→</button>
-                  </div>
-                </div>
-
-                {/* All Conquests Button */}
-                <button
-                  onClick={closeProjectView}
-                  className="p-2 px-5 bg-[#1a1a1a] text-white hover:bg-black rounded-full transition-colors font-bold text-sm tracking-wide flex items-center gap-2 shadow-sm"
-                >
-                  <span className="opacity-60 font-normal">←</span> All Conquests
-                </button>
-              </div>
-            </div>
-
-            {/* Layout Wrapper */}
-            <div className="w-full max-w-7xl mx-auto flex flex-row items-start gap-12 lg:gap-20 pb-32 px-8 lg:px-12 -mt-16">
-              
-              {/* Sticky Left Sidebar Navigation */}
-              <div className="w-40 shrink-0 sticky top-32 hidden md:flex flex-col pt-24">
-                <h3 className="text-gray-400 font-sans text-[10px] uppercase tracking-widest mb-4">Navigation</h3>
-                <ul className="flex flex-col gap-0 w-full">
-                  {caseStudySections.map((item, i) => (
-                    <li key={i} className="flex items-center justify-between group cursor-pointer py-[5px] transition-all">
-                      <span className={`font-medium text-[13px] transition-colors ${i === 0 ? 'text-[#E53935]' : 'text-gray-400 hover:text-gray-900'}`}>{item.name}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Main Content Area */}
-              <div className="flex-1 w-full max-w-5xl flex flex-col pt-24">
-                {/* Top Typography Row */}
-                <div className="w-full flex flex-col justify-start pb-8">
-                  <h1 className="text-[#2c2b2a] font-sans text-5xl lg:text-7xl mb-8 leading-[0.9] tracking-tight uppercase">
-                    {activeProject.name}
-                  </h1>
-
-                  <div className="flex gap-12 mb-6">
-                    <div>
-                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Date</h3>
-                      <p className="text-[#4a4947] text-sm font-sans tracking-tight">{activeProject.date}</p>
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Services</h3>
-                      <p className="text-[#4a4947] text-sm font-sans tracking-tight">{activeProject.services}</p>
+            <div
+              id="project-scroll-modal"
+              className="w-[100vw] lg:w-[65vw] h-full bg-white overflow-y-auto overflow-x-hidden relative shadow-[-20px_0_40px_rgba(0,0,0,0.15)]"
+            >
+              {/* Top Right Controls - Fixed within the scrolling container bounds */}
+              <div className="sticky top-0 z-50 w-full h-0 flex justify-end pointer-events-none">
+                <div className="p-8 flex items-center gap-6 pointer-events-auto">
+                  {/* Project Navigation */}
+                  <div className="flex items-center gap-4 text-gray-400 font-serif text-sm">
+                    <span className="tracking-widest uppercase text-[10px] font-sans font-bold">01 / 05</span>
+                    <div className="flex items-center gap-2">
+                      <button className="hover:text-black transition-colors px-2">→</button>
+                      <button className="hover:text-black transition-colors px-2">→</button>
                     </div>
                   </div>
 
-                  <p className="text-[#4a4947] text-[22px] leading-tight mb-6 font-sans tracking-tight max-w-2xl">
-                    {activeProject.description}
-                  </p>
+                  {/* All Conquests Button */}
+                  <button
+                    onClick={closeProjectView}
+                    className="p-2 px-5 bg-[#1a1a1a] text-white hover:bg-black rounded-full transition-colors font-bold text-sm tracking-wide flex items-center gap-2 shadow-sm"
+                  >
+                    <span className="opacity-60 font-normal">←</span> All Conquests
+                  </button>
                 </div>
+              </div>
 
-                {/* Bottom Image Row */}
-                <div className="w-full flex flex-col items-center justify-start relative flex-1 min-h-[500px] bg-white rounded-t-xl overflow-hidden pb-24">
-                  <div className="w-full flex flex-col gap-8">
-                    {activeProject.images.map((src, idx) => {
-                      const isVideo = src.toLowerCase().endsWith('.mp4');
-                      if (isVideo) {
+              {/* Layout Wrapper */}
+              <div className="w-full flex flex-col items-start bg-white min-h-full">
+
+                {/* Main Content Area */}
+                <div className="w-full flex flex-col">
+                  {activeProjectIndex === -1 ? (
+                    <div className="w-full max-w-7xl mx-auto flex flex-col gap-32 pb-24 px-12 pt-32">
+                      <div className="w-full flex flex-col justify-start">
+                        <h1 className="text-[#2c2b2a] font-sans text-5xl lg:text-7xl mb-4 leading-[0.9] tracking-tight uppercase">
+                          The Archive
+                        </h1>
+                        <p className="text-[#4a4947] text-[22px] leading-tight font-sans tracking-tight max-w-2xl">
+                          A collection of other digital works, brand identities, and experiments.
+                        </p>
+                      </div>
+                      {projectsData.slice(6).map((proj, i) => (
+                        <div key={i} className="flex flex-col">
+                          <div className="w-full flex flex-col justify-start pb-16">
+                            <h2 className="text-[#2c2b2a] font-sans text-4xl lg:text-5xl mb-6 leading-[0.9] tracking-tight uppercase">
+                              {proj.name}
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-8 md:gap-16">
+                              <div>
+                                <h3 className="text-xl md:text-2xl font-medium tracking-tight text-black">About the project</h3>
+                              </div>
+                              <div className="flex flex-col gap-8">
+                                <p className="text-lg md:text-xl leading-relaxed text-[#222]">
+                                  {proj.description}
+                                </p>
+                                <div className="flex flex-col gap-3 mt-4">
+                                  <h3 className="text-sm text-gray-400">Services</h3>
+                                  <div className="flex flex-wrap gap-3">
+                                    {proj.services.split(',').map((service, idx) => (
+                                      <span key={idx} className="px-4 py-2 bg-[#f5f5f5] rounded-full text-sm font-medium text-black">
+                                        {service.trim()}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="w-full flex flex-col items-center justify-start relative flex-1 min-h-[300px] bg-white overflow-hidden pt-4">
+                            <div className="w-full flex flex-col gap-12 md:gap-24">
+                              {proj.images.map((src, idx) => {
+                                if (!imagesReady) return <div key={idx} className="w-full min-h-[500px] bg-[#f5f5f5]" />;
+                                const isVideo = src.toLowerCase().endsWith('.mp4');
+                                if (isVideo) {
+                                  return <LazyVideo key={idx} src={src} className="w-full h-auto shadow-sm" />;
+                                }
+                                return <img key={idx} src={src} alt={`${proj.name} visual ${idx + 1}`} loading="lazy" decoding="async" className="w-full h-auto" />;
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : activeProject && (
+                    <>
+                      {/* Introduction Block (Color of the project) */}
+                      <div className="w-full min-h-[60vh] bg-[#0b1c3c] text-white flex flex-col justify-end py-16 px-12 relative">
+                        <div className="w-full max-w-3xl mt-32">
+                          <span className="text-sm md:text-base font-medium block mb-6 opacity-80 uppercase tracking-widest">{activeProject.name}</span>
+                          <h1 className="text-3xl md:text-5xl lg:text-7xl font-serif italic font-medium leading-[1.1] tracking-tight mb-8">
+                            {activeProject.hoverDesc || activeProject.description.split('.')[0] + '.'}
+                          </h1>
+                        </div>
+
+                        <div className="absolute bottom-12 right-12 text-right">
+                          <span className="text-[10px] md:text-xs tracking-widest uppercase opacity-80 font-bold">
+                            {activeProject.shortCategory?.split('·')[0].trim() || 'Project'} • {activeProject.date}
+                          </span>
+                        </div>
+                      </div>
+                    {/* Dynamic Content Blocks */}
+                    {activeProject.content && activeProject.content.map((block: any, idx: number) => {
+                      if (block.type === 'intro_text') {
                         return (
-                          <LazyVideo
-                            key={idx}
-                            src={src}
-                            className="w-full h-auto rounded-lg"
-                          />
+                          <div key={idx} className="w-full bg-white px-12 pt-24 md:pt-32 pb-16 flex justify-center">
+                            <div className="w-full max-w-4xl flex flex-col items-start gap-8 text-left">
+                              <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-medium tracking-tight text-black">{block.title || 'About the project'}</h2>
+                              <p className="font-sans text-[18px] md:text-[22px] lg:text-[26px] leading-[1.4] tracking-tight text-gray-800 text-justify">
+                                {block.text}
+                              </p>
+                              {block.services && (
+                                <div className="flex flex-col items-start gap-4 mt-8 w-full">
+                                  <h3 className="text-sm text-gray-400 font-medium">Services</h3>
+                                  <div className="flex flex-wrap justify-start gap-3">
+                                    {block.services.split(',').map((service: string, i: number) => (
+                                      <span key={i} className="px-5 py-2.5 bg-[#f5f5f5] rounded-full text-sm font-semibold text-black tracking-wide">
+                                        {service.trim()}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
                         );
                       }
-                      return (
-                        <img
-                          key={idx}
-                          src={src}
-                          alt={`${activeProject.name} visual ${idx + 1}`}
-                          className="w-full h-auto rounded-lg"
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
+                      
+                      if (block.type === 'text') {
+                        return (
+                          <div key={idx} className="w-full bg-white px-12 py-16 flex justify-center">
+                            <div className="w-full max-w-4xl flex flex-col items-start gap-8 text-left">
+                              <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-medium tracking-tight text-black">{block.title}</h2>
+                              <p className="font-sans text-[18px] md:text-[22px] lg:text-[26px] leading-[1.4] tracking-tight text-gray-800 text-justify">
+                                {block.text}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      }
 
+                      if (block.type === 'quote') {
+                        return (
+                          <div key={idx} className="w-full py-24 md:py-32 px-12 flex flex-col items-center justify-center overflow-visible">
+                            <div className="w-full max-w-5xl bg-[#f2cc7c] relative px-12 py-8 md:py-12 lg:py-16 flex items-center min-h-[160px] z-10">
+                              {/* Left Text */}
+                              <div className="w-full md:w-[70%] z-10 relative text-left">
+                                <p className="text-lg md:text-2xl lg:text-3xl font-serif font-medium text-[#161512] leading-[1.4] tracking-tight max-w-4xl">
+                                  "{block.text}"
+                                </p>
+                              </div>
+                              
+                              {/* Right Bleeding Image */}
+                              <div className="absolute right-0 bottom-0 h-[115%] md:h-[125%] lg:h-[135%] pointer-events-none z-20 flex justify-end items-end">
+                                <img 
+                                  src="/assets/read.png" 
+                                  alt="The Artisan" 
+                                  className="h-full w-auto object-contain object-bottom"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                          if (block.type === 'image_grid') {
+                            return (
+                              <div key={idx} className="w-full flex flex-col items-center justify-start relative flex-1 bg-white py-24">
+                                <div className="w-full max-w-[1440px] flex flex-col gap-12 md:gap-32">
+                                  {block.images.map((src: string, i: number) => {
+                                    if (!imagesReady) return <div key={i} className="w-full min-h-[600px] bg-[#f5f5f5]" />;
+                                    const isVideo = src.toLowerCase().endsWith('.mp4');
+                                    if (isVideo) {
+                                      return (
+                                        <LazyVideo
+                                          key={i}
+                                          src={src}
+                                          className="w-full h-auto"
+                                        />
+                                      );
+                                    }
+                                    return (
+                                      <img
+                                        key={i}
+                                        src={src}
+                                        loading="lazy"
+                                        decoding="async"
+                                        alt={`${activeProject.name} visual ${i + 1}`}
+                                        className="w-full h-auto"
+                                      />
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          }
+                          
+                          return null;
+                        })}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        ), [activeProjectIndex, activeProject, imagesReady])}
 
         {/* Scroll Sequence Text 0 (Logo) */}
         <div className="text-0-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none drop-shadow-lg opacity-100">
@@ -523,30 +686,63 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               </h1>
             </div>
 
+            {/* Hover Info Space */}
+            <div className="flex-1 w-full relative">
+              {projectsData.slice(0, 6).map((item, i) => (
+                <div
+                  key={i}
+                  className={`absolute inset-0 flex flex-col justify-center transition-opacity duration-200 ${hoveredProjectIndex === i ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                >
+                  <h3 className="uppercase text-sm font-semibold tracking-wider mb-1 text-white/90">{item.name}</h3>
+                  <p className="font-serif italic text-white/70 mb-1 leading-snug">{item.hoverDesc}</p>
+                  <p className="text-[10px] text-white/50 uppercase tracking-widest">{item.hoverTags}</p>
+                </div>
+              ))}
+            </div>
+
             {/* Menu List and Text */}
             <div className="mt-auto pointer-events-auto w-full">
               <div ref={menuDescRef} className="mb-4 text-white/90">
                 <p className="text-sm font-serif font-light max-w-sm leading-tight">
-                  A new world of commerce.<br />
-                  150+ product updates.
+                  Products shaped through strategy,<br />
+                  craft and independent thought.
                 </p>
               </div>
 
-              <ul ref={menuListRef} className="flex flex-col gap-0 w-full pr-2">
-                {projectsData.map((item, i) => (
-                  <li key={i} className="flex items-center justify-between group cursor-pointer py-[2px]" onClick={() => handlePlayClick(i)}>
+              <ul ref={menuListRef} className="flex flex-col gap-0 w-full pr-4">
+                {projectsData.slice(0, 6).map((item, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center justify-between group cursor-pointer py-[3px]"
+                    onClick={() => handlePlayClick(i)}
+                    onMouseEnter={() => setHoveredProjectIndex(i)}
+                    onMouseLeave={() => setHoveredProjectIndex(null)}
+                  >
                     <span ref={el => menuItemsRef.current[i] = el} className="text-white text-base font-semibold tracking-tight leading-none group-hover:text-white/70 transition-colors uppercase">
                       {item.name}
                     </span>
                     <span
                       ref={el => menuNumeralsRef.current[i] = el}
-                      className="text-white font-semibold text-sm transition-colors group-hover:text-white/80"
+                      className="text-white font-semibold text-2xl transition-colors group-hover:text-white/80 w-10 text-right pr-2"
                       style={{ fontFamily: "'Amiri', serif" }}
                     >
                       {item.numeral}
                     </span>
                   </li>
                 ))}
+
+                {/* The Archive */}
+                <li
+                  className="flex items-center justify-between group cursor-pointer py-[4px] mt-4 pt-4 border-t border-white/20"
+                  onClick={() => handlePlayClick(-1)}
+                >
+                  <span className="text-white/60 text-[13px] font-semibold tracking-widest leading-none group-hover:text-white/90 transition-colors uppercase">
+                    The Archive
+                  </span>
+                  <span className="text-white/50 text-[11px] font-medium tracking-wide transition-colors group-hover:text-white/80 italic">
+                    5 more works
+                  </span>
+                </li>
               </ul>
             </div>
 
