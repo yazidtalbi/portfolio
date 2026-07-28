@@ -173,7 +173,7 @@
       hand.anchor.set(0.5);
 
       const head = new PIXI.Sprite(resources.head);
-      head.anchor.set(0.5, 1);
+      head.anchor.set(0.9, 1); // Shift anchor to the right (neck joint)
 
       // Blinking logic
       setInterval(() => {
@@ -241,6 +241,7 @@
         diveProgress: 0,
         planDiveProgress: 0,
         avatarBrightness: 1,
+        parallaxPan: 0,
         updateDiveProgress: function (progress) {
           this.diveProgress = Math.max(0, Math.min(1, progress));
         },
@@ -251,9 +252,15 @@
           this.avatarBrightness = brightness;
           colorMatrixFilter.brightness(brightness, false);
         },
+        updateParallaxPan: function (pan) {
+          this.parallaxPan = pan;
+        },
         updateBgOverlayOpacity: function (opacity) {
           bgDarkOverlay.alpha = opacity;
         },
+        updateHeadTarget: function (target) {
+          this.headTargetY = target;
+        }
       };
       const uiPanel = document.createElement("div");
       uiPanel.style.position = "fixed";
@@ -606,6 +613,7 @@
       let headAmbientRot = 0;
       let handAmbientX = 0;
       let handAmbientY = 0;
+      let currentHeadLookY = 0; // Tracks the smoothed look target
 
       // The main tick loop
       app.ticker.add((delta) => {
@@ -651,6 +659,9 @@
         const q = window.avatarController
           ? window.avatarController.planDiveProgress
           : 0;
+        const pan = window.avatarController
+          ? window.avatarController.parallaxPan
+          : 0;
 
         // --- DIVE IN SCALING ---
         const bgBleed = 1.35; // 35% extra scale to hide edges during parallax and UI container shifts
@@ -666,18 +677,18 @@
 
         const avatarScale = 1 + (p * 4.0) + (q * 4.0);
         avatarContainer.scale.set(avatarScale);
-        avatarContainer.x = (p * 2500) + (q * -1500); // Slide right for PC dive, slide left for Plan dive
+        avatarContainer.x = (p * 2500) + (q * -1500) + (pan * 400); // Pan avatar left/right
         avatarContainer.y = (p * 1200) + (q * 1200); // Slide down
         diveBlurFilter.blur = (p * 20) + (q * 20);
 
         // Apply environment parallax globally
         sky.position.set(
-          skyBaseX + skyPx + skyDriftX,
+          skyBaseX + skyPx + skyDriftX + (pan * 100), // Sky pans to create depth
           skyBaseY + skyPy + skyDriftY,
         );
         const scaledCurtainW = curtain.texture.width * currentConfig.curtainScale;
         const scaledCurtainH = curtain.texture.height * currentConfig.curtainScale;
-        curtain.x = curtainBaseX - scaledCurtainW / 2 + curtainPx;
+        curtain.x = curtainBaseX - scaledCurtainW / 2 + curtainPx + (pan * 40);
         curtain.y = curtainBaseY - scaledCurtainH / 2 + curtainPy;
 
         // Simulate wind deformation on the curtain
@@ -705,7 +716,7 @@
         // Interpolate PC and Desk position
         const focalX = pcBaseX + pcPx;
         const focalY = pcBaseY + pcPy;
-        const currentFocalX = focalX * (1 - p) + (q * -1500); // Slides toward 0,0 on p, slides left on q
+        const currentFocalX = focalX * (1 - p) + (q * -1500) + (pan * 250); // Desk/PC pan to create depth
         const currentFocalY = focalY * (1 - p);
 
         const scaledPcW = pc.texture.width * currentConfig.pcScale * monitorScale;
@@ -809,12 +820,22 @@
           handAmbientY = Math.cos(handTime * 0.3) * 10;
         }
 
+        // Smoothly interpolate head look target
+        const targetHeadLook = window.avatarController && window.avatarController.headTargetY ? window.avatarController.headTargetY : 0;
+        currentHeadLookY += (targetHeadLook - currentHeadLookY) * 0.1;
+
+        const headLookRot = currentHeadLookY * -0.05; // Negative rotation tilts the face downwards
+        const headLookYOffset = currentHeadLookY * 5; // Max vertical shift
+
+        // Offset the X position to compensate for the anchor shift from 0.5 to 0.9
+        const anchorOffset = 0.4 * head.texture.width * currentConfig.headScale;
+
         // Apply every frame for smooth 60fps parallax and instant drag-and-drop response!
         head.position.set(
-          headBaseX + headPx + headAmbientX,
-          headBaseY + headPy + headAmbientY,
+          headBaseX + headPx + headAmbientX + anchorOffset,
+          headBaseY + headPy + headAmbientY + headLookYOffset,
         );
-        head.rotation = currentConfig.headRotation + headAmbientRot;
+        head.rotation = currentConfig.headRotation + headAmbientRot + headLookRot;
 
         hand.position.set(
           handBaseX + handPx + handAmbientX,

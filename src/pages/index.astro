@@ -60,16 +60,19 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div
         class="hidden lg:flex flex-1 justify-start items-center gap-10 text-[12px] font-bold tracking-widest uppercase"
       >
-        <a href="#" class="hover:opacity-70 transition-opacity"
+        <a href="#" class="opacity-50 hover:opacity-100 transition-opacity"
           >The Artisan</a
         >
-        <a href="#exhibition-section" class="hover:opacity-70 transition-opacity"
-          >The Conquests</a
+        <a href="#exhibition-section" class="opacity-100 relative transition-opacity"
+          >
+          The Conquests
+          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#D4AF37] rounded-full"></div>
+        </a
         >
-        <a href="#fikra-section" class="hover:opacity-70 transition-opacity"
+        <a href="#fikra-section" class="opacity-50 hover:opacity-100 transition-opacity"
           >The Craft</a
         >
-        <a href="#creative-class-section" class="hover:opacity-70 transition-opacity"
+        <a href="#creative-class-section" class="opacity-50 hover:opacity-100 transition-opacity"
           >The Philosophy</a
         >
       </div>
@@ -305,21 +308,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Design Systems</span>
               <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Product Audits</span>
             </div>
-            
-            <div class="flex flex-wrap gap-8 items-start text-white relative z-20 border-t border-white/20 pt-8">
-              <div>
-                <div class="text-4xl font-bold font-serif mb-1">7+</div>
-                <div class="text-sm font-medium text-white/80 max-w-[120px] leading-tight">Years shaping digital products</div>
-              </div>
-              <div>
-                <div class="text-4xl font-bold font-serif mb-1">XX+</div>
-                <div class="text-sm font-medium text-white/80 max-w-[140px] leading-tight">Products and experiences delivered</div>
-              </div>
-              <div>
-                <div class="text-4xl font-bold font-serif mb-1">XX+</div>
-                <div class="text-sm font-medium text-white/80 max-w-[150px] leading-tight">AI workflows and prototypes created</div>
-              </div>
-            </div>
+
           </div>
         </div>
       </div>
@@ -802,6 +791,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         
         document.addEventListener("DOMContentLoaded", () => {
           gsap.registerPlugin(ScrollTrigger);
+          
           const strip = document.getElementById("sliding-strip");
           if (strip) {
             gsap.to(strip, {
@@ -809,6 +799,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               ease: "none",
               scrollTrigger: {
                 trigger: "#sliding-strip-container",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1,
+              }
+            });
+          }
+
+          const strip2 = document.getElementById("sliding-strip-2");
+          if (strip2) {
+            gsap.to(strip2, {
+              backgroundPositionX: "400px",
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#sliding-strip-container-2",
                 start: "top bottom",
                 end: "bottom top",
                 scrub: 1,
@@ -828,60 +832,127 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div
         class="w-full md:w-[55%] flex flex-col justify-center items-start pt-12 pb-16 md:py-16 lg:py-24 pl-8 md:pl-16 lg:pl-24 xl:pl-40 relative z-20"
       >
-        <div class="w-full max-w-lg flex flex-col">
-          <h3
-            class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium mb-12 text-[#1A1A1A] tracking-tighter"
-          >
-            United<br />we thrive
-          </h3>
-          <form
-            class="flex flex-col gap-10"
-            action="mailto:contact@yazidtalbi.com"
-            method="GET"
-            enctype="text/plain"
-          >
-            <div class="relative w-full">
-              <input
-                type="email"
-                name="subject"
-                class="w-full border-b-2 border-black bg-transparent px-0 py-3 pr-8 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black rounded-none font-medium"
-                placeholder="Your Email"
-                required
-              />
-              <div
-                class="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-black"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
-                    d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg
+        <div class="w-full max-w-lg flex flex-col relative">
+          
+          {/* Main Form Content */}
+          <div id="contact-content" class="w-full flex flex-col transition-opacity duration-700 ease-in-out opacity-100">
+            <h3
+              class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium mb-12 text-[#1A1A1A] tracking-tighter"
+            >
+              United<br />we thrive
+            </h3>
+            <form
+              id="contact-form"
+              class="flex flex-col gap-10"
+              action="https://formspree.io/f/xykroplw"
+              method="POST"
+            >
+              <div class="relative w-full">
+                <input
+                  type="email"
+                  name="email"
+                  class="w-full border-b-2 border-black bg-transparent px-0 py-3 pr-8 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black rounded-none font-medium"
+                  placeholder="Your Email"
+                  required
+                />
+                <div
+                  class="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-black"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
+                      d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg
+                  >
+                </div>
+              </div>
+
+              <div class="relative w-full">
+                <textarea
+                  name="message"
+                  rows="3"
+                  class="w-full border-b-2 border-black bg-transparent px-0 py-3 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black resize-none rounded-none font-medium"
+                  placeholder="Tell me about your project..."
+                  required></textarea>
+              </div>
+
+              <div class="mt-4 flex flex-col gap-4 items-start">
+                <button
+                  type="submit"
+                  class="bg-[#1A1A1A] text-white rounded-full py-4 px-12 font-medium text-sm hover:bg-black transition-colors block disabled:opacity-50"
+                  >Send Message</button
                 >
               </div>
-            </div>
+            </form>
+          </div>
 
-            <textarea
-              name="body"
-              rows="3"
-              class="w-full border-b-2 border-black bg-transparent px-0 py-3 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black resize-none rounded-none font-medium"
-              placeholder="Tell me about your project..."
-              required></textarea>
+          {/* Success State */}
+          <div id="contact-success" class="absolute inset-0 flex flex-col justify-center pointer-events-none opacity-0 transition-opacity duration-700 ease-in-out">
+            <h3
+              class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter mb-6"
+            >
+              The pact<br />begins.
+            </h3>
+            <p class="text-xl md:text-2xl font-serif font-medium text-[#1A1A1A]/70">
+              I'll be in touch soon.
+            </p>
+          </div>
 
-            <div class="mt-6 flex flex-col gap-4 items-start">
-              <button
-                type="submit"
-                class="bg-[#1A1A1A] text-white rounded-full py-4 px-12 font-medium text-sm hover:bg-black transition-colors block"
-                >Send Message</button
-              >
-            </div>
-          </form>
+          <script is:inline>
+            const contactForm = document.getElementById('contact-form');
+            const contactContent = document.getElementById('contact-content');
+            const contactSuccess = document.getElementById('contact-success');
+            const submitBtn = contactForm ? contactForm.querySelector('button[type="submit"]') : null;
+
+            if (contactForm) {
+              contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (submitBtn) {
+                  submitBtn.disabled = true;
+                  submitBtn.classList.add('opacity-50');
+                  submitBtn.textContent = 'Sending...';
+                }
+
+                try {
+                  const response = await fetch(contactForm.action, {
+                    method: 'POST',
+                    body: new FormData(contactForm),
+                    headers: { 'Accept': 'application/json' }
+                  });
+
+                  if (response.ok) {
+                    // Crossfade
+                    contactContent.classList.remove('opacity-100');
+                    contactContent.classList.add('opacity-0');
+                    
+                    setTimeout(() => {
+                      contactContent.style.visibility = 'hidden';
+                      contactContent.style.pointerEvents = 'none';
+                      
+                      contactSuccess.classList.remove('opacity-0');
+                      contactSuccess.classList.add('opacity-100');
+                    }, 700);
+                  } else {
+                    throw new Error('Network response was not ok');
+                  }
+                } catch (error) {
+                  if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-50');
+                    submitBtn.textContent = 'Send Message';
+                  }
+                  alert('Oops! There was a problem submitting your form.');
+                }
+              });
+            }
+          </script>
         </div>
       </div>
 
@@ -897,21 +968,21 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
     </section>
 
+    {/* Full-width Image Strip 2 */}
+    <div id="sliding-strip-container-2" class="w-full bg-[#f5f0e5] relative z-20">
+      <div
+        id="sliding-strip-2"
+        class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"
+        style="background-image: url('/assets/strip.png'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
+      >
+      </div>
+    </div>
+
     {/* Footer Section */}
     <footer
       id="footer-section"
-      class="relative z-10 w-full bg-white pt-32 flex flex-col items-center overflow-hidden"
+      class="relative z-10 w-full bg-white pt-16 md:pt-32 flex flex-col items-center overflow-hidden"
     >
-      {/* Abstract Background Typography / Mark */}
-      <div
-        class="absolute top-10 left-1/2 -translate-x-1/2 w-full max-w-[1400px] pointer-events-none opacity-5 flex justify-center z-0"
-      >
-        <img
-          src="/assets/black.png"
-          alt="Abstract Mark"
-          class="w-full h-auto object-contain"
-        />
-      </div>
       {/* Top Pre-footer */}
       <div
         class="flex flex-col items-center text-center px-4 mb-20 w-full font-sans"
@@ -935,8 +1006,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="flex items-center gap-8 text-[#1A1A1A] font-bold mb-10 text-sm uppercase tracking-widest"
         >
           <a
-            href="mailto:contact@yazidtalbi.com"
-            class="hover:text-gray-500 transition-colors">Email</a
+            href="mailto:yxzidtalbi@gmail.com"
+            class="hover:opacity-70 transition-opacity"
+            >yxzidtalbi@gmail.com</a
           >
           <a
             href="https://www.linkedin.com/in/yxzid/"
@@ -952,23 +1024,23 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="flex flex-wrap justify-between items-center text-[9px] md:text-xs uppercase tracking-[0.15em] font-sans text-[#1A1A1A]"
         >
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors"
-              >Introduction</a
+            <a href="#video-section" class="font-medium hover:text-black transition-colors"
+              >The Conquests</a
             >
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors"
-              >Projects</a
+            <a href="#fikra-section" class="font-medium hover:text-black transition-colors"
+              >The Craft</a
             >
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors"
-              >Benchmark</a
+            <a href="#creative-class-section" class="font-medium hover:text-black transition-colors"
+              >The Philosophy</a
             >
           </li>
           <li>
-            <a href="#" class="font-medium hover:text-black transition-colors"
-              >The network for creative</a
+            <a href="#contact" class="font-medium hover:text-black transition-colors"
+              >Request Partnership</a
             >
           </li>
         </ul>
