@@ -388,6 +388,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             zIndex: '',
             overflow: '',
             maxWidth: '',
+            borderRadius: '',
+            boxShadow: '',
           });
           diveActiveRef.current = false;
           warpActiveRef.current = false;
@@ -396,16 +398,24 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     }
 
     // Restore the Conquests composition after closing the project.
-    const avatarProxy = { pan: (window as any).avatarController?.parallaxPan ?? 0, dp: (window as any).avatarController?.diveProgress ?? 0 };
+    const avatarProxy = {
+      pan: (window as any).avatarController?.parallaxPan ?? 0,
+      dp: (window as any).avatarController?.diveProgress ?? 0,
+      cp: 1,
+    };
     closeTl.to(avatarProxy, {
       pan: CONQUESTS_PARALLAX_PAN,
       dp: 0,
+      cp: 0,
       duration: 1.0,
       ease: 'power3.inOut',
       onUpdate: () => {
         if ((window as any).avatarController) {
           (window as any).avatarController.updateParallaxPan(avatarProxy.pan);
           (window as any).avatarController.updateDiveProgress(avatarProxy.dp);
+          (window as any).avatarController.updateConquestsCardExpandProgress?.(
+            avatarProxy.cp,
+          );
         }
       }
     }, 0);
@@ -654,7 +664,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       diveActiveRef.current = true;
 
       // Preserve the Pixi card's starting bounds for the reverse transition.
-      // The replacement surface itself starts fullscreen and transparent.
+      // The replacement surface is inset from the viewport and starts transparent.
       const avatarController = (window as any).avatarController;
       const pixiBounds = avatarController?.getConquestsCardScreenBounds?.();
       const fallbackRect = card.getBoundingClientRect();
@@ -663,17 +673,19 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
       gsap.set(card, {
         position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
+        top: '6vh',
+        left: '6vw',
+        width: '88vw',
+        height: '88vh',
         maxWidth: 'none',
         zIndex: 500,
         transform: 'none',
         overflow: 'hidden',
+        borderRadius: 2,
+        boxShadow: '0 28px 80px rgba(0, 0, 0, 0.38)',
         opacity: 0,
       });
-      gsap.set([menuHeaderRef.current, menuListRef.current, menuDescRef.current], { opacity: 0 });
+      gsap.set([menuHeaderRef.current, menuListRef.current], { opacity: 0 });
 
       const diveTl = gsap.timeline();
 
@@ -682,29 +694,31 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       const avatarProxy = {
         pan: avatarController?.parallaxPan ?? CONQUESTS_PARALLAX_PAN,
         dp: avatarController?.diveProgress ?? 0,
+        cp: 0,
       };
       diveTl.to(avatarProxy, {
-        pan: 2.5,
-        dp: 0.82,
-        duration: 2.8,
+        pan: 1.8,
+        dp: 0.66,
+        cp: 1,
+        duration: 2.5,
         ease: 'power2.inOut',
         onUpdate: () => {
           if ((window as any).avatarController) {
             (window as any).avatarController.updateParallaxPan(avatarProxy.pan);
             (window as any).avatarController.updateDiveProgress(avatarProxy.dp);
+            (window as any).avatarController.updateConquestsCardExpandProgress?.(
+              avatarProxy.cp,
+            );
           }
         }
       }, 0);
 
-      // Stage 2 overlaps the camera dive: the replacement surface is already
-      // fullscreen and gradually takes over while the monitor is still moving.
-      diveTl.to(card, {
-        opacity: 1,
-        duration: 1.35,
-        ease: 'sine.inOut',
-      }, 1.15);
-
       diveTl.to('#main-nav', { opacity: 0.15, duration: 1.6, ease: 'sine.inOut' }, 0);
+      diveTl.to(artisanIntroRef.current, {
+        opacity: 0,
+        duration: 0.9,
+        ease: 'sine.inOut',
+      }, 0);
 
     } else {
       // --- MOBILE: original slide-in behavior ---
@@ -1119,62 +1133,57 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {/* Right Side Info & Previews */}
         <div
           ref={artisanIntroRef}
-          className="absolute inset-y-0 right-0 w-full lg:w-[45%] pointer-events-none z-30 hidden lg:flex flex-col justify-end items-end text-right lg:pr-[6vw] pb-[12vh]"
+          className="absolute inset-y-0 right-0 w-full lg:w-[45%] pointer-events-none z-30 hidden lg:flex flex-col justify-end items-end text-right lg:pr-[3.5vw] pb-[8vh]"
           style={{ opacity: 0 }}
         >
-
-          <div className="relative w-full max-w-[360px] ml-auto">
+          <div className="relative z-10 w-full max-w-[350px] ml-auto">
+            <div
+              aria-hidden="true"
+              className="absolute z-0 pointer-events-none"
+              style={{
+                top: '-2rem',
+                left: '-2.5rem',
+                right: '-3.5vw',
+                bottom: '-8vh',
+                background:
+                  'linear-gradient(to left, rgba(14, 14, 10, 0.9) 0%, rgba(20, 19, 13, 0.64) 56%, rgba(20, 19, 13, 0) 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%)',
+                maskImage:
+                  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%)',
+              }}
+            />
             {/* The Artisan Base Layer (Provides intrinsic height) */}
-            <div className={`relative w-full flex flex-col justify-center items-end transition-opacity duration-300 ${hoveredProjectIndex === null ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-              <h1 className="text-4xl font-semibold tracking-tighter leading-[0.9] text-white mb-6 text-right">
+            <div className="relative z-10 flex w-full flex-col items-end justify-center text-right opacity-100 pointer-events-auto">
+              <h1 className="w-full font-serif text-[52px] font-normal tracking-[-0.025em] leading-[0.88] text-[#F2E3C6] mb-5 text-right">
                 Meet the<br />
-                <span className="italic font-serif font-medium text-[1.2em]">Artisan</span>
+                <span className="italic">Artisan</span>
               </h1>
 
-              <div ref={menuDescRef} className="flex flex-col items-end text-white relative z-20 text-right">
-                <p className="text-[15px] md:text-[17px] font-medium leading-relaxed text-white">
-                  7+ years shaping <span className="italic font-light text-[#E5DCC5]">distinctive</span><br />
-                  digital products through strategy,<br />
-                  craft and <span className="italic font-light text-[#E5DCC5]">independent thought.</span>
-                </p>
-                <div className="flex flex-col gap-3 mt-8 w-full">
-                  <div className="flex justify-between items-center w-full border-b border-white/5 pb-2">
-                    <div className="text-[13px] md:text-sm font-sans font-semibold text-white/90">Years shaping digital products</div>
-                    <div className="text-xl md:text-2xl font-bold font-serif text-[#D4AF37] text-right min-w-[2rem]">7</div>
-                  </div>
-                  <div className="flex justify-between items-center w-full border-b border-white/5 pb-2">
-                    <div className="text-[13px] md:text-sm font-sans font-semibold text-white/90">Products & experiences delivered</div>
-                    <div className="text-xl md:text-2xl font-bold font-serif text-[#D4AF37] text-right min-w-[2rem]">30</div>
-                  </div>
-                  <div className="flex justify-between items-center w-full pb-2">
-                    <div className="text-[13px] md:text-sm font-sans font-semibold text-white/90">AI workflows & prototypes</div>
-                    <div className="text-xl md:text-2xl font-bold font-serif text-[#D4AF37] text-right min-w-[2rem]">12</div>
-                  </div>
-                </div>
+              <div className="mb-5 flex w-full justify-end text-[30px] leading-none text-[#D4AF37]" aria-hidden="true">
+                ✦
               </div>
-            </div>
 
-            {/* The Project Hover Content Layer */}
-            <div className={`absolute inset-0 w-full flex flex-col justify-center items-end transition-opacity duration-300 ${hoveredProjectIndex !== null ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-              <h1 className="text-5xl font-semibold tracking-tighter leading-[0.9] text-white mb-6 text-right">
-                {hoveredProjectIndex === -1 ? 'The Archive' : projectsData[hoveredProjectIndex ?? 0]?.name}
-              </h1>
-
-              <div className="flex flex-col items-end text-white relative z-20 text-right">
-                <p className="text-xl font-serif font-light leading-[1.2] tracking-tight text-white/90">
-                  {hoveredProjectIndex === -1 ? 'A complete ledger of past explorations, concepts, and retired interfaces.' : projectsData[hoveredProjectIndex ?? 0]?.hoverDesc}
+              <div ref={menuDescRef} className="relative z-20 flex w-full flex-col items-end text-right">
+                <p
+                  className="max-w-[330px] text-right text-[15px] md:text-[17px] font-medium leading-[1.55] text-[#F8F6F1]"
+                  style={{ textShadow: '0 1px 10px rgba(0, 0, 0, 0.5)' }}
+                >
+                  7+ years shaping distinctive digital products across luxury,
+                  consultancy, sports and ticketing.
                 </p>
 
-                <span className="mt-4 text-[11px] uppercase tracking-[0.3em] font-sans font-bold text-[#D4AF37]">
-                  {hoveredProjectIndex === -1 ? 'Exploration · Concepts' : projectsData[hoveredProjectIndex ?? 0]?.hoverTags}
-                </span>
-
-                <div className="flex items-center gap-2 mt-8 text-[#D4AF37] uppercase tracking-widest text-[10px] font-bold group cursor-pointer" onClick={() => handlePlayClick(hoveredProjectIndex ?? 0)}>
-                  <span className="group-hover:translate-x-1 transition-transform duration-300">
-                    {hoveredProjectIndex === -1 ? 'Explore archive' : 'Explore conquest'}
+                <a
+                  href="#fikra-section"
+                  className="group mt-7 inline-flex items-center justify-end gap-2 text-[12px] font-semibold uppercase tracking-[0.16em]"
+                >
+                  <span className="text-[#F8F6F1] transition-colors duration-300 group-hover:text-[#E4CDA3]">
+                    Learn more
                   </span>
-                  <svg className="w-3 h-3 group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                </div>
+                  <span className="text-[#D4AF37] transition-transform duration-300 group-hover:translate-x-1">
+                    →
+                  </span>
+                </a>
               </div>
             </div>
           </div>
@@ -1443,13 +1452,6 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             </div>
           </div>
         )}
-
-        <button
-          onClick={() => setShowPixiCorners((visible) => !visible)}
-          className="rounded-full border border-[#D4AF37]/50 bg-[#1A2436]/95 px-4 py-2 text-xs font-semibold text-white shadow-lg"
-        >
-          ◇ Pixi Card Corners
-        </button>
 
         {/* Corner Warp Tool */}
         <CardWarpTool

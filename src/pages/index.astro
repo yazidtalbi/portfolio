@@ -54,11 +54,18 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Navigation Bar */}
     <nav
       id="main-nav"
-      class="fixed top-0 left-0 w-full px-8 py-6 bg-transparent flex items-center justify-between z-[100] pointer-events-auto text-white"
+      class="fixed top-0 left-0 w-full px-6 py-6 bg-transparent flex items-center z-[100] pointer-events-auto text-white"
     >
-      {/* Left: Links */}
+      {/* Far left: Logo */}
+      <div class="flex w-[150px] shrink-0 justify-start items-center">
+        <a href="#" class="flex items-center">
+          <img id="nav-logo" src="/assets/yzd6.svg" alt="YZD Logo" class="h-6 w-auto filter invert transition-all duration-300" />
+        </a>
+      </div>
+
+      {/* Evenly distributed navigation */}
       <div
-        class="hidden lg:flex flex-1 justify-start items-center gap-10 text-[12px] font-bold tracking-widest uppercase"
+        class="hidden lg:flex min-w-0 flex-1 justify-evenly items-center text-[12px] font-bold tracking-widest uppercase"
       >
         <a href="#" class="opacity-50 hover:opacity-100 transition-opacity"
           >The Artisan</a
@@ -77,19 +84,12 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
       </div>
 
-      {/* Center: Logo */}
-      <div class="flex-1 flex justify-center items-center">
-        <a href="#" class="flex items-center">
-          <img id="nav-logo" src="/assets/yzd6.svg" alt="YZD Logo" class="h-6 w-auto filter invert transition-all duration-300" />
-        </a>
-      </div>
-      
-      {/* Right: Button */}
-      <div class="flex-1 flex justify-end items-center pr-4">
+      {/* Far right: CTA */}
+      <div class="ml-auto flex w-[220px] shrink-0 justify-end items-center">
         <a id="nav-btn" href="#contact"
-          class="border border-white text-white px-8 py-2.5 rounded-[50%] text-[11px] md:text-[13px] font-serif font-medium tracking-[0.15em] hover:bg-white/10 transition-colors duration-300 uppercase whitespace-nowrap"
+          class="border border-white text-white px-8 py-2.5 rounded-[50%] text-[11px] md:text-[13px] font-serif font-medium tracking-[0.08em] hover:bg-white/10 transition-colors duration-300 whitespace-nowrap"
         >
-          Get Started
+          Let's thrive together
         </a>
       </div>
     </nav>

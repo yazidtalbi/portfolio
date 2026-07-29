@@ -149,6 +149,13 @@
       blink: "/assets/brother/blink.png",
       body: "/assets/brother/body.png",
       hand: "/assets/brother/hand.png",
+      projectAfus: "/projects/afus/2.jpg",
+      projectOnseek: "/projects/onseek/1.jpg",
+      projectVisitfootball: "/projects/vf/1.jpg",
+      projectZemium: "/projects/zemium/1.webp",
+      projectPve: "/projects/pvenergy/1.png",
+      projectSelenitis: "/projects/selenitis/1.jpg",
+      projectArchive: "/projects/allied/1.jpg",
     };
 
     try {
@@ -157,6 +164,20 @@
       }
 
       const resources = await PIXI.Assets.load(Object.keys(assetUrls));
+      // Pixi rasterizes text into textures. Wait for the actual display fonts
+      // before creating those textures, otherwise the browser can permanently
+      // bake its fallback serif into the card.
+      if (document.fonts) {
+        await Promise.all([
+          document.fonts.load('500 43px "Cormorant Garamond"'),
+          document.fonts.load('600 27px "Cormorant Garamond"'),
+          document.fonts.load('600 390px "Cormorant Garamond"'),
+          document.fonts.load('500 16px "Instrument Sans"'),
+          document.fonts.load('600 17px "Instrument Sans"'),
+          document.fonts.load('400 43px "Amiri"'),
+          document.fonts.load('700 17px "Amiri"'),
+        ]);
+      }
       const pixiContainer = new PIXI.Container();
       app.stage.addChild(pixiContainer);
 
@@ -215,8 +236,8 @@
       conquestsBackdropTitle.position.set(-650, -560);
       conquestsBackdropTitle.alpha = 0;
 
-      const conquestsTitleMain = new PIXI.Text("Conquests", {
-        fill: 0xf4eee7,
+      const conquestsTitleMain = new PIXI.Text("THE CONQUESTS", {
+        fill: 0xf2e3c6,
         fontFamily: "Cormorant Garamond, serif",
         fontSize: 390,
         fontWeight: "600",
@@ -240,52 +261,150 @@
       const cardHeight = 520;
       const cardSurface = new PIXI.Container();
       const cardBackground = new PIXI.Graphics();
-      cardBackground.beginFill(0x4a2c1d, 1);
+      cardBackground.beginFill(0x17150f, 1);
       cardBackground.drawRect(0, 0, cardWidth, cardHeight);
       cardBackground.endFill();
       cardSurface.addChild(cardBackground);
 
-      const conquestNames = [
-        "Afus",
-        "Onseek",
-        "Visitfootball",
-        "Zemium",
-        "Pve",
-        "Selenitis",
-        "The Archive",
+      const conquestItems = [
+        {
+          name: "Afus",
+          description: "Handcrafted marketplace",
+          year: "2025",
+          texture: resources.projectAfus || PIXI.Texture.WHITE,
+        },
+        {
+          name: "Onseek",
+          description: "Reverse marketplace",
+          year: "2026",
+          texture: resources.projectOnseek || PIXI.Texture.WHITE,
+        },
+        {
+          name: "Visitfootball",
+          description: "Sports platform",
+          year: "2024",
+          texture: resources.projectVisitfootball || PIXI.Texture.WHITE,
+        },
+        {
+          name: "Zemium",
+          description: "Recruitment platform",
+          year: "2023",
+          texture: resources.projectZemium || PIXI.Texture.WHITE,
+        },
+        {
+          name: "Pve",
+          description: "Solar energy platform",
+          year: "2022",
+          texture: resources.projectPve || PIXI.Texture.WHITE,
+        },
+        {
+          name: "Selenitis",
+          description: "E-commerce experience",
+          year: "2022",
+          texture: resources.projectSelenitis || PIXI.Texture.WHITE,
+        },
+        {
+          name: "The Archive",
+          description: "Selected experiments",
+          year: "—",
+          texture: resources.projectArchive || PIXI.Texture.WHITE,
+        },
       ];
 
-      conquestNames.forEach((name, index) => {
+      const rowHeight = cardHeight / conquestItems.length;
+      const toEasternArabicDigits = (value) =>
+        String(value).replace(
+          /\d/g,
+          (digit) => "٠١٢٣٤٥٦٧٨٩"[Number(digit)],
+        );
+
+      conquestItems.forEach((item, index) => {
         const row = new PIXI.Container();
-        row.position.set(0, 62 + index * 61);
+        row.position.set(0, index * rowHeight);
 
-        const diamond = new PIXI.Graphics();
-        diamond.beginFill(0xcbb8aa, 0.72);
-        diamond.drawPolygon([0, 8, 10, 0, 20, 8, 10, 16]);
-        diamond.endFill();
-        diamond.position.set(0, 9);
-        row.addChild(diamond);
+        const divider = new PIXI.Graphics();
+        divider.lineStyle(1, 0xc7a46a, 0.18);
+        divider.moveTo(16, rowHeight - 1);
+        divider.lineTo(cardWidth - 16, rowHeight - 1);
+        row.addChild(divider);
 
-        const label = new PIXI.Text(name, {
-          fill: 0xf4eee7,
-          fontFamily: "Georgia, serif",
-          fontSize: 34,
+        const numeral = new PIXI.Text(
+          toEasternArabicDigits(index + 1),
+          {
+            fill: 0xc49a5a,
+            fontFamily: "Amiri, serif",
+            fontSize: 43,
+            fontWeight: "400",
+          },
+        );
+        numeral.anchor.set(0.5);
+        numeral.position.set(58, rowHeight / 2);
+        row.addChild(numeral);
+
+        const imageWidth = 180;
+        const imageHeight = rowHeight - 12;
+        const imageX = 110;
+        const thumbnail = new PIXI.Sprite(item.texture);
+        thumbnail.anchor.set(0.5);
+        thumbnail.position.set(
+          imageX + imageWidth / 2,
+          rowHeight / 2,
+        );
+        const coverScale = Math.max(
+          imageWidth / item.texture.width,
+          imageHeight / item.texture.height,
+        );
+        thumbnail.scale.set(coverScale);
+        const thumbnailMask = new PIXI.Graphics();
+        thumbnailMask.beginFill(0xffffff);
+        thumbnailMask.drawRect(
+          imageX,
+          (rowHeight - imageHeight) / 2,
+          imageWidth,
+          imageHeight,
+        );
+        thumbnailMask.endFill();
+        thumbnail.mask = thumbnailMask;
+        row.addChild(thumbnail);
+        row.addChild(thumbnailMask);
+
+        const label = new PIXI.Text(item.name, {
+          fill: 0xffffff,
+          fontFamily: "Cormorant Garamond, serif",
+          fontSize: 27,
           fontWeight: "600",
         });
-        label.position.set(48, 0);
+        label.position.set(320, 12);
         row.addChild(label);
-        row.x = (cardWidth - (48 + label.width)) / 2;
 
-        const numeral = new PIXI.Text(String(index + 1).padStart(2, "0"), {
-          fill: 0xd9ccc2,
-          fontFamily: "Arial, sans-serif",
+        const description = new PIXI.Text(item.description, {
+          fill: 0xb49b72,
+          fontFamily: "Instrument Sans, Arial, sans-serif",
           fontSize: 16,
-          fontWeight: "700",
-          letterSpacing: 2,
+          fontWeight: "500",
         });
-        numeral.anchor.set(1, 0.5);
-        numeral.position.set(cardWidth - 70 - row.x, 20);
-        row.addChild(numeral);
+        description.position.set(320, 40);
+        row.addChild(description);
+
+        const year = new PIXI.Text(toEasternArabicDigits(item.year), {
+          fill: 0xc1a36e,
+          fontFamily: "Amiri, serif",
+          fontSize: 17,
+          fontWeight: "700",
+        });
+        year.anchor.set(1, 0.5);
+        year.position.set(cardWidth - 72, rowHeight / 2);
+        row.addChild(year);
+
+        const arrow = new PIXI.Text("→", {
+          fill: 0xc49a5a,
+          fontFamily: "Arial, sans-serif",
+          fontSize: 28,
+          fontWeight: "400",
+        });
+        arrow.anchor.set(0.5);
+        arrow.position.set(cardWidth - 28, rowHeight / 2 - 1);
+        row.addChild(arrow);
 
         cardSurface.addChild(row);
       });
@@ -298,13 +417,78 @@
       });
       cardSurface.destroy({ children: true });
 
-      const conquestsCard = new PIXI.SimplePlane(cardTexture, 2, 2);
-      conquestsCard.alpha = 0;
+      // A perspective-correct quad. A regular SimplePlane interpolates UVs
+      // affinely across two triangles, which makes typography look stretched.
+      // Supplying a projective Q value per corner gives the whole card one
+      // continuous homography instead.
+      const cardGeometry = new PIXI.Geometry()
+        .addAttribute(
+          "aVertexPosition",
+          new Float32Array([
+            0, 0,
+            cardWidth, 0,
+            0, cardHeight,
+            cardWidth, cardHeight,
+          ]),
+          2,
+        )
+        .addAttribute(
+          "aTextureCoord",
+          new Float32Array([
+            0, 0,
+            1, 0,
+            0, 1,
+            1, 1,
+          ]),
+          2,
+        )
+        .addAttribute("aProjectiveQ", new Float32Array([1, 1, 1, 1]), 1)
+        .addIndex([0, 1, 2, 1, 3, 2]);
+
+      const cardShader = PIXI.Shader.from(
+        `
+          precision highp float;
+          attribute vec2 aVertexPosition;
+          attribute vec2 aTextureCoord;
+          attribute float aProjectiveQ;
+          uniform mat3 translationMatrix;
+          uniform mat3 projectionMatrix;
+          varying vec3 vProjectiveUv;
+
+          void main(void) {
+            vec3 worldPosition =
+              projectionMatrix * translationMatrix * vec3(aVertexPosition, 1.0);
+            gl_Position = vec4(worldPosition.xy, 0.0, 1.0);
+            vProjectiveUv = vec3(
+              aTextureCoord * aProjectiveQ,
+              aProjectiveQ
+            );
+          }
+        `,
+        `
+          precision highp float;
+          varying vec3 vProjectiveUv;
+          uniform sampler2D uSampler;
+          uniform float uAlpha;
+
+          void main(void) {
+            vec2 uv = vProjectiveUv.xy / vProjectiveUv.z;
+            gl_FragColor = texture2D(uSampler, uv) * uAlpha;
+          }
+        `,
+        {
+          uSampler: cardTexture,
+          uAlpha: 0,
+        },
+      );
+
+      const conquestsCard = new PIXI.Mesh(cardGeometry, cardShader);
       conquestsCard.visible = false;
       conquestsCard.eventMode = "static";
       conquestsCard.cursor = "pointer";
 
-      const cardVertices = conquestsCard.geometry.getBuffer("aVertexPosition");
+      const cardVertices = cardGeometry.getBuffer("aVertexPosition");
+      const cardProjectiveQ = cardGeometry.getBuffer("aProjectiveQ");
       const baseCardVertices = new Float32Array(cardVertices.data);
       const cardCornerOffsets = {
         tl: { x: 0, y: 0 },
@@ -319,24 +503,76 @@
       const conquestsPlanTransform = { x: 0, y: 0, scale: 1 };
       const conquestsTitleTransform = { x: 0, y: 0, scale: 1 };
       let conquestsAvatarScale = 1;
+      let conquestsCardExpandProgress = 0;
+
+      const cross2d = (ax, ay, bx, by) => ax * by - ay * bx;
+
+      const updateProjectiveWeights = () => {
+        const points = cardVertices.data;
+        const p0x = points[0];
+        const p0y = points[1];
+        const p1x = points[2];
+        const p1y = points[3];
+        const p2x = points[4];
+        const p2y = points[5];
+        const p3x = points[6];
+        const p3y = points[7];
+
+        // Intersection parameters for diagonals TL→BR and TR→BL.
+        const rx = p3x - p0x;
+        const ry = p3y - p0y;
+        const sx = p2x - p1x;
+        const sy = p2y - p1y;
+        const denominator = cross2d(rx, ry, sx, sy);
+
+        if (Math.abs(denominator) < 0.0001) {
+          cardProjectiveQ.data.set([1, 1, 1, 1]);
+          cardProjectiveQ.update();
+          return;
+        }
+
+        const qpx = p1x - p0x;
+        const qpy = p1y - p0y;
+        const diagonalA = cross2d(qpx, qpy, sx, sy) / denominator;
+        const diagonalB = cross2d(qpx, qpy, rx, ry) / denominator;
+        const safe = (value) => Math.max(0.001, Math.min(0.999, value));
+        const a = safe(diagonalA);
+        const b = safe(diagonalB);
+
+        cardProjectiveQ.data[0] = 1 / (1 - a);
+        cardProjectiveQ.data[1] = 1 / (1 - b);
+        cardProjectiveQ.data[2] = 1 / b;
+        cardProjectiveQ.data[3] = 1 / a;
+        cardProjectiveQ.update();
+      };
 
       const updateCardVertices = () => {
-        cardVertices.data[0] = baseCardVertices[0] + cardCornerOffsets.tl.x;
-        cardVertices.data[1] = baseCardVertices[1] + cardCornerOffsets.tl.y;
-        cardVertices.data[2] = baseCardVertices[2] + cardCornerOffsets.tr.x;
-        cardVertices.data[3] = baseCardVertices[3] + cardCornerOffsets.tr.y;
-        cardVertices.data[4] = baseCardVertices[4] + cardCornerOffsets.bl.x;
-        cardVertices.data[5] = baseCardVertices[5] + cardCornerOffsets.bl.y;
-        cardVertices.data[6] = baseCardVertices[6] + cardCornerOffsets.br.x;
-        cardVertices.data[7] = baseCardVertices[7] + cardCornerOffsets.br.y;
+        const perspectiveAmount = 1 - conquestsCardExpandProgress;
+        cardVertices.data[0] =
+          baseCardVertices[0] + cardCornerOffsets.tl.x * perspectiveAmount;
+        cardVertices.data[1] =
+          baseCardVertices[1] + cardCornerOffsets.tl.y * perspectiveAmount;
+        cardVertices.data[2] =
+          baseCardVertices[2] + cardCornerOffsets.tr.x * perspectiveAmount;
+        cardVertices.data[3] =
+          baseCardVertices[3] + cardCornerOffsets.tr.y * perspectiveAmount;
+        cardVertices.data[4] =
+          baseCardVertices[4] + cardCornerOffsets.bl.x * perspectiveAmount;
+        cardVertices.data[5] =
+          baseCardVertices[5] + cardCornerOffsets.bl.y * perspectiveAmount;
+        cardVertices.data[6] =
+          baseCardVertices[6] + cardCornerOffsets.br.x * perspectiveAmount;
+        cardVertices.data[7] =
+          baseCardVertices[7] + cardCornerOffsets.br.y * perspectiveAmount;
         cardVertices.update();
+        updateProjectiveWeights();
       };
       updateCardVertices();
 
       conquestsCard.on("pointertap", (event) => {
         const local = event.getLocalPosition(conquestsCard);
-        const rowIndex = Math.floor((local.y - 62) / 61);
-        if (rowIndex < 0 || rowIndex >= conquestNames.length) return;
+        const rowIndex = Math.floor(local.y / rowHeight);
+        if (rowIndex < 0 || rowIndex >= conquestItems.length) return;
         window.dispatchEvent(
           new CustomEvent("pixi-conquest-select", {
             detail: { index: rowIndex === 6 ? -1 : rowIndex },
@@ -377,6 +613,13 @@
         updateDiveProgress: function (progress) {
           this.diveProgress = Math.max(0, Math.min(1, progress));
         },
+        updateConquestsCardExpandProgress: function (progress) {
+          conquestsCardExpandProgress = Math.max(
+            0,
+            Math.min(1, Number(progress) || 0),
+          );
+          updateCardVertices();
+        },
         updatePlanDiveProgress: function (progress) {
           this.planDiveProgress = Math.max(0, Math.min(1, progress));
         },
@@ -391,8 +634,9 @@
           bgDarkOverlay.alpha = opacity;
         },
         updateConquestsCardOpacity: function (opacity) {
-          conquestsCard.alpha = Math.max(0, Math.min(1, opacity));
-          conquestsCard.visible = conquestsCard.alpha > 0.001;
+          const nextOpacity = Math.max(0, Math.min(1, opacity));
+          cardShader.uniforms.uAlpha = nextOpacity;
+          conquestsCard.visible = nextOpacity > 0.001;
         },
         updateConquestsCompositionProgress: function (progress) {
           this.conquestsCompositionProgress = Math.max(
@@ -990,15 +1234,62 @@
             conquestsTitleTransform.y,
         );
         conquestsBackdropTitle.scale.set(conquestsTitleTransform.scale);
+        const normalCardX =
+          pc.x + screenLeft * monitorPixelScale + conquestsCardOffset.x;
+        const normalCardY =
+          pc.y + screenTop * monitorPixelScale + conquestsCardOffset.y;
+        const normalCardScaleX =
+          ((screenWidth * monitorPixelScale) / cardWidth) *
+          conquestsCardScale;
+        const normalCardScaleY =
+          ((screenHeight * monitorPixelScale) / cardHeight) *
+          conquestsCardScale;
+
+        // On selection, morph the real Pixi menu from the monitor perspective
+        // into the same 6% inset rectangle previously occupied by the blank
+        // brown replacement surface.
+        const canvasRect = app.view.getBoundingClientRect();
+        const viewportInsetX = window.innerWidth * 0.08;
+        const viewportInsetY = window.innerHeight * 0.08;
+        const targetRendererX =
+          ((viewportInsetX - canvasRect.left) / canvasRect.width) *
+          app.screen.width;
+        const targetRendererY =
+          ((viewportInsetY - canvasRect.top) / canvasRect.height) *
+          app.screen.height;
+        const targetRendererRight =
+          ((window.innerWidth - viewportInsetX - canvasRect.left) /
+            canvasRect.width) *
+          app.screen.width;
+        const targetRendererBottom =
+          ((window.innerHeight - viewportInsetY - canvasRect.top) /
+            canvasRect.height) *
+          app.screen.height;
+        const targetRendererWidth =
+          targetRendererRight - targetRendererX;
+        const targetRendererHeight =
+          targetRendererBottom - targetRendererY;
+        const targetCardX =
+          (targetRendererX - pixiContainer.x) / pixiContainer.scale.x;
+        const targetCardY =
+          (targetRendererY - pixiContainer.y) / pixiContainer.scale.y;
+        const targetCardScaleX =
+          targetRendererWidth /
+          (cardWidth * pixiContainer.scale.x);
+        const targetCardScaleY =
+          targetRendererHeight /
+          (cardHeight * pixiContainer.scale.y);
+        const expand = conquestsCardExpandProgress;
+
         conquestsCard.position.set(
-          pc.x + screenLeft * monitorPixelScale + conquestsCardOffset.x,
-          pc.y + screenTop * monitorPixelScale + conquestsCardOffset.y,
+          normalCardX + (targetCardX - normalCardX) * expand,
+          normalCardY + (targetCardY - normalCardY) * expand,
         );
         conquestsCard.scale.set(
-          ((screenWidth * monitorPixelScale) / cardWidth) *
-            conquestsCardScale,
-          ((screenHeight * monitorPixelScale) / cardHeight) *
-            conquestsCardScale,
+          normalCardScaleX +
+            (targetCardScaleX - normalCardScaleX) * expand,
+          normalCardScaleY +
+            (targetCardScaleY - normalCardScaleY) * expand,
         );
 
         if (p > 0.8) {
