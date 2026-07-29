@@ -134,3 +134,12 @@
     filter: blur(24px) saturate(0.9) brightness(0.54);
   }
 }
+
+@keyframes initialZoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.1); }
+}
+
+.initial-zoom-animation {
+  animation: initialZoom 8s ease-out forwards;
+}

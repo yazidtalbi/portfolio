@@ -85,11 +85,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
       
       {/* Right: Button */}
-      <div class="flex-1 flex justify-end">
+      <div class="flex-1 flex justify-end items-center pr-4">
         <a id="nav-btn" href="#contact"
-          class="bg-white text-black px-6 py-2.5 rounded-full text-[13px] font-bold tracking-wide hover:bg-gray-200 transition-colors duration-300 uppercase whitespace-nowrap"
+          class="border border-white text-white px-8 py-2.5 rounded-[50%] text-[11px] md:text-[13px] font-serif font-medium tracking-[0.15em] hover:bg-white/10 transition-colors duration-300 uppercase whitespace-nowrap"
         >
-          Request partnership
+          Get Started
         </a>
       </div>
     </nav>
@@ -132,16 +132,16 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             nav.classList.add('text-black');
             if (logo) logo.classList.remove('invert');
             if (btn) {
-              btn.classList.remove('bg-white', 'text-black', 'hover:bg-gray-200');
-              btn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+              btn.classList.remove('border-white', 'text-white', 'hover:bg-white/10');
+              btn.classList.add('border-black', 'text-black', 'hover:bg-black/5');
             }
           } else {
             nav.classList.remove('text-black');
             nav.classList.add('text-white');
             if (logo) logo.classList.add('invert');
             if (btn) {
-              btn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
-              btn.classList.add('bg-white', 'text-black', 'hover:bg-gray-200');
+              btn.classList.remove('border-black', 'text-black', 'hover:bg-black/5');
+              btn.classList.add('border-white', 'text-white', 'hover:bg-white/10');
             }
           }
           ticking = false;
@@ -152,7 +152,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
 
     {/* Video/Avatar Section */}
-    <section class="relative w-full z-10">
+    <section class="sticky top-0 w-full h-screen z-0 overflow-hidden">
       <VideoSection client:visible>
         <BrotherAvatar />
       </VideoSection>
@@ -270,7 +270,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Creative Class Banner Section */}
     <section
       id="creative-class-section"
-      class="relative w-full min-h-[85vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
+      class="relative w-full min-h-[70vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
     >
 
       {/* Paint Overlay */}
@@ -329,8 +329,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       {/* Animated Pick Image */}
       <div
         id="parallax-pick"
-        class="absolute right-0 top-0 z-30 pointer-events-none w-[400px] md:w-[600px] lg:w-[900px] origin-top-right transition-transform duration-700 ease-in-out"
-        style="transform: translate(0, 0) scale(1);"
+        class="absolute right-0 top-0 z-30 pointer-events-none w-[400px] md:w-[60vw] lg:w-[55vw] xl:w-[50vw] origin-top-right transition-transform duration-700 ease-in-out"
+        style="transform: translate(44%, -22%) scale(1.1);"
       >
         <img
           src="/assets/brother/pick.png"
@@ -340,74 +340,6 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
     </section>
 
-    {/* Dev Panel for Tweaking */}
-    <div
-      id="dev-panel"
-      class="fixed bottom-4 left-4 z-50 bg-white/95 p-4 rounded-lg shadow-xl text-sm border border-gray-200 backdrop-blur text-gray-800 font-sans"
-      style="display: flex; gap: 24px;"
-    >
-      <div>
-        <h4 class="font-bold mb-2">Top State (Start)</h4>
-        <label class="block flex justify-between items-center"
-          >X: <input
-            type="number"
-            id="top-x"
-            value="-400"
-            class="w-20 border border-gray-300 rounded px-1 ml-2 text-right"
-          /></label
-        >
-        <label class="block mt-1 flex justify-between items-center"
-          >Y: <input
-            type="number"
-            id="top-y"
-            value="-20"
-            class="w-20 border border-gray-300 rounded px-1 ml-2 text-right"
-          /></label
-        >
-        <label class="block mt-1 flex justify-between items-center"
-          >Scale: <input
-            type="number"
-            step="0.05"
-            id="top-scale"
-            value="1.15"
-            class="w-20 border border-gray-300 rounded px-1 ml-2 text-right"
-          /></label
-        >
-      </div>
-      <div>
-        <h4 class="font-bold mb-2">Bottom State (End)</h4>
-        <label class="block flex justify-between items-center"
-          >X: <input
-            type="number"
-            id="bottom-x"
-            value="0"
-            class="w-20 border border-gray-300 rounded px-1 ml-2 text-right"
-          /></label
-        >
-        <label class="block mt-1 flex justify-between items-center"
-          >Y: <input
-            type="number"
-            id="bottom-y"
-            value="0"
-            class="w-20 border border-gray-300 rounded px-1 ml-2 text-right"
-          /></label
-        >
-        <label class="block mt-1 flex justify-between items-center"
-          >Scale: <input
-            type="number"
-            step="0.05"
-            id="bottom-scale"
-            value="1"
-            class="w-20 border border-gray-300 rounded px-1 ml-2 text-right"
-          /></label
-        >
-      </div>
-      <button
-        onclick="document.getElementById('dev-panel').style.display='none'"
-        class="absolute top-2 right-2 text-gray-400 hover:text-black">✕</button
-      >
-    </div>
-
     <script>
       const pick = document.getElementById("parallax-pick");
       const knife = document.getElementById("parallax-knife");
@@ -415,68 +347,19 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       if (pick || knife) {
         let currentState = "top";
 
-        const saveToLocal = () => {
-          localStorage.setItem(
-            "pickDevSettingsV2",
-            JSON.stringify({
-              topX: document.getElementById("top-x").value,
-              topY: document.getElementById("top-y").value,
-              topScale: document.getElementById("top-scale").value,
-              bottomX: document.getElementById("bottom-x").value,
-              bottomY: document.getElementById("bottom-y").value,
-              bottomScale: document.getElementById("bottom-scale").value,
-            }),
-          );
-        };
-
-        const loadFromLocal = () => {
-          const saved = localStorage.getItem("pickDevSettingsV2");
-          if (saved) {
-            try {
-              const data = JSON.parse(saved);
-              if (data.topX !== undefined)
-                document.getElementById("top-x").value = data.topX;
-              if (data.topY !== undefined)
-                document.getElementById("top-y").value = data.topY;
-              if (data.topScale !== undefined)
-                document.getElementById("top-scale").value = data.topScale;
-              if (data.bottomX !== undefined)
-                document.getElementById("bottom-x").value = data.bottomX;
-              if (data.bottomY !== undefined)
-                document.getElementById("bottom-y").value = data.bottomY;
-              if (data.bottomScale !== undefined)
-                document.getElementById("bottom-scale").value =
-                  data.bottomScale;
-            } catch (e) {}
-          }
-        };
-
         const updateTransform = () => {
           if (currentState === "top") {
-            const tx = document.getElementById("top-x").value;
-            const ty = document.getElementById("top-y").value;
-            const ts = document.getElementById("top-scale").value;
             if (pick)
-              pick.style.transform = `translate(${tx}px, ${ty}px) scale(${ts})`;
+              pick.style.transform = `translate(44%, -22%) scale(1.1)`;
             if (knife) knife.style.transform = "translate(0px, 0px)";
           } else {
-            const bx = document.getElementById("bottom-x").value;
-            const by = document.getElementById("bottom-y").value;
-            const bs = document.getElementById("bottom-scale").value;
             if (pick)
-              pick.style.transform = `translate(${bx}px, ${by}px) scale(${bs})`;
+              pick.style.transform = `translate(33%, -19%) scale(1.2)`;
             if (knife) knife.style.transform = "translate(50px, 0px)";
           }
-          saveToLocal();
         };
 
-        loadFromLocal();
         updateTransform();
-
-        // Update live when inputs change
-        document.querySelectorAll("#dev-panel input").forEach((input) => {
-          input.addEventListener("input", updateTransform);
-        });
 
         const handleScroll = () => {
           const section = document.getElementById("creative-class-section");

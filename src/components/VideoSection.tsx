@@ -4,10 +4,16 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import projectsData from '../data/projects.json';
+import CardWarpTool from './CardWarpTool';
 
 gsap.registerPlugin(ScrollTrigger);
 
 gsap.registerPlugin(ScrollTrigger);
+
+const CONQUESTS_PARALLAX_PAN = 0.45;
+const CARD_PERSPECTIVE_TRANSFORM =
+  'matrix3d(2.55717361,0.05358082,0,0.00035934,0.11459554,1.79705301,0,-0.00011427,0,0,1,0,-143.59375,-238.359375,0,1)';
+const PIXI_CARD_SETTINGS_KEY = 'pixiConquestsCardSettings_v1';
 
 const LazyVideo = ({ src, className }: { src: string, className?: string }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -74,6 +80,154 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const whiteFlashRef = useRef<HTMLDivElement>(null);
   const modalLenisRef = useRef<any>(null);
 
+  // --- PERSPECTIVE CONTROL TOOL STATE ---
+  const [use3D, setUse3D] = useState(false);
+  const [showTool, setShowTool] = useState(false);
+  const [showPixiCorners, setShowPixiCorners] = useState(false);
+  const [pixiSettingsSaved, setPixiSettingsSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [pixiCardScale, setPixiCardScale] = useState(1);
+  const [pixiCardPosition, setPixiCardPosition] = useState({ x: 0, y: 0 });
+  const [conquestsCharacterPosition, setConquestsCharacterPosition] = useState({ x: 140, y: 0 });
+  const [conquestsCharacterScale, setConquestsCharacterScale] = useState(1);
+  const [conquestsMonitorTransform, setConquestsMonitorTransform] = useState({ x: 0, y: 75, scale: 1 });
+  const [conquestsPlanTransform, setConquestsPlanTransform] = useState({ x: 0, y: 0, scale: 1 });
+  const [conquestsTitleTransform, setConquestsTitleTransform] = useState({ x: 0, y: 0, scale: 1 });
+  const [pixiCorners, setPixiCorners] = useState({
+    tl: { x: 0, y: 0 },
+    tr: { x: 0, y: 44 },
+    bl: { x: 85, y: 11 },
+    br: { x: -23, y: 2 },
+  });
+
+  // 2D Matrix Mode defaults: matrix(1, 0.052, 0.065, 1, 0, 0)
+  const [matrixA, setMatrixA] = useState(1);
+  const [matrixB, setMatrixB] = useState(0.052);
+  const [matrixC, setMatrixC] = useState(0.065);
+  const [matrixD, setMatrixD] = useState(1);
+  const [matrixTx, setMatrixTx] = useState(0);
+  const [matrixTy, setMatrixTy] = useState(0);
+
+  // 3D Perspective Mode defaults
+  const [perspective, setPerspective] = useState(1000);
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const [rotateZ, setRotateZ] = useState(0);
+  const [skewX, setSkewX] = useState(3.7);
+  const [skewY, setSkewY] = useState(3.0);
+  const [translateX, setTranslateX] = useState(0);
+  const [translateY, setTranslateY] = useState(0);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PIXI_CARD_SETTINGS_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.corners) setPixiCorners(saved.corners);
+      if (typeof saved.scale === 'number') setPixiCardScale(saved.scale);
+      if (saved.position) setPixiCardPosition(saved.position);
+      if (saved.characterPosition) setConquestsCharacterPosition(saved.characterPosition);
+      if (typeof saved.characterScale === 'number') setConquestsCharacterScale(saved.characterScale);
+      if (saved.monitorTransform) setConquestsMonitorTransform(saved.monitorTransform);
+      if (saved.planTransform) setConquestsPlanTransform(saved.planTransform);
+      if (saved.titleTransform) setConquestsTitleTransform(saved.titleTransform);
+    } catch {
+      // Ignore malformed or unavailable browser storage.
+    }
+  }, []);
+
+  useEffect(() => {
+    const applyCorners = () => {
+      (window as any).avatarController?.updateConquestsCardCorners?.(pixiCorners);
+    };
+    applyCorners();
+    window.addEventListener('avatar-controller-ready', applyCorners);
+    return () => window.removeEventListener('avatar-controller-ready', applyCorners);
+  }, [pixiCorners]);
+
+  useEffect(() => {
+    const applyScale = () => {
+      (window as any).avatarController?.updateConquestsCardScale?.(pixiCardScale);
+    };
+    applyScale();
+    window.addEventListener('avatar-controller-ready', applyScale);
+    return () => window.removeEventListener('avatar-controller-ready', applyScale);
+  }, [pixiCardScale]);
+
+  useEffect(() => {
+    const applyPosition = () => {
+      (window as any).avatarController?.updateConquestsCardPosition?.(pixiCardPosition);
+    };
+    applyPosition();
+    window.addEventListener('avatar-controller-ready', applyPosition);
+    return () => window.removeEventListener('avatar-controller-ready', applyPosition);
+  }, [pixiCardPosition]);
+
+  useEffect(() => {
+    const applyCharacterPosition = () => {
+      (window as any).avatarController?.updateConquestsAvatarPosition?.(
+        conquestsCharacterPosition,
+      );
+    };
+    applyCharacterPosition();
+    window.addEventListener('avatar-controller-ready', applyCharacterPosition);
+    return () => window.removeEventListener('avatar-controller-ready', applyCharacterPosition);
+  }, [conquestsCharacterPosition]);
+
+  useEffect(() => {
+    const applySceneTransforms = () => {
+      const controller = (window as any).avatarController;
+      controller?.updateConquestsAvatarScale?.(conquestsCharacterScale);
+      controller?.updateConquestsMonitorTransform?.(conquestsMonitorTransform);
+      controller?.updateConquestsPlanTransform?.(conquestsPlanTransform);
+      controller?.updateConquestsTitleTransform?.(conquestsTitleTransform);
+    };
+    applySceneTransforms();
+    window.addEventListener('avatar-controller-ready', applySceneTransforms);
+    return () => window.removeEventListener('avatar-controller-ready', applySceneTransforms);
+  }, [conquestsCharacterScale, conquestsMonitorTransform, conquestsPlanTransform, conquestsTitleTransform]);
+
+  const transformStyle = use3D
+    ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) skewX(${skewX}deg) skewY(${skewY}deg) translate3d(${translateX}px, ${translateY}px, 0px)`
+    : `matrix(${matrixA}, ${matrixB}, ${matrixC}, ${matrixD}, ${matrixTx}, ${matrixTy})`;
+
+  const resetTransform = () => {
+    setMatrixA(1);
+    setMatrixB(0.052);
+    setMatrixC(0.065);
+    setMatrixD(1);
+    setMatrixTx(0);
+    setMatrixTy(0);
+
+    setPerspective(1000);
+    setRotateX(0);
+    setRotateY(0);
+    setRotateZ(0);
+    setSkewX(3.7);
+    setSkewY(3.0);
+    setTranslateX(0);
+    setTranslateY(0);
+  };
+
+  const copyToClipboard = () => {
+    const perspectiveLine = use3D ? `perspective: ${perspective}px;\n` : '';
+    const cssText = `${perspectiveLine}transform: ${transformStyle};`;
+    navigator.clipboard.writeText(cssText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  // --------------------------------------
+
   useEffect(() => {
     if (activeProjectIndex !== null && activeProjectIndex !== -1) {
       const modalElement = document.getElementById('project-scroll-modal');
@@ -121,62 +275,161 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     }
   }, [hoveredProjectIndex]);
 
+  // --- CARD MOUSE PARALLAX ---
+  const cardParallaxMouseX = useRef(0);
+  const cardParallaxMouseY = useRef(0);
+  const cardParallaxCurrentX = useRef(0);
+  const cardParallaxCurrentY = useRef(0);
+  const cardParallaxRafRef = useRef<number | null>(null);
+  const latestTransformStyle = useRef('');
+  const warpActiveRef = useRef(false);
+  // Stores the card's BCR before diving, so we can animate back to it on close
+  const cardOriginalRectRef = useRef<DOMRect | null>(null);
+  const diveActiveRef = useRef(false);
+  // Permanent card perspective; the warp tool may still preview adjustments at runtime.
+  const savedWarpRef = useRef<string>(CARD_PERSPECTIVE_TRANSFORM);
+
+  // Keep latestTransformStyle and parallax perspective in sync with state
+  const latestPerspective = useRef(1000);
+  const latestUse3D = useRef(false);
+  useEffect(() => {
+    latestTransformStyle.current = transformStyle;
+    latestPerspective.current = perspective;
+    latestUse3D.current = use3D;
+  });
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      cardParallaxMouseX.current = e.clientX / window.innerWidth - 0.5;
+      cardParallaxMouseY.current = e.clientY / window.innerHeight - 0.5;
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  useEffect(() => {
+    const tick = () => {
+      cardParallaxCurrentX.current += (cardParallaxMouseX.current - cardParallaxCurrentX.current) * 0.05;
+      cardParallaxCurrentY.current += (cardParallaxMouseY.current - cardParallaxCurrentY.current) * 0.05;
+      const offsetX = cardParallaxCurrentX.current * -25;
+      const offsetY = cardParallaxCurrentY.current * -25;
+      if (menuBorderWrapperRef.current && isDesktop && !warpActiveRef.current && !diveActiveRef.current) {
+        // Only apply 3D warp transform if menu overlay is actually visible / active on Step 1+
+        const overlay = menuOverlayRef.current;
+        const isVisible = overlay && overlay.style.visibility !== 'hidden' && parseFloat(overlay.style.opacity || '0') > 0.05;
+
+        if (isVisible) {
+          // Use saved corner-warp as base when available, otherwise fall back to slider transform
+          const baseTransform = savedWarpRef.current || latestTransformStyle.current;
+          // Put baseTransform FIRST so the homography matrix applies correctly relative to element's transform origin
+          menuBorderWrapperRef.current.style.transform = `${baseTransform} translate3d(${offsetX}px, ${offsetY}px, 0)`.trim();
+          // Perspective only applies when using the 3D slider (not when a warp matrix is active)
+          menuBorderWrapperRef.current.style.perspective = (!savedWarpRef.current && latestUse3D.current) ? `${latestPerspective.current}px` : '';
+          menuBorderWrapperRef.current.style.perspectiveOrigin = '50% 50%';
+        } else {
+          menuBorderWrapperRef.current.style.transform = '';
+          menuBorderWrapperRef.current.style.perspective = '';
+        }
+      }
+      cardParallaxRafRef.current = requestAnimationFrame(tick);
+    };
+    cardParallaxRafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (cardParallaxRafRef.current !== null) cancelAnimationFrame(cardParallaxRafRef.current);
+    };
+  }, [isDesktop]);
+  // --- END CARD MOUSE PARALLAX ---
+
+
   const closeProjectView = () => {
     isProjectContentActive.current = false;
-    setImagesReady(false); // Unmount heavy images immediately before reverse animation
+    setImagesReady(false);
 
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
     }
 
     // @ts-ignore
-    if (window.lenis) window.lenis.start(); // Unlock page scroll when modal closes
+    if (window.lenis) window.lenis.start();
 
     const closeTl = gsap.timeline();
+    const card = menuBorderWrapperRef.current;
+    const orig = cardOriginalRectRef.current;
 
-    // Slide the modal back out
+    // Fade out project content first
     closeTl.to(projectContentRef.current, {
-      x: '100%',
-      duration: 1.2,
-      ease: 'power3.inOut',
+      opacity: 0,
+      duration: 0.4,
+      ease: 'power2.in',
       onComplete: () => {
-        gsap.set(projectContentRef.current, { autoAlpha: 0, pointerEvents: 'none' });
+        gsap.set(projectContentRef.current, { autoAlpha: 0, opacity: 0, x: 0, pointerEvents: 'none' });
         setActiveProjectIndex(null);
       }
     }, 0);
 
-    // Pan the scene back to the CENTER (where it rests on the menu screen)
-    if (window.innerWidth >= 1024) {
-      closeTl.to(sceneContainerRef.current, {
-        x: '0vw',
-        duration: 1.2,
-        ease: 'power3.inOut'
-      }, 0);
+    // Shrink card back to original BCR and restore positioning
+    if (card && orig && diveActiveRef.current) {
+      closeTl.to(card, {
+        top: orig.top,
+        left: orig.left,
+        width: orig.width,
+        height: orig.height,
+        borderRadius: 0,
+        duration: 1.0,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          // Restore card to normal flow positioning
+          gsap.set(card, {
+            position: '',
+            top: '',
+            left: '',
+            width: '',
+            height: '',
+            zIndex: '',
+            overflow: '',
+            maxWidth: '',
+          });
+          diveActiveRef.current = false;
+          warpActiveRef.current = false;
+        }
+      }, 0.2);
     }
 
-
-
-    closeTl.to('#main-nav', {
-      opacity: 1,
-      duration: 1.2,
-      ease: 'power3.inOut'
+    // Restore the Conquests composition after closing the project.
+    const avatarProxy = { pan: (window as any).avatarController?.parallaxPan ?? 0, dp: (window as any).avatarController?.diveProgress ?? 0 };
+    closeTl.to(avatarProxy, {
+      pan: CONQUESTS_PARALLAX_PAN,
+      dp: 0,
+      duration: 1.0,
+      ease: 'power3.inOut',
+      onUpdate: () => {
+        if ((window as any).avatarController) {
+          (window as any).avatarController.updateParallaxPan(avatarProxy.pan);
+          (window as any).avatarController.updateDiveProgress(avatarProxy.dp);
+        }
+      }
     }, 0);
+
+    closeTl.to('#main-nav', { opacity: 1, duration: 1.0, ease: 'power3.inOut' }, 0);
 
     // Fade the menu back in
     closeTl.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current, artisanIntroRef.current], {
-      opacity: 1,
-      duration: 1,
-      ease: 'power2.inOut'
-    }, 0.2);
+      opacity: 1, duration: 0.8, ease: 'power2.inOut'
+    }, 0.5);
 
     closeTl.to(menuBorderWrapperRef.current, {
-      borderColor: 'rgba(255, 255, 255, 0.8)',
-      duration: 1,
+      backgroundColor: 'rgb(74, 44, 29)',
+      duration: 0.8,
       ease: 'power2.inOut'
-    }, 0.2);
+    }, 0.5);
+
+    closeTl.add(() => {
+      gsap.set(menuBorderWrapperRef.current, { opacity: 0 });
+      (window as any).avatarController?.updateConquestsCardOpacity?.(1);
+    }, 1.2);
 
     const slider = document.getElementById('diveSliderContainer');
-    if (slider) closeTl.to(slider, { opacity: 1, pointerEvents: 'auto', duration: 1, ease: 'power2.inOut' }, 0.2);
+    if (slider) closeTl.to(slider, { opacity: 1, pointerEvents: 'auto', duration: 0.8, ease: 'power2.inOut' }, 0.5);
   };
 
   useGSAP(() => {
@@ -187,13 +440,21 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
     gsap.set(menuOverlayRef.current, {
       opacity: 0,
+      autoAlpha: 0,
       pointerEvents: 'none',
     });
 
     const tl = gsap.timeline({ paused: true });
 
     // ---- STEP 1: Time 0 -> 1 (Logo to Intro Text) ----
-    const avatarProxy = { brightness: 1, bgOpacity: 0, parallaxPan: 0 };
+    const avatarProxy = {
+      brightness: 1,
+      bgOpacity: 0,
+      parallaxPan: 0,
+      cardOpacity: 0,
+      conquestsProgress: 0,
+    };
+
     const applyPixiState = () => {
       if (typeof window !== "undefined" && (window as any).avatarController) {
         if ((window as any).avatarController.updateAvatarBrightness) {
@@ -205,30 +466,52 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         if ((window as any).avatarController.updateParallaxPan) {
           (window as any).avatarController.updateParallaxPan(avatarProxy.parallaxPan);
         }
+        if ((window as any).avatarController.updateConquestsCardOpacity) {
+          (window as any).avatarController.updateConquestsCardOpacity(avatarProxy.cardOpacity);
+        }
+        if ((window as any).avatarController.updateConquestsCompositionProgress) {
+          (window as any).avatarController.updateConquestsCompositionProgress(avatarProxy.conquestsProgress);
+        }
       }
     };
 
     // Initial state
     tl.set('.text-0-container', { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }, 0);
     tl.set('.text-1-container', { opacity: 0 }, 0);
-    tl.set(sceneContainerRef.current, { scale: 1 }, 0);
-    tl.set(avatarProxy, { parallaxPan: 0, onUpdate: applyPixiState }, 0); // Explicitly lock initial pan to 0
+    tl.set(sceneContainerRef.current, { scale: 1, transformOrigin: '35% 50%' }, 0);
+    tl.set(avatarProxy, {
+      parallaxPan: 0,
+      cardOpacity: 0,
+      conquestsProgress: 0,
+      onUpdate: applyPixiState,
+    }, 0);
 
     // Transition 0 -> 1 (Identity to Menu)
 
-    // Zoom in incredibly smoothly and slowly
-    tl.to(sceneContainerRef.current, { scale: 1.08, duration: 1, ease: 'power2.inOut' }, 0);
+    // Keep the character comfortably framed while drawing focus to the left-hand screen.
+    tl.to(sceneContainerRef.current, {
+      scale: 1.23,
+      duration: 1,
+      ease: 'power2.inOut',
+    }, 0);
 
     // Fade out initial text
     tl.to('.text-0-container', { opacity: 0, y: -20, filter: 'blur(4px)', duration: 0.4 }, 0);
 
-    // Darken the background significantly and darken the character slightly
-    tl.to(avatarProxy, { brightness: 0.75, bgOpacity: 0.8, onUpdate: applyPixiState, duration: 1, ease: 'power2.inOut' }, 0);
+    // Shift the layered composition slightly right so the left-hand screen stays prominent.
+    tl.to(avatarProxy, {
+      parallaxPan: CONQUESTS_PARALLAX_PAN,
+      conquestsProgress: 1,
+      onUpdate: applyPixiState,
+      duration: 1,
+      ease: 'power2.inOut',
+    }, 0);
+    tl.set(avatarProxy, { cardOpacity: 1, onUpdate: applyPixiState }, 0.3);
 
     // Reveal Left Menu Overlay
     tl.to(menuOverlayRef.current, {
-      opacity: 1,
-      pointerEvents: 'auto',
+      autoAlpha: 1,
+      pointerEvents: 'none',
       ease: 'power2.out',
       duration: 1
     }, 0);
@@ -351,7 +634,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       document.body.style.overflow = 'hidden';
     }
 
-    // Auto-scroll the page to perfectly align with this section
+    // Scroll to section
     if (sectionRef.current) {
       // @ts-ignore
       if (window.lenis) {
@@ -362,68 +645,104 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       }
     }
 
+    const card = menuBorderWrapperRef.current;
+    const isDesktopDive = window.innerWidth >= 1024 && card;
 
-    // 1. Fade out the decorative elements and the menu entirely
-    gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current, artisanIntroRef.current], {
-      opacity: 0,
-      duration: 0.5,
-      ease: 'power2.out'
-    });
-    gsap.to(menuBorderWrapperRef.current, {
-      borderColor: 'rgba(255, 255, 255, 0)',
-      duration: 0.5,
-      ease: 'power2.out'
-    });
-    gsap.to('#main-nav', {
-      opacity: 0.3,
-      duration: 1.2,
-      ease: 'power3.inOut'
-    });
+    if (isDesktopDive) {
+      // --- DIVE INTO CARD ANIMATION ---
+      warpActiveRef.current = true;
+      diveActiveRef.current = true;
 
-    const diveTl = gsap.timeline();
+      // Preserve the Pixi card's starting bounds for the reverse transition.
+      // The replacement surface itself starts fullscreen and transparent.
+      const avatarController = (window as any).avatarController;
+      const pixiBounds = avatarController?.getConquestsCardScreenBounds?.();
+      const fallbackRect = card.getBoundingClientRect();
+      const rect = pixiBounds || fallbackRect;
+      cardOriginalRectRef.current = new DOMRect(rect.left, rect.top, rect.width, rect.height);
 
-    // 2. Pan the 3D scene to the left on desktop
-    if (window.innerWidth >= 1024) {
-      diveTl.to(sceneContainerRef.current, {
-        x: '-18vw',
-        duration: 1.2,
-        ease: 'power3.inOut'
+      gsap.set(card, {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        maxWidth: 'none',
+        zIndex: 500,
+        transform: 'none',
+        overflow: 'hidden',
+        opacity: 0,
+      });
+      gsap.set([menuHeaderRef.current, menuListRef.current, menuDescRef.current], { opacity: 0 });
+
+      const diveTl = gsap.timeline();
+
+      // Stage 1: push the actual monitor and its attached Pixi card toward the
+      // viewer while the character moves naturally out of the composition.
+      const avatarProxy = {
+        pan: avatarController?.parallaxPan ?? CONQUESTS_PARALLAX_PAN,
+        dp: avatarController?.diveProgress ?? 0,
+      };
+      diveTl.to(avatarProxy, {
+        pan: 2.5,
+        dp: 0.82,
+        duration: 2.8,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          if ((window as any).avatarController) {
+            (window as any).avatarController.updateParallaxPan(avatarProxy.pan);
+            (window as any).avatarController.updateDiveProgress(avatarProxy.dp);
+          }
+        }
       }, 0);
+
+      // Stage 2 overlaps the camera dive: the replacement surface is already
+      // fullscreen and gradually takes over while the monitor is still moving.
+      diveTl.to(card, {
+        opacity: 1,
+        duration: 1.35,
+        ease: 'sine.inOut',
+      }, 1.15);
+
+      diveTl.to('#main-nav', { opacity: 0.15, duration: 1.6, ease: 'sine.inOut' }, 0);
+
+    } else {
+      // --- MOBILE: original slide-in behavior ---
+      (window as any).avatarController?.updateConquestsCardOpacity?.(0);
+      gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current, artisanIntroRef.current], {
+        opacity: 0, duration: 0.5, ease: 'power2.out'
+      });
+      gsap.to(menuBorderWrapperRef.current, {
+        borderColor: 'rgba(255,255,255,0)',
+        backgroundColor: 'rgba(74,44,29,0)',
+        duration: 0.5,
+      });
+      gsap.to('#main-nav', { opacity: 0.3, duration: 1.2, ease: 'power3.inOut' });
+
+      const diveTl = gsap.timeline();
+      diveTl.set(projectContentRef.current, { autoAlpha: 1, x: '100%', pointerEvents: 'auto' }, 0);
+      diveTl.to(projectContentRef.current, { x: '0%', duration: 1.2, ease: 'power3.inOut' }, 0);
+      diveTl.add(() => {
+        setActiveProjectIndex(index);
+        // @ts-ignore
+        if (window.lenis) window.lenis.stop();
+      }, 0.2);
+      diveTl.add(() => { setImagesReady(true); }, 1.2);
     }
 
-
-
-    // 3. Make modal visible and slide it in from the right
-    diveTl.set(projectContentRef.current, {
-      autoAlpha: 1,
-      pointerEvents: 'auto'
-    }, 0);
-
-    diveTl.to(projectContentRef.current, {
-      x: '0%',
-      duration: 1.2,
-      ease: 'power3.inOut'
-    }, 0);
-
-    diveTl.add(() => {
-      setActiveProjectIndex(index);
-
-      // HARD LOCK LENIS
-      // @ts-ignore
-      if (window.lenis) window.lenis.stop();
-    }, 0.2); // Mount the lightweight React components early during the slide
-
-    // 4. Mount the heavy images ONLY after the slide is 100% finished
-    diveTl.add(() => {
-      setImagesReady(true);
-    }, 1.2);
-
-    // Fade out the debug slider container if it exists
     const slider = document.getElementById('diveSliderContainer');
-    if (slider) {
-      gsap.to(slider, { opacity: 0, pointerEvents: 'none', duration: 0.5, ease: 'power2.out' });
-    }
+    if (slider) gsap.to(slider, { opacity: 0, pointerEvents: 'none', duration: 0.5, ease: 'power2.out' });
   };
+
+  useEffect(() => {
+    const handlePixiSelection = (event: Event) => {
+      const index = (event as CustomEvent<{ index: number }>).detail.index;
+      handlePlayClick(index);
+    };
+
+    window.addEventListener('pixi-conquest-select', handlePixiSelection);
+    return () => window.removeEventListener('pixi-conquest-select', handlePixiSelection);
+  }, []);
 
   const caseStudySections = [
     { name: "Overview" },
@@ -446,7 +765,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       >
         {/* Avatar Scene */}
         <div ref={sceneContainerRef} className="absolute inset-0 w-full h-full">
-          {children}
+          <div className="absolute inset-0 w-full h-full initial-zoom-animation origin-[60%_50%]">
+            {children}
+          </div>
         </div>
 
         {/* Scroll Indicator */}
@@ -464,13 +785,13 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {useMemo(() => (
           <div
             ref={projectContentRef}
-            className="absolute inset-y-0 right-0 z-40 flex justify-end items-stretch pointer-events-none invisible"
-            style={{ opacity: 0, transform: 'translateX(100%)' }}
+            className="absolute inset-0 z-[600] flex justify-end items-stretch pointer-events-none invisible"
+            style={{ opacity: 0 }}
           >
 
             <div
               id="project-scroll-modal"
-              className="w-[100vw] lg:w-[65vw] h-full bg-[#f4f1e1] overflow-y-auto overflow-x-hidden relative shadow-[-20px_0_40px_rgba(0,0,0,0.15)] pointer-events-auto"
+              className="w-[100vw] h-full bg-[#f4f1e1] overflow-y-auto overflow-x-hidden relative shadow-[-20px_0_40px_rgba(0,0,0,0.15)] pointer-events-auto"
             >
               {/* Top Right Controls - Fixed within the scrolling container bounds */}
               <div className="sticky top-0 z-50 w-full h-0 flex justify-end pointer-events-none">
@@ -691,31 +1012,48 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {/* Text Layers for Scroll Presentation */}
         <div ref={htmlOverlayRef} className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-center">
 
-          {/* Scroll Sequence Text 0 (Logo) */}
-          <div className="text-0-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none drop-shadow-lg opacity-100">
-            <div className="px-4 w-full max-w-xl flex flex-col items-center">
-              <img src="/assets/yzd6.svg" className="w-full h-auto object-contain max-h-[28vh] filter invert" alt="YZD Logo" />
-              <h2 className="mt-1 text-[3.2rem] md:text-[5.2rem] font-serif font-medium uppercase text-white leading-none">
-                Yazid Talbi
-              </h2>
-              <p className="text-xl md:text-2xl font-serif italic text-white/80 lowercase mt-1">
-                product designer
-              </p>
+          {/* Scroll Sequence Text 0 (Identity Lockup) */}
+          <div className="text-0-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-100">
+
+            <div className="relative flex flex-col items-center mt-[25vh] md:mt-[32vh]">
+              {/* Subtle dark ambient gradient to separate text from background */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120vw] md:w-[70vw] h-[50vh] bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.6)_0%,_rgba(0,0,0,0)_60%)] blur-2xl -z-10 mix-blend-multiply opacity-80 pointer-events-none"></div>
+
+              <div className="flex flex-col items-center text-center text-white">
+
+                {/* SVG Logo (Main Component) */}
+                <img src="/assets/yzd6.svg" className="w-[360px] md:w-[560px] h-auto object-contain opacity-100" style={{ filter: 'invert(1)' }} alt="YZD Logo" />
+
+                {/* Subtitle */}
+                <p className="text-xl md:text-2xl font-serif italic lowercase opacity-80 mt-1 tracking-wide">
+                  product designer
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* Full-Screen Blueprint Construction Lines */}
+        <div
+          ref={menuLinesRef}
+          className="absolute inset-0 pointer-events-none z-20 flex items-center justify-center hidden lg:flex opacity-50"
+          style={{ opacity: 0 }}
+        >
+          {/* Center Blueprint Circle */}
+          <div className="absolute w-[100vw] aspect-square border-[1px] border-white/10 rounded-full"></div>
+        </div>
 
         {/* Renaissance Edition Overlay Menu (LEFT SIDE) */}
         <div
           ref={menuOverlayRef}
-          className="absolute inset-y-0 left-0 w-full lg:w-1/3 pointer-events-none z-30 flex items-center justify-start lg:pl-[6vw]"
-          style={{ opacity: 0 }}
+          className="absolute inset-y-0 left-0 w-full lg:w-[45%] pointer-events-none z-30 flex items-center justify-start lg:pl-[6vw]"
+          style={{ opacity: 0, visibility: 'hidden' }}
         >
-          <div ref={menuBorderWrapperRef} className="relative w-[340px] max-w-[90vw] flex flex-col pointer-events-none">
-
-            {/* Blueprint Construction Lines */}
-            <div ref={menuLinesRef}></div>
+          <div
+            ref={menuBorderWrapperRef}
+            className="relative w-[480px] aspect-video max-w-[90vw] flex flex-col justify-center pointer-events-none bg-[#4A2C1D] px-6 py-6 lg:origin-top-left"
+            style={{ opacity: 0 }}
+          >
 
             {/* Header */}
             <div className="text-white mb-2">
@@ -726,12 +1064,12 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             </div>
 
             {/* Menu List */}
-            <div className="mt-8 pointer-events-auto w-full">
-              <ul ref={menuListRef} className="flex flex-col w-full pr-4 mt-4" style={{ opacity: 0, transform: 'translateY(20px)' }}>
+            <div className="mt-4 pointer-events-auto w-full">
+              <ul ref={menuListRef} className="flex flex-col w-full pr-4 mt-2" style={{ opacity: 0, transform: 'translateY(20px)' }}>
                 {projectsData.slice(0, 6).map((item, i) => (
                   <li
                     key={i}
-                    className="flex items-center justify-between group cursor-pointer border-b border-white/10 py-3 transition-colors hover:border-white/30"
+                    className="flex items-center justify-between group cursor-pointer py-1.5 transition-colors"
                     onClick={() => handlePlayClick(i)}
                     onMouseEnter={() => setHoveredProjectIndex(i)}
                     onMouseLeave={() => setHoveredProjectIndex(null)}
@@ -743,11 +1081,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                         <div className={`absolute w-3 h-3 border rotate-45 transition-all duration-300 ${hoveredProjectIndex === i ? 'border-[#D4AF37]/50 scale-125' : 'border-transparent'}`}></div>
                       </div>
 
-                      <span ref={el => menuItemsRef.current[i] = el} className={`font-serif text-xl md:text-[22px] tracking-wide leading-none transition-all duration-300 ${hoveredProjectIndex === i ? 'text-white font-bold transform translate-x-2' : 'text-white/60 font-medium'}`}>
+                      <span ref={el => menuItemsRef.current[i] = el} className={`font-serif text-xl md:text-[22px] tracking-wide leading-none transition-all duration-300 ${hoveredProjectIndex === i ? 'text-white font-bold transform translate-x-2' : 'text-white/80 font-semibold'}`}>
                         {item.name.charAt(0).toUpperCase() + item.name.slice(1).toLowerCase()}
                       </span>
                     </div>
-                    <span className={`text-[10px] font-sans font-bold tracking-widest transition-colors duration-300 ${hoveredProjectIndex === i ? 'text-[#D4AF37]' : 'text-white/30'}`}>
+                    <span className={`text-[10px] font-sans font-bold tracking-widest transition-colors duration-300 ${hoveredProjectIndex === i ? 'text-[#D4AF37]' : 'text-white/60'}`}>
                       0{i + 1}
                     </span>
                   </li>
@@ -755,7 +1093,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
                 {/* The Archive */}
                 <li
-                  className="flex items-center justify-between group cursor-pointer mt-2 py-4 border-b border-white/10 transition-colors hover:border-white/30"
+                  className="flex items-center justify-between group cursor-pointer mt-1 py-1.5 transition-colors"
                   onClick={() => handlePlayClick(-1)}
                   onMouseEnter={() => setHoveredProjectIndex(-1)}
                   onMouseLeave={() => setHoveredProjectIndex(null)}
@@ -765,11 +1103,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                       <div className={`absolute w-1.5 h-1.5 rotate-45 transition-all duration-300 ${hoveredProjectIndex === -1 ? 'bg-[#D4AF37] scale-150' : 'bg-white/30'}`}></div>
                       <div className={`absolute w-3 h-3 border rotate-45 transition-all duration-300 ${hoveredProjectIndex === -1 ? 'border-[#D4AF37]/50 scale-125' : 'border-transparent'}`}></div>
                     </div>
-                    <span className={`text-lg font-serif font-medium tracking-wide leading-none transition-all duration-300 ${hoveredProjectIndex === -1 ? 'text-white font-bold transform translate-x-2' : 'text-white/50'}`}>
+                    <span className={`text-lg font-serif tracking-wide leading-none transition-all duration-300 ${hoveredProjectIndex === -1 ? 'text-white font-bold transform translate-x-2' : 'text-white/80 font-semibold'}`}>
                       The Archive
                     </span>
                   </div>
-                  <span className={`text-[10px] font-sans font-bold tracking-widest transition-colors duration-300 ${hoveredProjectIndex === -1 ? 'text-[#D4AF37]' : 'text-white/30'}`}>
+                  <span className={`text-[10px] font-sans font-bold tracking-widest transition-colors duration-300 ${hoveredProjectIndex === -1 ? 'text-[#D4AF37]' : 'text-white/60'}`}>
                     07
                   </span>
                 </li>
@@ -781,11 +1119,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {/* Right Side Info & Previews */}
         <div
           ref={artisanIntroRef}
-          className="absolute inset-y-0 right-0 w-full lg:w-1/3 pointer-events-none z-30 hidden lg:flex flex-col justify-center items-end text-right lg:pr-[6vw]"
+          className="absolute inset-y-0 right-0 w-full lg:w-[45%] pointer-events-none z-30 hidden lg:flex flex-col justify-end items-end text-right lg:pr-[6vw] pb-[12vh]"
           style={{ opacity: 0 }}
         >
-          {/* Subtle dark radial gradient for readability against pale board */}
-          <div className="absolute inset-y-0 left-[-10vw] w-[150%] bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.5)_0%,_rgba(0,0,0,0)_70%)] mix-blend-multiply opacity-60 -z-10 blur-xl"></div>
 
           <div className="relative w-full max-w-[360px] ml-auto">
             {/* The Artisan Base Layer (Provides intrinsic height) */}
@@ -796,22 +1132,22 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               </h1>
 
               <div ref={menuDescRef} className="flex flex-col items-end text-white relative z-20 text-right">
-                <p className="text-[15px] md:text-[17px] font-normal leading-relaxed text-white/90">
+                <p className="text-[15px] md:text-[17px] font-medium leading-relaxed text-white">
                   7+ years shaping <span className="italic font-light text-[#E5DCC5]">distinctive</span><br />
                   digital products through strategy,<br />
                   craft and <span className="italic font-light text-[#E5DCC5]">independent thought.</span>
                 </p>
                 <div className="flex flex-col gap-3 mt-8 w-full">
                   <div className="flex justify-between items-center w-full border-b border-white/5 pb-2">
-                    <div className="text-[13px] md:text-sm font-sans font-medium text-white/70">Years shaping digital products</div>
+                    <div className="text-[13px] md:text-sm font-sans font-semibold text-white/90">Years shaping digital products</div>
                     <div className="text-xl md:text-2xl font-bold font-serif text-[#D4AF37] text-right min-w-[2rem]">7</div>
                   </div>
                   <div className="flex justify-between items-center w-full border-b border-white/5 pb-2">
-                    <div className="text-[13px] md:text-sm font-sans font-medium text-white/70">Products & experiences delivered</div>
+                    <div className="text-[13px] md:text-sm font-sans font-semibold text-white/90">Products & experiences delivered</div>
                     <div className="text-xl md:text-2xl font-bold font-serif text-[#D4AF37] text-right min-w-[2rem]">30</div>
                   </div>
                   <div className="flex justify-between items-center w-full pb-2">
-                    <div className="text-[13px] md:text-sm font-sans font-medium text-white/70">AI workflows & prototypes</div>
+                    <div className="text-[13px] md:text-sm font-sans font-semibold text-white/90">AI workflows & prototypes</div>
                     <div className="text-xl md:text-2xl font-bold font-serif text-[#D4AF37] text-right min-w-[2rem]">12</div>
                   </div>
                 </div>
@@ -823,12 +1159,12 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               <h1 className="text-5xl font-semibold tracking-tighter leading-[0.9] text-white mb-6 text-right">
                 {hoveredProjectIndex === -1 ? 'The Archive' : projectsData[hoveredProjectIndex ?? 0]?.name}
               </h1>
-              
+
               <div className="flex flex-col items-end text-white relative z-20 text-right">
                 <p className="text-xl font-serif font-light leading-[1.2] tracking-tight text-white/90">
                   {hoveredProjectIndex === -1 ? 'A complete ledger of past explorations, concepts, and retired interfaces.' : projectsData[hoveredProjectIndex ?? 0]?.hoverDesc}
                 </p>
-                
+
                 <span className="mt-4 text-[11px] uppercase tracking-[0.3em] font-sans font-bold text-[#D4AF37]">
                   {hoveredProjectIndex === -1 ? 'Exploration · Concepts' : projectsData[hoveredProjectIndex ?? 0]?.hoverTags}
                 </span>
@@ -843,6 +1179,582 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Floating Perspective Control Tool */}
+      <div className="fixed bottom-6 right-6 z-[9999] pointer-events-auto flex flex-col items-end gap-2">
+        {showPixiCorners && (
+          <div className="w-[340px] bg-black/95 border border-[#D4AF37]/50 rounded-xl p-4 shadow-2xl text-white font-sans">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <div className="text-sm font-bold text-[#D4AF37]">Pixi Card Corners</div>
+                <div className="text-[10px] text-white/50">Offsets in card-texture pixels</div>
+              </div>
+              <button
+                onClick={() => setShowPixiCorners(false)}
+                className="text-white/60 hover:text-white px-2"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mb-4 rounded-lg border border-blue-400/30 bg-blue-400/5 p-3">
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-widest text-blue-200">
+                Character position · Screen 2
+              </div>
+              {(['x', 'y'] as const).map((axis) => (
+                <label key={axis} className="mb-3 block last:mb-0">
+                  <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                    <span>{axis.toUpperCase()} offset</span>
+                    <span className="font-mono text-blue-300">
+                      {conquestsCharacterPosition[axis]}px
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={axis === 'x' ? -500 : -300}
+                    max={axis === 'x' ? 500 : 300}
+                    step="1"
+                    value={conquestsCharacterPosition[axis]}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setConquestsCharacterPosition((current) => ({
+                        ...current,
+                        [axis]: value,
+                      }));
+                    }}
+                    className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-blue-400"
+                  />
+                </label>
+              ))}
+              <label className="mt-3 block border-t border-white/10 pt-3">
+                <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                  <span>Scale</span>
+                  <span className="font-mono text-blue-300">{conquestsCharacterScale.toFixed(2)}×</span>
+                </span>
+                <input
+                  type="range"
+                  min="0.5"
+                  max="1.8"
+                  step="0.01"
+                  value={conquestsCharacterScale}
+                  onChange={(event) => setConquestsCharacterScale(Number(event.target.value))}
+                  className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-blue-400"
+                />
+              </label>
+            </div>
+
+            {[
+              {
+                label: 'Monitor + desk',
+                value: conquestsMonitorTransform,
+                setValue: setConquestsMonitorTransform,
+              },
+              {
+                label: 'Plan · right',
+                value: conquestsPlanTransform,
+                setValue: setConquestsPlanTransform,
+              },
+              {
+                label: 'Conquests title',
+                value: conquestsTitleTransform,
+                setValue: setConquestsTitleTransform,
+              },
+            ].map((group) => (
+              <div key={group.label} className="mb-4 rounded-lg border border-violet-400/30 bg-violet-400/5 p-3">
+                <div className="mb-2 text-[11px] font-bold uppercase tracking-widest text-violet-200">
+                  {group.label}
+                </div>
+                {(['x', 'y'] as const).map((axis) => (
+                  <label key={axis} className="mb-3 block">
+                    <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                      <span>{axis.toUpperCase()} offset</span>
+                      <span className="font-mono text-violet-300">{group.value[axis]}px</span>
+                    </span>
+                    <input
+                      type="range"
+                      min="-500"
+                      max="500"
+                      step="1"
+                      value={group.value[axis]}
+                      onChange={(event) => {
+                        const value = Number(event.target.value);
+                        group.setValue((current) => ({ ...current, [axis]: value }));
+                      }}
+                      className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-violet-400"
+                    />
+                  </label>
+                ))}
+                <label className="block">
+                  <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                    <span>Scale</span>
+                    <span className="font-mono text-violet-300">{group.value.scale.toFixed(2)}×</span>
+                  </span>
+                  <input
+                    type="range"
+                      min={group.label === 'Conquests title' ? '0.4' : '0.5'}
+                      max={group.label === 'Conquests title' ? '2.5' : '1.8'}
+                    step="0.01"
+                    value={group.value.scale}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      group.setValue((current) => ({ ...current, scale: value }));
+                    }}
+                    className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-violet-400"
+                  />
+                </label>
+              </div>
+            ))}
+
+            <label className="mb-4 block rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/5 p-3">
+              <span className="mb-2 flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/80">
+                <span>Card scale</span>
+                <span className="font-mono text-[#D4AF37]">{pixiCardScale.toFixed(2)}×</span>
+              </span>
+              <input
+                type="range"
+                min="0.4"
+                max="1.8"
+                step="0.01"
+                value={pixiCardScale}
+                onChange={(event) => setPixiCardScale(Number(event.target.value))}
+                className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-[#D4AF37]"
+              />
+            </label>
+
+            <div className="mb-4 rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/5 p-3">
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/80">
+                Card position
+              </div>
+              {(['x', 'y'] as const).map((axis) => (
+                <label key={axis} className="mb-3 block last:mb-0">
+                  <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                    <span>{axis.toUpperCase()} offset</span>
+                    <span className="font-mono text-[#D4AF37]">{pixiCardPosition[axis]}px</span>
+                  </span>
+                  <input
+                    type="range"
+                    min="-500"
+                    max="500"
+                    step="1"
+                    value={pixiCardPosition[axis]}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setPixiCardPosition((current) => ({ ...current, [axis]: value }));
+                    }}
+                    className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-[#D4AF37]"
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
+                <div key={corner} className="rounded-lg border border-white/10 bg-white/5 p-2">
+                  <div className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/80">
+                    {corner}
+                  </div>
+                  {(['x', 'y'] as const).map((axis) => (
+                    <label key={axis} className="mb-2 block last:mb-0">
+                      <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                        <span>{axis.toUpperCase()}</span>
+                        <span className="font-mono text-[#D4AF37]">{pixiCorners[corner][axis]}</span>
+                      </span>
+                      <input
+                        type="range"
+                        min="-180"
+                        max="180"
+                        step="1"
+                        value={pixiCorners[corner][axis]}
+                        onChange={(event) => {
+                          const value = Number(event.target.value);
+                          setPixiCorners((current) => ({
+                            ...current,
+                            [corner]: { ...current[corner], [axis]: value },
+                          }));
+                        }}
+                        className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-[#D4AF37]"
+                      />
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => {
+                  setPixiCardScale(1);
+                  setPixiCardPosition({ x: 0, y: 0 });
+                  setConquestsCharacterPosition({ x: 140, y: 0 });
+                  setConquestsCharacterScale(1);
+                  setConquestsMonitorTransform({ x: 0, y: 75, scale: 1 });
+                  setConquestsPlanTransform({ x: 0, y: 0, scale: 1 });
+                  setConquestsTitleTransform({ x: 0, y: 0, scale: 1 });
+                  setPixiCorners({
+                    tl: { x: 0, y: 0 },
+                    tr: { x: 0, y: 44 },
+                    bl: { x: 85, y: 11 },
+                    br: { x: -23, y: 2 },
+                  });
+                }}
+                className="flex-1 rounded border border-white/20 px-3 py-2 text-[11px] font-bold hover:bg-white/10"
+              >
+                Reset
+              </button>
+              <button
+                onClick={() => navigator.clipboard.writeText(JSON.stringify({
+                  scale: pixiCardScale,
+                  position: pixiCardPosition,
+                  characterPosition: conquestsCharacterPosition,
+                  characterScale: conquestsCharacterScale,
+                  monitorTransform: conquestsMonitorTransform,
+                  planTransform: conquestsPlanTransform,
+                  titleTransform: conquestsTitleTransform,
+                  corners: pixiCorners,
+                }))}
+                className="flex-1 rounded bg-[#D4AF37] px-3 py-2 text-[11px] font-bold text-black hover:bg-[#c7a431]"
+              >
+                Copy values
+              </button>
+              <button
+                onClick={() => {
+                  localStorage.setItem(PIXI_CARD_SETTINGS_KEY, JSON.stringify({
+                    scale: pixiCardScale,
+                    position: pixiCardPosition,
+                    characterPosition: conquestsCharacterPosition,
+                    characterScale: conquestsCharacterScale,
+                    monitorTransform: conquestsMonitorTransform,
+                    planTransform: conquestsPlanTransform,
+                    titleTransform: conquestsTitleTransform,
+                    corners: pixiCorners,
+                  }));
+                  setPixiSettingsSaved(true);
+                  window.setTimeout(() => setPixiSettingsSaved(false), 1800);
+                }}
+                className={`flex-1 rounded px-3 py-2 text-[11px] font-bold transition-colors ${
+                  pixiSettingsSaved
+                    ? 'bg-green-600 text-white'
+                    : 'bg-white text-black hover:bg-white/85'
+                }`}
+              >
+                {pixiSettingsSaved ? 'Saved!' : 'Save'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <button
+          onClick={() => setShowPixiCorners((visible) => !visible)}
+          className="rounded-full border border-[#D4AF37]/50 bg-[#1A2436]/95 px-4 py-2 text-xs font-semibold text-white shadow-lg"
+        >
+          ◇ Pixi Card Corners
+        </button>
+
+        {/* Corner Warp Tool */}
+        <CardWarpTool
+          cardRef={menuBorderWrapperRef}
+          onActiveChange={(active) => { warpActiveRef.current = active; }}
+          onSave={(matrix3d) => { savedWarpRef.current = matrix3d; }}
+          onClear={() => { savedWarpRef.current = CARD_PERSPECTIVE_TRANSFORM; }}
+        />
+        {!showTool ? (
+          <button
+            onClick={() => setShowTool(true)}
+            className="flex items-center gap-2 bg-[#4A2C1D]/90 border border-[#D4AF37]/50 text-white rounded-full px-4 py-2 hover:bg-[#4A2C1D] transition-colors shadow-lg shadow-black/50 text-xs font-semibold"
+          >
+            <span>🛠️</span>
+            <span>Tweak Perspective</span>
+          </button>
+        ) : (
+          <div className="w-[300px] bg-black/90 backdrop-blur-md border border-[#D4AF37]/40 rounded-xl p-4 shadow-2xl flex flex-col gap-3 max-h-[85vh] overflow-y-auto text-white text-xs font-sans">
+            <div className="flex justify-between items-center border-b border-white/10 pb-2">
+              <span className="font-serif font-bold text-sm tracking-wide text-[#D4AF37]">Card Transform Tool</span>
+              <button
+                onClick={() => setShowTool(false)}
+                className="text-white/60 hover:text-white transition-colors text-sm font-bold px-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Mode Selector */}
+            <div className="flex bg-white/5 rounded p-0.5">
+              <button
+                onClick={() => setUse3D(false)}
+                className={`flex-1 py-1 rounded text-center font-medium transition-colors ${!use3D ? 'bg-[#D4AF37] text-black' : 'text-white/70 hover:text-white'}`}
+              >
+                2D Matrix
+              </button>
+              <button
+                onClick={() => setUse3D(true)}
+                className={`flex-1 py-1 rounded text-center font-medium transition-colors ${use3D ? 'bg-[#D4AF37] text-black' : 'text-white/70 hover:text-white'}`}
+              >
+                3D Perspective
+              </button>
+            </div>
+
+            {/* Sliders Container */}
+            <div className="flex flex-col gap-3 overflow-y-auto max-h-[40vh] pr-1">
+              {!use3D ? (
+                <>
+                  {/* 2D Matrix Controls */}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Matrix B (Skew Y / Rotate)</span>
+                      <span className="font-mono text-[#D4AF37]">{matrixB.toFixed(3)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-0.2"
+                      max="0.2"
+                      step="0.001"
+                      value={matrixB}
+                      onChange={(e) => setMatrixB(parseFloat(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Matrix C (Skew X)</span>
+                      <span className="font-mono text-[#D4AF37]">{matrixC.toFixed(3)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-0.2"
+                      max="0.2"
+                      step="0.001"
+                      value={matrixC}
+                      onChange={(e) => setMatrixC(parseFloat(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Matrix A (Scale X)</span>
+                      <span className="font-mono text-[#D4AF37]">{matrixA.toFixed(3)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.8"
+                      max="1.2"
+                      step="0.001"
+                      value={matrixA}
+                      onChange={(e) => setMatrixA(parseFloat(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Matrix D (Scale Y)</span>
+                      <span className="font-mono text-[#D4AF37]">{matrixD.toFixed(3)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.8"
+                      max="1.2"
+                      step="0.001"
+                      value={matrixD}
+                      onChange={(e) => setMatrixD(parseFloat(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Translate X (tx)</span>
+                      <span className="font-mono text-[#D4AF37]">{matrixTx}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-100"
+                      max="100"
+                      step="1"
+                      value={matrixTx}
+                      onChange={(e) => setMatrixTx(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Translate Y (ty)</span>
+                      <span className="font-mono text-[#D4AF37]">{matrixTy}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-100"
+                      max="100"
+                      step="1"
+                      value={matrixTy}
+                      onChange={(e) => setMatrixTy(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* 3D Perspective Controls */}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Perspective</span>
+                      <span className="font-mono text-[#D4AF37]">{perspective}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="300"
+                      max="2000"
+                      step="10"
+                      value={perspective}
+                      onChange={(e) => setPerspective(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Rotate X</span>
+                      <span className="font-mono text-[#D4AF37]">{rotateX}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-45"
+                      max="45"
+                      step="1"
+                      value={rotateX}
+                      onChange={(e) => setRotateX(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Rotate Y</span>
+                      <span className="font-mono text-[#D4AF37]">{rotateY}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-45"
+                      max="45"
+                      step="1"
+                      value={rotateY}
+                      onChange={(e) => setRotateY(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Rotate Z</span>
+                      <span className="font-mono text-[#D4AF37]">{rotateZ}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-45"
+                      max="45"
+                      step="1"
+                      value={rotateZ}
+                      onChange={(e) => setRotateZ(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Skew X</span>
+                      <span className="font-mono text-[#D4AF37]">{skewX}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-20"
+                      max="20"
+                      step="0.1"
+                      value={skewX}
+                      onChange={(e) => setSkewX(parseFloat(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Skew Y</span>
+                      <span className="font-mono text-[#D4AF37]">{skewY}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-20"
+                      max="20"
+                      step="0.1"
+                      value={skewY}
+                      onChange={(e) => setSkewY(parseFloat(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Translate X</span>
+                      <span className="font-mono text-[#D4AF37]">{translateX}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-150"
+                      max="150"
+                      step="1"
+                      value={translateX}
+                      onChange={(e) => setTranslateX(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex justify-between text-[10px] text-white/70">
+                      <span>Translate Y</span>
+                      <span className="font-mono text-[#D4AF37]">{translateY}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-150"
+                      max="150"
+                      step="1"
+                      value={translateY}
+                      onChange={(e) => setTranslateY(parseInt(e.target.value))}
+                      className="w-full accent-[#D4AF37] bg-white/10 h-1 rounded-lg appearance-none cursor-pointer"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Generated CSS String */}
+            <div className="flex flex-col gap-1.5 mt-1">
+              <span className="text-[10px] text-white/50">Generated CSS:</span>
+              <div className="bg-white/5 p-2 rounded border border-white/10 font-mono text-[9px] break-all select-all">
+                {use3D && <>perspective: {perspective}px;<br /></>}
+                transform: {transformStyle};
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-2 mt-1">
+              <button
+                onClick={copyToClipboard}
+                className={`flex-1 py-1.5 rounded font-bold text-center transition-colors text-[11px] ${copied ? 'bg-green-600 text-white' : 'bg-[#D4AF37] text-black hover:bg-[#Bfa030]'}`}
+              >
+                {copied ? 'Copied!' : 'Copy CSS'}
+              </button>
+              <button
+                onClick={resetTransform}
+                className="px-3 py-1.5 rounded border border-white/20 text-white/70 hover:text-white hover:border-white/40 transition-colors text-[11px] font-medium"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

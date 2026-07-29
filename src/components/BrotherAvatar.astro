@@ -176,14 +176,17 @@
       head.anchor.set(0.9, 1); // Shift anchor to the right (neck joint)
 
       // Blinking logic
-      setInterval(() => {
-        if (resources.blink && resources.head) {
-          head.texture = resources.blink;
-          setTimeout(() => {
-            head.texture = resources.head;
-          }, 150);
-        }
-      }, 4000 + Math.random() * 2000); // Randomize blink interval slightly
+      setInterval(
+        () => {
+          if (resources.blink && resources.head) {
+            head.texture = resources.blink;
+            setTimeout(() => {
+              head.texture = resources.head;
+            }, 150);
+          }
+        },
+        4000 + Math.random() * 2000,
+      ); // Randomize blink interval slightly
 
       const sky = new PIXI.Sprite(resources.sky);
       sky.anchor.set(0.5);
@@ -208,12 +211,140 @@
       const plan = new PIXI.Sprite(resources.plan);
       plan.anchor.set(0.5);
 
+      const conquestsBackdropTitle = new PIXI.Container();
+      conquestsBackdropTitle.position.set(-650, -560);
+      conquestsBackdropTitle.alpha = 0;
+
+      const conquestsTitleMain = new PIXI.Text("Conquests", {
+        fill: 0xf4eee7,
+        fontFamily: "Cormorant Garamond, serif",
+        fontSize: 390,
+        fontWeight: "600",
+        fontStyle: "normal",
+        letterSpacing: -15,
+      });
+      conquestsTitleMain.position.set(0, 0);
+      conquestsBackdropTitle.addChild(conquestsTitleMain);
+
       // Add children in Z-index order (back to front)
       pixiContainer.addChild(sky);
       pixiContainer.addChild(desk);
       pixiContainer.addChild(curtain);
+      pixiContainer.addChild(conquestsBackdropTitle);
       pixiContainer.addChild(pc);
       pixiContainer.addChild(plan);
+
+      // Interactive Conquests card rendered inside Pixi, between the
+      // environment and the character.
+      const cardWidth = 900;
+      const cardHeight = 520;
+      const cardSurface = new PIXI.Container();
+      const cardBackground = new PIXI.Graphics();
+      cardBackground.beginFill(0x4a2c1d, 1);
+      cardBackground.drawRect(0, 0, cardWidth, cardHeight);
+      cardBackground.endFill();
+      cardSurface.addChild(cardBackground);
+
+      const conquestNames = [
+        "Afus",
+        "Onseek",
+        "Visitfootball",
+        "Zemium",
+        "Pve",
+        "Selenitis",
+        "The Archive",
+      ];
+
+      conquestNames.forEach((name, index) => {
+        const row = new PIXI.Container();
+        row.position.set(0, 62 + index * 61);
+
+        const diamond = new PIXI.Graphics();
+        diamond.beginFill(0xcbb8aa, 0.72);
+        diamond.drawPolygon([0, 8, 10, 0, 20, 8, 10, 16]);
+        diamond.endFill();
+        diamond.position.set(0, 9);
+        row.addChild(diamond);
+
+        const label = new PIXI.Text(name, {
+          fill: 0xf4eee7,
+          fontFamily: "Georgia, serif",
+          fontSize: 34,
+          fontWeight: "600",
+        });
+        label.position.set(48, 0);
+        row.addChild(label);
+        row.x = (cardWidth - (48 + label.width)) / 2;
+
+        const numeral = new PIXI.Text(String(index + 1).padStart(2, "0"), {
+          fill: 0xd9ccc2,
+          fontFamily: "Arial, sans-serif",
+          fontSize: 16,
+          fontWeight: "700",
+          letterSpacing: 2,
+        });
+        numeral.anchor.set(1, 0.5);
+        numeral.position.set(cardWidth - 70 - row.x, 20);
+        row.addChild(numeral);
+
+        cardSurface.addChild(row);
+      });
+
+      const cardTexture = app.renderer.generateTexture(cardSurface, {
+        region: new PIXI.Rectangle(0, 0, cardWidth, cardHeight),
+        // The card is enlarged dramatically during the monitor dive, so keep
+        // a high-resolution backing texture to preserve sharp text and edges.
+        resolution: 3,
+      });
+      cardSurface.destroy({ children: true });
+
+      const conquestsCard = new PIXI.SimplePlane(cardTexture, 2, 2);
+      conquestsCard.alpha = 0;
+      conquestsCard.visible = false;
+      conquestsCard.eventMode = "static";
+      conquestsCard.cursor = "pointer";
+
+      const cardVertices = conquestsCard.geometry.getBuffer("aVertexPosition");
+      const baseCardVertices = new Float32Array(cardVertices.data);
+      const cardCornerOffsets = {
+        tl: { x: 0, y: 0 },
+        tr: { x: 0, y: 44 },
+        bl: { x: 85, y: 11 },
+        br: { x: -23, y: 2 },
+      };
+      let conquestsCardScale = 1;
+      const conquestsCardOffset = { x: 0, y: 0 };
+      const conquestsAvatarOffset = { x: 140, y: 0 };
+      const conquestsMonitorTransform = { x: 0, y: 75, scale: 1 };
+      const conquestsPlanTransform = { x: 0, y: 0, scale: 1 };
+      const conquestsTitleTransform = { x: 0, y: 0, scale: 1 };
+      let conquestsAvatarScale = 1;
+
+      const updateCardVertices = () => {
+        cardVertices.data[0] = baseCardVertices[0] + cardCornerOffsets.tl.x;
+        cardVertices.data[1] = baseCardVertices[1] + cardCornerOffsets.tl.y;
+        cardVertices.data[2] = baseCardVertices[2] + cardCornerOffsets.tr.x;
+        cardVertices.data[3] = baseCardVertices[3] + cardCornerOffsets.tr.y;
+        cardVertices.data[4] = baseCardVertices[4] + cardCornerOffsets.bl.x;
+        cardVertices.data[5] = baseCardVertices[5] + cardCornerOffsets.bl.y;
+        cardVertices.data[6] = baseCardVertices[6] + cardCornerOffsets.br.x;
+        cardVertices.data[7] = baseCardVertices[7] + cardCornerOffsets.br.y;
+        cardVertices.update();
+      };
+      updateCardVertices();
+
+      conquestsCard.on("pointertap", (event) => {
+        const local = event.getLocalPosition(conquestsCard);
+        const rowIndex = Math.floor((local.y - 62) / 61);
+        if (rowIndex < 0 || rowIndex >= conquestNames.length) return;
+        window.dispatchEvent(
+          new CustomEvent("pixi-conquest-select", {
+            detail: { index: rowIndex === 6 ? -1 : rowIndex },
+          }),
+        );
+      });
+
+      pixiContainer.addChild(conquestsCard);
 
       // Background Dark Overlay (between background and avatar)
       const bgDarkOverlay = new PIXI.Graphics();
@@ -242,6 +373,7 @@
         planDiveProgress: 0,
         avatarBrightness: 1,
         parallaxPan: 0,
+        conquestsCompositionProgress: 0,
         updateDiveProgress: function (progress) {
           this.diveProgress = Math.max(0, Math.min(1, progress));
         },
@@ -258,26 +390,96 @@
         updateBgOverlayOpacity: function (opacity) {
           bgDarkOverlay.alpha = opacity;
         },
+        updateConquestsCardOpacity: function (opacity) {
+          conquestsCard.alpha = Math.max(0, Math.min(1, opacity));
+          conquestsCard.visible = conquestsCard.alpha > 0.001;
+        },
+        updateConquestsCompositionProgress: function (progress) {
+          this.conquestsCompositionProgress = Math.max(
+            0,
+            Math.min(1, progress),
+          );
+          conquestsBackdropTitle.alpha =
+            this.conquestsCompositionProgress;
+        },
+        updateConquestsCardCorners: function (corners) {
+          for (const key of ["tl", "tr", "bl", "br"]) {
+            if (!corners[key]) continue;
+            cardCornerOffsets[key].x = Number(corners[key].x) || 0;
+            cardCornerOffsets[key].y = Number(corners[key].y) || 0;
+          }
+          updateCardVertices();
+        },
+        updateConquestsCardScale: function (scale) {
+          conquestsCardScale = Math.max(0.4, Math.min(1.8, Number(scale) || 1));
+        },
+        updateConquestsCardPosition: function (position) {
+          conquestsCardOffset.x = Number(position?.x) || 0;
+          conquestsCardOffset.y = Number(position?.y) || 0;
+        },
+        updateConquestsAvatarPosition: function (position) {
+          conquestsAvatarOffset.x = Number(position?.x) || 0;
+          conquestsAvatarOffset.y = Number(position?.y) || 0;
+        },
+        updateConquestsMonitorTransform: function (transform) {
+          conquestsMonitorTransform.x = Number(transform?.x) || 0;
+          conquestsMonitorTransform.y = Number(transform?.y) || 0;
+          conquestsMonitorTransform.scale = Math.max(
+            0.5,
+            Math.min(1.8, Number(transform?.scale) || 1),
+          );
+        },
+        updateConquestsPlanTransform: function (transform) {
+          conquestsPlanTransform.x = Number(transform?.x) || 0;
+          conquestsPlanTransform.y = Number(transform?.y) || 0;
+          conquestsPlanTransform.scale = Math.max(
+            0.5,
+            Math.min(1.8, Number(transform?.scale) || 1),
+          );
+        },
+        updateConquestsTitleTransform: function (transform) {
+          conquestsTitleTransform.x = Number(transform?.x) || 0;
+          conquestsTitleTransform.y = Number(transform?.y) || 0;
+          conquestsTitleTransform.scale = Math.max(
+            0.4,
+            Math.min(2.5, Number(transform?.scale) || 1),
+          );
+        },
+        updateConquestsAvatarScale: function (scale) {
+          conquestsAvatarScale = Math.max(
+            0.5,
+            Math.min(1.8, Number(scale) || 1),
+          );
+        },
+        getConquestsCardCorners: function () {
+          return JSON.parse(JSON.stringify(cardCornerOffsets));
+        },
+        getConquestsCardScreenBounds: function () {
+          const bounds = conquestsCard.getBounds();
+          const canvasRect = app.view.getBoundingClientRect();
+          const coverScale = Math.max(
+            canvasRect.width / app.screen.width,
+            canvasRect.height / app.screen.height,
+          );
+          const offsetX =
+            canvasRect.left +
+            (canvasRect.width - app.screen.width * coverScale) / 2;
+          const offsetY =
+            canvasRect.top +
+            (canvasRect.height - app.screen.height * coverScale) / 2;
+
+          return {
+            top: offsetY + bounds.top * coverScale,
+            left: offsetX + bounds.left * coverScale,
+            width: bounds.width * coverScale,
+            height: bounds.height * coverScale,
+          };
+        },
         updateHeadTarget: function (target) {
           this.headTargetY = target;
-        }
+        },
       };
-      const uiPanel = document.createElement("div");
-      uiPanel.style.position = "fixed";
-      uiPanel.style.top = "20px";
-      uiPanel.style.right = "20px";
-      uiPanel.style.backgroundColor = "rgba(0,0,0,0.8)";
-      uiPanel.style.color = "#00FF00";
-      uiPanel.style.padding = "15px";
-      uiPanel.style.fontFamily = "monospace";
-      uiPanel.style.fontSize = "14px";
-      uiPanel.style.zIndex = "9999";
-      uiPanel.style.borderRadius = "8px";
-      uiPanel.style.pointerEvents = "none";
-      uiPanel.innerHTML =
-        "Hold SHIFT to drag layers<br>Values will appear here.";
-      document.body.appendChild(uiPanel);
-
+      window.dispatchEvent(new CustomEvent("avatar-controller-ready"));
       // Animation variables
       let currentConfig = avatarObj.value;
 
@@ -460,8 +662,6 @@
               (curtainTexture.height * currentConfig.curtainScale) / 2 -
               curtainPy;
 
-
-
             newConfigX = curtainBaseX;
             newConfigY = curtainBaseY;
           } else if (draggedSprite.name === "pc") {
@@ -478,7 +678,6 @@
             newConfigY = planBaseY;
           }
 
-          uiPanel.innerHTML = `<b>Layer: ${draggedSprite.name}</b><br>${draggedSprite.name}X: ${newConfigX.toFixed(3)}<br>${draggedSprite.name}Y: ${newConfigY.toFixed(3)}<br><span style="color:#00FF00; font-size:11px;">(Auto-saving to Theatre...)</span>`;
         }
       });
 
@@ -542,12 +741,11 @@
         // This locks the composition to exactly how you programmed it on your monitor
         const w = 2560;
         const h = 1440;
-        
+
         const scaleX = w / logicalBaseWidth;
         const scaleY = h / logicalBaseHeight;
         const coverScale = Math.max(scaleX, scaleY);
         const finalScale = coverScale * config.scale;
-
         pixiContainer.scale.set(finalScale);
 
         // Center the container so 0,0 is exactly the middle of the screen
@@ -662,6 +860,10 @@
         const pan = window.avatarController
           ? window.avatarController.parallaxPan
           : 0;
+        const conquestsProgress =
+          window.avatarController?.conquestsCompositionProgress ?? 0;
+        const conquestsOffsetProgress =
+          conquestsProgress * (1 - p) * (1 - q);
 
         // --- DIVE IN SCALING ---
         const bgBleed = 1.35; // 35% extra scale to hide edges during parallax and UI container shifts
@@ -669,26 +871,51 @@
         sky.scale.set(currentConfig.skyScale * bgScale);
         curtain.scale.set(currentConfig.curtainScale * bgScale);
 
-        const monitorScale = bgBleed + p * 3.5;
+        const monitorScale =
+          (bgBleed + p * 3.5) *
+          (1 +
+            (conquestsMonitorTransform.scale - 1) *
+              conquestsOffsetProgress);
         pc.scale.set(currentConfig.pcScale * monitorScale);
         desk.scale.set(currentConfig.deskScale * monitorScale);
 
-        const planScaleMultiplier = bgBleed + q * 3.5;
+        const planScaleMultiplier =
+          (bgBleed + q * 3.5) *
+          (1 +
+            (conquestsPlanTransform.scale - 1) *
+              conquestsOffsetProgress);
 
-        const avatarScale = 1 + (p * 4.0) + (q * 4.0);
+        const avatarScale =
+          (1 + p * 4.0 + q * 4.0) *
+          (1 +
+            (conquestsAvatarScale - 1) * conquestsOffsetProgress);
         avatarContainer.scale.set(avatarScale);
-        avatarContainer.x = (p * 2500) + (q * -1500) + (pan * 400); // Pan avatar left/right
-        avatarContainer.y = (p * 1200) + (q * 1200); // Slide down
-        diveBlurFilter.blur = (p * 20) + (q * 20);
+        // On the Conquests screen, keep the character slightly farther left so
+        // mouse parallax cannot pull him completely away from the monitor.
+        // Fade this composition offset out during either dive transition.
+        const conquestsAvatarOffsetX =
+          conquestsAvatarOffset.x * conquestsOffsetProgress;
+        const conquestsAvatarOffsetY =
+          conquestsAvatarOffset.y * conquestsOffsetProgress;
+        avatarContainer.x =
+          p * 2500 +
+          q * -1500 +
+          pan * 400 +
+          conquestsAvatarOffsetX;
+        avatarContainer.y =
+          p * 1200 + q * 1200 + conquestsAvatarOffsetY;
+        diveBlurFilter.blur = p * 20 + q * 20;
 
         // Apply environment parallax globally
         sky.position.set(
-          skyBaseX + skyPx + skyDriftX + (pan * 100), // Sky pans to create depth
+          skyBaseX + skyPx + skyDriftX + pan * 100, // Sky pans to create depth
           skyBaseY + skyPy + skyDriftY,
         );
-        const scaledCurtainW = curtain.texture.width * currentConfig.curtainScale;
-        const scaledCurtainH = curtain.texture.height * currentConfig.curtainScale;
-        curtain.x = curtainBaseX - scaledCurtainW / 2 + curtainPx + (pan * 40);
+        const scaledCurtainW =
+          curtain.texture.width * currentConfig.curtainScale;
+        const scaledCurtainH =
+          curtain.texture.height * currentConfig.curtainScale;
+        curtain.x = curtainBaseX - scaledCurtainW / 2 + curtainPx + pan * 40;
         curtain.y = curtainBaseY - scaledCurtainH / 2 + curtainPy;
 
         // Simulate wind deformation on the curtain
@@ -697,7 +924,10 @@
           const initialX = initialCurtainVertices[i];
           const initialY = initialCurtainVertices[i + 1];
           const yProgress = initialY / curtain.texture.height;
-          const windEffect = Math.sin(windSpeed + initialX * 0.005 + initialY * 0.01) * 45 * yProgress;
+          const windEffect =
+            Math.sin(windSpeed + initialX * 0.005 + initialY * 0.01) *
+            45 *
+            yProgress;
           curtainVertices.data[i] = initialX + windEffect;
         }
         curtainVertices.update();
@@ -716,12 +946,60 @@
         // Interpolate PC and Desk position
         const focalX = pcBaseX + pcPx;
         const focalY = pcBaseY + pcPy;
-        const currentFocalX = focalX * (1 - p) + (q * -1500) + (pan * 250); // Desk/PC pan to create depth
-        const currentFocalY = focalY * (1 - p);
+        const conquestsMonitorOffsetX =
+          conquestsMonitorTransform.x * conquestsOffsetProgress;
+        const conquestsMonitorOffsetY =
+          conquestsMonitorTransform.y * conquestsOffsetProgress;
+        // Fade the menu-stage pan out as the monitor approaches the camera.
+        // This shifts the enlarged monitor left, focusing on its right side and
+        // carrying the left bezel safely beyond the viewport.
+        const currentFocalX =
+          focalX * (1 - p) +
+          q * -1500 +
+          pan * 250 * (1 - p) +
+          conquestsMonitorOffsetX;
+        const currentFocalY =
+          focalY * (1 - p) + conquestsMonitorOffsetY;
 
-        const scaledPcW = pc.texture.width * currentConfig.pcScale * monitorScale;
-        const scaledPcH = pc.texture.height * currentConfig.pcScale * monitorScale;
-        pc.position.set(currentFocalX - scaledPcW / 2, currentFocalY - scaledPcH / 2);
+        const scaledPcW =
+          pc.texture.width * currentConfig.pcScale * monitorScale;
+        const scaledPcH =
+          pc.texture.height * currentConfig.pcScale * monitorScale;
+        pc.position.set(
+          currentFocalX - scaledPcW / 2,
+          currentFocalY - scaledPcH / 2,
+        );
+
+        // Pin the card to the monitor's inner display. These measurements are
+        // expressed in the native 564×477 monitor texture, so the card follows
+        // every monitor scale, pan, and mouse-parallax update automatically.
+        const monitorPixelScale = currentConfig.pcScale * monitorScale;
+        const screenLeft = 105;
+        const screenTop = 43;
+        const screenWidth = 392;
+        const screenHeight = 286;
+        // Keep the architectural title in the scene itself. Its placement must
+        // not inherit the monitor's parallax, adjustment, or dive-in zoom.
+        const titleMonitorScale = currentConfig.pcScale * bgBleed;
+        const titleMonitorW = pc.texture.width * titleMonitorScale;
+        const titleMonitorH = pc.texture.height * titleMonitorScale;
+        conquestsBackdropTitle.position.set(
+          pcBaseX + 250 - titleMonitorW / 2 - 80 * titleMonitorScale +
+            conquestsTitleTransform.x,
+          pcBaseY + 75 - titleMonitorH / 2 - 255 +
+            conquestsTitleTransform.y,
+        );
+        conquestsBackdropTitle.scale.set(conquestsTitleTransform.scale);
+        conquestsCard.position.set(
+          pc.x + screenLeft * monitorPixelScale + conquestsCardOffset.x,
+          pc.y + screenTop * monitorPixelScale + conquestsCardOffset.y,
+        );
+        conquestsCard.scale.set(
+          ((screenWidth * monitorPixelScale) / cardWidth) *
+            conquestsCardScale,
+          ((screenHeight * monitorPixelScale) / cardHeight) *
+            conquestsCardScale,
+        );
 
         if (p > 0.8) {
           pc.alpha = Math.max(0, 1 - (p - 0.8) * 5); // Fades from 1 to 0 between 0.8 and 1.0
@@ -740,8 +1018,13 @@
         // Plan Dive Interpolation
         const planFocalX = planBaseX + planPx;
         const planFocalY = planBaseY + planPy;
-        const currentPlanFocalX = planFocalX * (1 - q) + (p * 1500); 
-        const currentPlanFocalY = planFocalY * (1 - q);
+        const currentPlanFocalX =
+          planFocalX * (1 - q) +
+          p * 1500 +
+          conquestsPlanTransform.x * conquestsOffsetProgress;
+        const currentPlanFocalY =
+          planFocalY * (1 - q) +
+          conquestsPlanTransform.y * conquestsOffsetProgress;
 
         plan.scale.set(currentConfig.planScale * planScaleMultiplier);
         plan.position.set(currentPlanFocalX, currentPlanFocalY);
@@ -821,7 +1104,10 @@
         }
 
         // Smoothly interpolate head look target
-        const targetHeadLook = window.avatarController && window.avatarController.headTargetY ? window.avatarController.headTargetY : 0;
+        const targetHeadLook =
+          window.avatarController && window.avatarController.headTargetY
+            ? window.avatarController.headTargetY
+            : 0;
         currentHeadLookY += (targetHeadLook - currentHeadLookY) * 0.1;
 
         const headLookRot = currentHeadLookY * -0.05; // Negative rotation tilts the face downwards
@@ -835,12 +1121,14 @@
           headBaseX + headPx + headAmbientX + anchorOffset,
           headBaseY + headPy + headAmbientY + headLookYOffset,
         );
-        head.rotation = currentConfig.headRotation + headAmbientRot + headLookRot;
+        head.rotation =
+          currentConfig.headRotation + headAmbientRot + headLookRot;
 
         hand.position.set(
           handBaseX + handPx + handAmbientX,
           handBaseY + handPy + handAmbientY,
         );
+
       });
     } catch (error) {
       console.error("PixiJS Initialization Error:", error);
