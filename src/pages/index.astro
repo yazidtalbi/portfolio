@@ -46,47 +46,469 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       .lenis.lenis-stopped {
         overflow: hidden;
       }
+
+      /* Custom sleek scrollbar for project content container (matching Image 2 RPG style) */
+      #project-scroll-modal::-webkit-scrollbar {
+        width: 6px;
+      }
+      #project-scroll-modal::-webkit-scrollbar-track {
+        background: transparent;
+        margin-top: 12px;
+        margin-bottom: 12px;
+      }
+      #project-scroll-modal::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.55);
+        border-radius: 9999px;
+        box-shadow: 0 0 6px rgba(0, 0, 0, 0.25);
+        transition: background 0.2s ease;
+      }
+      #project-scroll-modal::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.9);
+      }
+      #project-scroll-modal {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.55) transparent;
+      }
+
+      body.site-is-loading {
+        overflow: hidden;
+      }
+      body.site-is-loading #main-nav,
+      body.site-is-loading #opening-scene-loader-frame ~ * {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      #opening-scene-loader-frame {
+        transform: scale(var(--opening-scene-loader-scale, 0.28));
+        transform-origin: 50% 50%;
+        will-change: transform;
+        transition: transform 1.35s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      body.site-loader-expanding #opening-scene-loader-frame,
+      body:not(.site-is-loading) #opening-scene-loader-frame {
+        transform: scale(1);
+      }
+      .scene-identity-logo {
+        opacity: 0;
+        clip-path: inset(0 52% 0 52%);
+        transform: translateY(18px) scale(0.96);
+        transform-origin: 50% 50%;
+        will-change: opacity, transform, clip-path;
+        transition:
+          opacity 0.7s ease,
+          transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+          clip-path 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .scene-identity-role {
+        opacity: 0;
+        filter: blur(7px);
+        transform: translateY(14px);
+        will-change: opacity, transform, filter;
+        transition:
+          opacity 0.75s ease 0.55s,
+          transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s,
+          filter 0.9s ease 0.55s;
+      }
+      body.scene-intro-ready .scene-identity-logo {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translateY(0) scale(1);
+      }
+      body.scene-intro-ready .scene-identity-role {
+        opacity: 0.94;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+      .nav-reveal-item {
+        opacity: 0;
+        transform: translateY(-16px);
+        filter: blur(5px);
+        will-change: opacity, transform, filter;
+        transition:
+          opacity 0.7s ease,
+          transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.8s ease;
+      }
+      body.scene-intro-ready .nav-reveal-item {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+      body.scene-intro-ready .nav-reveal-item:nth-child(1) {
+        transition-delay: 0.12s;
+      }
+      body.scene-intro-ready .nav-reveal-item:nth-child(2) {
+        transition-delay: 0.26s;
+      }
+      body.scene-intro-ready .nav-reveal-item:nth-child(3) {
+        transition-delay: 0.4s;
+      }
+      .site-loader {
+        --loader-art-width: min(410px, 36vw);
+        --loader-art-height: calc(var(--loader-art-width) / 1.42);
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        color: #292826;
+        background: transparent;
+        transition:
+          visibility 0s linear 1.4s;
+      }
+      .site-loader__veil {
+        position: absolute;
+        background-color: #f3f1ec;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+        transition:
+          top 1.35s cubic-bezier(0.76, 0, 0.24, 1),
+          right 1.35s cubic-bezier(0.76, 0, 0.24, 1),
+          bottom 1.35s cubic-bezier(0.76, 0, 0.24, 1),
+          left 1.35s cubic-bezier(0.76, 0, 0.24, 1),
+          opacity 0.3s ease;
+      }
+      .site-loader__veil--top {
+        inset: 0 0 calc(50% + var(--loader-art-height) / 2);
+      }
+      .site-loader__veil--bottom {
+        inset: calc(50% + var(--loader-art-height) / 2) 0 0;
+      }
+      .site-loader__veil--left {
+        top: calc(50% - var(--loader-art-height) / 2);
+        right: calc(50% + var(--loader-art-width) / 2);
+        bottom: calc(50% - var(--loader-art-height) / 2);
+        left: 0;
+      }
+      .site-loader__veil--right {
+        top: calc(50% - var(--loader-art-height) / 2);
+        right: 0;
+        bottom: calc(50% - var(--loader-art-height) / 2);
+        left: calc(50% + var(--loader-art-width) / 2);
+      }
+      .site-loader__veil--center {
+        left: 50%;
+        top: 50%;
+        width: var(--loader-art-width);
+        height: var(--loader-art-height);
+        transform: translate(-50%, -50%);
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 1.15s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .site-loader__composition {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: min(920px, 92vw);
+        height: min(440px, 55vh);
+      }
+      .site-loader__name {
+        position: absolute;
+        z-index: 2;
+        margin: 0;
+        white-space: nowrap;
+        line-height: 0.85;
+        color: #302f2d;
+        opacity: 0;
+        will-change: transform;
+        transition:
+          opacity 0.7s ease,
+          transform 1.25s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .site-loader__name--first {
+        right: calc(50% + 18px);
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(64px, 8vw, 116px);
+        font-weight: 600;
+        transform: translateX(0);
+      }
+      .site-loader__name--last {
+        left: calc(50% + 18px);
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(64px, 8vw, 116px);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        transform: translateX(0);
+      }
+      .site-loader__art {
+        position: relative;
+        z-index: 3;
+        width: var(--loader-art-width);
+        aspect-ratio: 1.42;
+        overflow: hidden;
+        opacity: 0;
+        clip-path: inset(50% 50% 50% 50%);
+        transform: scale(0.92);
+        transition:
+          opacity 0.35s ease,
+          clip-path 1.15s cubic-bezier(0.76, 0, 0.24, 1),
+          transform 1.15s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .site-loader.is-visible .site-loader__name {
+        opacity: 1;
+      }
+      .site-loader.is-expanded .site-loader__name--first {
+        transform: translateX(clamp(-250px, -20vw, -160px));
+      }
+      .site-loader.is-expanded .site-loader__name--last {
+        transform: translateX(clamp(160px, 20vw, 250px));
+      }
+      .site-loader.is-scene-ready .site-loader__art {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: scale(1);
+      }
+      .site-loader.is-scene-ready .site-loader__veil--center {
+        clip-path: inset(50% 50% 50% 50%);
+      }
+      .site-loader.is-unveiling .site-loader__veil--top {
+        bottom: 100%;
+      }
+      .site-loader.is-unveiling .site-loader__veil--right {
+        top: 0;
+        bottom: 0;
+        left: 100%;
+      }
+      .site-loader.is-unveiling .site-loader__veil--bottom {
+        top: 100%;
+      }
+      .site-loader.is-unveiling .site-loader__veil--left {
+        top: 0;
+        right: 100%;
+        bottom: 0;
+      }
+      .site-loader.is-unveiling .site-loader__name {
+        opacity: 0;
+        transition-duration: 0.3s;
+      }
+      .site-loader.is-unveiling {
+        pointer-events: none;
+      }
+      .site-loader.is-finished {
+        visibility: hidden;
+      }
+
+      @media (max-width: 700px) {
+        .site-loader {
+          --loader-art-width: min(64vw, 300px);
+        }
+        .site-loader__composition {
+          height: 420px;
+        }
+        .site-loader__name--first {
+          right: calc(50% + 12px);
+        }
+        .site-loader__name--last {
+          left: calc(50% + 12px);
+        }
+        .site-loader.is-expanded .site-loader__name--first {
+          transform: translate(-18vw, -140px);
+        }
+        .site-loader.is-expanded .site-loader__name--last {
+          transform: translate(18vw, 140px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .site-loader,
+        .site-loader * {
+          transition-duration: 0.01ms !important;
+          transition-delay: 0ms !important;
+        }
+      }
     </style>
   </head>
   <body
-    class="bg-noise text-gray-900 selection:bg-black selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden"
+    class="site-is-loading bg-noise text-gray-900 selection:bg-black selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden"
   >
+    <div
+      id="site-loader"
+      class="site-loader"
+      role="status"
+      aria-label="Loading Yazid Talbi's portfolio"
+    >
+      <span class="site-loader__veil site-loader__veil--top"></span>
+      <span class="site-loader__veil site-loader__veil--right"></span>
+      <span class="site-loader__veil site-loader__veil--bottom"></span>
+      <span class="site-loader__veil site-loader__veil--left"></span>
+      <span class="site-loader__veil site-loader__veil--center"></span>
+      <div class="site-loader__composition">
+        <p class="site-loader__name site-loader__name--first">Yazid</p>
+        <div class="site-loader__art" aria-hidden="true"></div>
+        <p class="site-loader__name site-loader__name--last">Talbi</p>
+      </div>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const loader = document.getElementById("site-loader");
+        if (!loader) return;
+
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const startedAt = performance.now();
+        const minimumDuration = reducedMotion ? 150 : 3200;
+
+        const syncScenePreviewScale = () => {
+          const previewWidth =
+            window.innerWidth <= 700
+              ? Math.min(window.innerWidth * 0.64, 300)
+              : Math.min(window.innerWidth * 0.36, 410);
+          // Match the live viewport exactly so the scaled scene fills the
+          // preview without letterbox strips.
+          const previewScale = previewWidth / window.innerWidth;
+          const previewHeight = window.innerHeight * previewScale;
+          loader.style.setProperty(
+            "--loader-art-height",
+            `${previewHeight}px`,
+          );
+          document.documentElement.style.setProperty(
+            "--opening-scene-loader-scale",
+            String(previewScale),
+          );
+        };
+        syncScenePreviewScale();
+        window.addEventListener("resize", syncScenePreviewScale, {
+          passive: true,
+        });
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => loader.classList.add("is-visible"));
+        });
+
+        let namesReady = reducedMotion;
+        let sceneReady = Boolean(window.avatarController);
+        let pageReady = document.readyState === "complete";
+        let sceneRevealStartedAt = 0;
+        let dismissScheduled = false;
+
+        const revealScene = () => {
+          if (!namesReady || !sceneReady || sceneRevealStartedAt) return;
+          sceneRevealStartedAt = performance.now();
+          loader.classList.add("is-scene-ready");
+          document.body.classList.add("loader-scene-ready");
+          maybeDismiss();
+        };
+
+        window.setTimeout(
+          () => {
+            namesReady = true;
+            loader.classList.add("is-expanded");
+            revealScene();
+          },
+          reducedMotion ? 0 : 900,
+        );
+
+        const onSceneReady = () => {
+          sceneReady = true;
+          revealScene();
+        };
+        window.addEventListener("avatar-controller-ready", onSceneReady, {
+          once: true,
+        });
+        // Avoid trapping the visitor if WebGL cannot initialize.
+        window.setTimeout(onSceneReady, 7000);
+
+        const dismiss = () => {
+          if (dismissScheduled) return;
+          dismissScheduled = true;
+          const now = performance.now();
+          const revealDuration = reducedMotion ? 0 : 1150;
+          const earliestDismissal = Math.max(
+            startedAt + minimumDuration,
+            sceneRevealStartedAt + revealDuration,
+          );
+          const remaining = Math.max(0, earliestDismissal - now);
+          window.setTimeout(() => {
+            document.body.classList.add("site-loader-expanding");
+            loader.classList.add("is-unveiling");
+            window.setTimeout(() => {
+              loader.classList.add("is-finished");
+              document.body.classList.remove(
+                "site-is-loading",
+                "site-loader-expanding",
+                "loader-scene-ready",
+              );
+              document.body.classList.add("scene-intro-ready");
+              window.dispatchEvent(new CustomEvent("site-loader-complete"));
+              window.removeEventListener("resize", syncScenePreviewScale);
+              loader.remove();
+            }, reducedMotion ? 20 : 1400);
+          }, remaining);
+        };
+
+        function maybeDismiss() {
+          if (pageReady && sceneRevealStartedAt) dismiss();
+        }
+
+        if (!pageReady) {
+          window.addEventListener(
+            "load",
+            () => {
+              pageReady = true;
+              maybeDismiss();
+            },
+            { once: true },
+          );
+        } else {
+          maybeDismiss();
+        }
+      })();
+    </script>
+
     {/* Navigation Bar */}
     <nav
       id="main-nav"
       class="fixed top-0 left-0 w-full px-6 py-6 bg-transparent flex items-center z-[100] pointer-events-auto text-white"
     >
       {/* Far left: Logo */}
-      <div class="flex w-[150px] shrink-0 justify-start items-center">
+      <div class="nav-reveal-item flex w-[150px] shrink-0 justify-start items-center">
         <a href="#" class="flex items-center">
-          <img id="nav-logo" src="/assets/yzd6.svg" alt="YZD Logo" class="h-6 w-auto filter invert transition-all duration-300" />
+          <img
+            id="nav-logo"
+            src="/assets/yzd6.svg"
+            alt="YZD Logo"
+            class="h-6 w-auto filter invert transition-all duration-300"
+          />
         </a>
       </div>
 
       {/* Evenly distributed navigation */}
       <div
-        class="hidden lg:flex min-w-0 flex-1 justify-evenly items-center text-[12px] font-bold tracking-widest uppercase"
+        class="nav-reveal-item hidden lg:flex min-w-0 flex-1 justify-evenly items-center text-[12px] font-bold tracking-widest uppercase"
       >
         <a href="#" class="opacity-50 hover:opacity-100 transition-opacity"
           >The Artisan</a
         >
-        <a href="#exhibition-section" class="opacity-100 relative transition-opacity"
-          >
+        <a
+          href="#exhibition-section"
+          class="opacity-100 relative transition-opacity"
+        >
           The Conquests
-          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#D4AF37] rounded-full"></div>
-        </a
+          <div
+            class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#D4AF37] rounded-full"
+          >
+          </div>
+        </a>
+        <a
+          href="#fikra-section"
+          class="opacity-50 hover:opacity-100 transition-opacity">The Craft</a
         >
-        <a href="#fikra-section" class="opacity-50 hover:opacity-100 transition-opacity"
-          >The Craft</a
-        >
-        <a href="#creative-class-section" class="opacity-50 hover:opacity-100 transition-opacity"
+        <a
+          href="#creative-class-section"
+          class="opacity-50 hover:opacity-100 transition-opacity"
           >The Philosophy</a
         >
       </div>
 
       {/* Far right: CTA */}
-      <div class="ml-auto flex w-[220px] shrink-0 justify-end items-center">
-        <a id="nav-btn" href="#contact"
+      <div class="nav-reveal-item ml-auto flex w-[220px] shrink-0 justify-end items-center">
+        <a
+          id="nav-btn"
+          href="#contact"
           class="border border-white text-white px-8 py-2.5 rounded-[50%] text-[11px] md:text-[13px] font-serif font-medium tracking-[0.08em] hover:bg-white/10 transition-colors duration-300 whitespace-nowrap"
         >
           Let's thrive together
@@ -95,61 +517,108 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </nav>
 
     <script>
-      const nav = document.getElementById('main-nav');
-      const logo = document.getElementById('nav-logo');
-      const btn = document.getElementById('nav-btn');
-      const fikraSection = document.getElementById('fikra-section');
-      const exhibitionSection = document.getElementById('exhibition-section');
-      const slidingStripContainer = document.getElementById('sliding-strip-container');
-      const contactSection = document.getElementById('contact');
-      const footerSection = document.getElementById('footer-section');
-      
+      const nav = document.getElementById("main-nav");
+      const logo = document.getElementById("nav-logo");
+      const btn = document.getElementById("nav-btn");
+      const fikraSection = document.getElementById("fikra-section");
+      const exhibitionSection = document.getElementById("exhibition-section");
+      const slidingStripContainer = document.getElementById(
+        "sliding-strip-container",
+      );
+      const contactSection = document.getElementById("contact");
+      const footerSection = document.getElementById("footer-section");
+
+      const updateNavTheme = (isLightBackground) => {
+        if (!nav) return;
+        if (isLightBackground) {
+          nav.classList.remove("text-white");
+          nav.classList.add("text-black");
+          if (logo) logo.classList.remove("invert");
+          if (btn) {
+            btn.classList.remove(
+              "border-white",
+              "text-white",
+              "hover:bg-white/10",
+            );
+            btn.classList.add(
+              "border-black",
+              "text-black",
+              "hover:bg-black/5",
+            );
+          }
+        } else {
+          nav.classList.remove("text-black");
+          nav.classList.add("text-white");
+          if (logo) logo.classList.add("invert");
+          if (btn) {
+            btn.classList.remove(
+              "border-black",
+              "text-black",
+              "hover:bg-black/5",
+            );
+            btn.classList.add(
+              "border-white",
+              "text-white",
+              "hover:bg-white/10",
+            );
+          }
+        }
+      };
+
+      (window as any).setNavDarkTheme = () => updateNavTheme(true);
+      (window as any).setNavLightTheme = () => updateNavTheme(false);
+      (window as any).hideNav = () => {
+        if (nav) {
+          nav.style.opacity = '0';
+          nav.style.pointerEvents = 'none';
+          nav.style.transition = 'opacity 0.3s ease';
+        }
+      };
+      (window as any).showNav = () => {
+        if (nav) {
+          nav.style.opacity = '1';
+          nav.style.pointerEvents = 'auto';
+          nav.style.transition = 'opacity 0.3s ease';
+        }
+      };
+
       let ticking = false;
-      window.addEventListener('scroll', () => {
-        if (!nav || ticking) return;
-        
-        window.requestAnimationFrame(() => {
-          let isLightBackground = false;
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!nav || ticking || (window as any).isProjectModalActive) return;
 
-          const checkSection = (section) => {
-            if (!section) return false;
-            const rect = section.getBoundingClientRect();
-            return (rect.top <= 80 && rect.bottom >= 80);
-          };
+          window.requestAnimationFrame(() => {
+            let isLightBackground = false;
 
-          if (
-            checkSection(fikraSection) || 
-            checkSection(exhibitionSection) || 
-            checkSection(slidingStripContainer) ||
-            checkSection(contactSection) ||
-            checkSection(footerSection)
-          ) {
-            isLightBackground = true;
-          }
+            const checkSection = (section) => {
+              if (!section) return false;
+              const rect = section.getBoundingClientRect();
+              return rect.top <= 80 && rect.bottom >= 80;
+            };
 
-          if (isLightBackground) {
-            nav.classList.remove('text-white');
-            nav.classList.add('text-black');
-            if (logo) logo.classList.remove('invert');
-            if (btn) {
-              btn.classList.remove('border-white', 'text-white', 'hover:bg-white/10');
-              btn.classList.add('border-black', 'text-black', 'hover:bg-black/5');
+            if (
+              checkSection(fikraSection) ||
+              checkSection(exhibitionSection) ||
+              checkSection(slidingStripContainer) ||
+              checkSection(contactSection) ||
+              checkSection(footerSection)
+            ) {
+              isLightBackground = true;
             }
-          } else {
-            nav.classList.remove('text-black');
-            nav.classList.add('text-white');
-            if (logo) logo.classList.add('invert');
-            if (btn) {
-              btn.classList.remove('border-black', 'text-black', 'hover:bg-black/5');
-              btn.classList.add('border-white', 'text-white', 'hover:bg-white/10');
+
+            if ((window as any).isArtisanDetailActive) {
+              isLightBackground = true;
             }
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }, { passive: true });
+
+            updateNavTheme(isLightBackground);
+            ticking = false;
+          });
+          ticking = true;
+        },
+        { passive: true },
+      );
     </script>
-
 
     {/* Video/Avatar Section */}
     <section class="sticky top-0 w-full h-screen z-0 overflow-hidden">
@@ -171,7 +640,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           The Artisan Pact
         </h2>
         <p class="text-[17px] text-[#4a4a4a] max-w-2xl mx-auto leading-relaxed">
-          Product design practice shaped by clarity, depth, and long-term thinking.
+          Product design practice shaped by clarity, depth, and long-term
+          thinking.
         </p>
       </div>
 
@@ -179,20 +649,29 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div class="w-full px-4 md:px-12 lg:px-24 xl:px-32 mx-auto">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1">
           {/* Row 1, Col 1: The Counsel */}
-          <div class="aspect-square bg-[#B41A17] rounded-none p-6 md:p-8 flex flex-col">
-            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white">
+          <div
+            class="aspect-square bg-[#B41A17] rounded-none p-6 md:p-8 flex flex-col"
+          >
+            <h3
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
+            >
               The Counsel
             </h3>
             <div class="text-[15px] text-white/90 mt-2 font-medium">
               Strategic direction
             </div>
             <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
-              I help identify what matters, what should be simplified, and where the product should go—before time is spent designing the wrong solution.
+              I help identify what matters, what should be simplified, and where
+              the product should go—before time is spent designing the wrong
+              solution.
             </div>
           </div>
 
           {/* Row 1, Col 2: Empty Space */}
-          <div class="hidden lg:block aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"></div>
+          <div
+            class="hidden lg:block aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"
+          >
+          </div>
 
           {/* Row 1, Col 3: Mosaic */}
           <div class="aspect-square rounded-none overflow-hidden relative">
@@ -204,62 +683,91 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           </div>
 
           {/* Row 1, Col 4: The Fine Hand */}
-          <div class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col">
-            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white">
+          <div
+            class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col"
+          >
+            <h3
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
+            >
               The Fine Hand
             </h3>
             <div class="text-[15px] text-white/90 mt-2 font-medium">
               Distinguished craft
             </div>
             <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
-              Thoughtful hierarchy, precise details, and a distinctive visual identity give the product credibility and make it memorable.
+              Thoughtful hierarchy, precise details, and a distinctive visual
+              identity give the product credibility and make it memorable.
             </div>
           </div>
 
           {/* Row 2, Col 1: The Living System */}
-          <div class="aspect-square bg-[#1F1A16] rounded-none p-6 md:p-8 flex flex-col">
-            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white">
+          <div
+            class="aspect-square bg-[#1F1A16] rounded-none p-6 md:p-8 flex flex-col"
+          >
+            <h3
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
+            >
               The Living System
             </h3>
             <div class="text-[15px] text-white/90 mt-2 font-medium">
               Systems built to last
             </div>
             <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
-              I design reusable patterns, responsive behaviours, connected flows, and thoughtful states—not isolated screens that become difficult to scale.
+              I design reusable patterns, responsive behaviours, connected
+              flows, and thoughtful states—not isolated screens that become
+              difficult to scale.
             </div>
           </div>
 
           {/* Row 2, Col 2: The Steady Accord */}
-          <div class="aspect-square bg-white rounded-none p-6 md:p-8 flex flex-col">
-            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]">
+          <div
+            class="aspect-square bg-white rounded-none p-6 md:p-8 flex flex-col"
+          >
+            <h3
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16]"
+            >
               The Steady Accord
             </h3>
             <div class="text-[15px] text-[#1F1A16]/90 mt-2 font-medium">
               A dependable partnership
             </div>
-            <div class="mt-auto text-[14px] text-[#1F1A16]/80 leading-relaxed pr-4">
-              Clear communication, structured decisions, and close collaboration keep the work focused, transparent, and moving forward.
+            <div
+              class="mt-auto text-[14px] text-[#1F1A16]/80 leading-relaxed pr-4"
+            >
+              Clear communication, structured decisions, and close collaboration
+              keep the work focused, transparent, and moving forward.
             </div>
           </div>
 
           {/* Row 2, Col 3: Empty Space */}
-          <div class="hidden lg:block aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"></div>
+          <div
+            class="hidden lg:block aspect-square bg-transparent rounded-none transition-colors duration-300 hover:bg-[#1F1A16]/10"
+          >
+          </div>
 
           {/* Row 2, Col 4: Call to Action */}
-          <div class="group aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col items-start relative overflow-hidden cursor-pointer">
+          <div
+            class="group aspect-square bg-[#D49D1D] rounded-none p-6 md:p-8 flex flex-col items-start relative overflow-hidden cursor-pointer"
+          >
             {/* Background Hover Image */}
-            <div class="absolute inset-0 w-full h-full z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none">
+            <div
+              class="absolute inset-0 w-full h-full z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none"
+            >
               <img
                 src="/assets/bird-hd.png"
                 alt="Pigeon Carrier"
                 class="absolute w-[90%] md:w-[85%] h-auto max-h-[95%] bottom-0 right-[-5%] object-contain object-right-bottom transform group-hover:scale-105 transition-transform duration-700 ease-out origin-bottom-right"
               />
             </div>
-            
-            <h3 class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16] relative z-10">
+
+            <h3
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16] relative z-10"
+            >
               Together we thrive
             </h3>
-            <button class="mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider">
+            <button
+              class="mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider"
+            >
               Request partnership
             </button>
           </div>
@@ -272,7 +780,6 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       id="creative-class-section"
       class="relative w-full min-h-[70vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
     >
-
       {/* Paint Overlay */}
       <div
         class="absolute inset-0 w-full h-full pointer-events-none z-50"
@@ -297,18 +804,37 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             <p
               class="text-white/90 text-[15px] md:text-[17px] font-normal leading-relaxed mb-8 pr-8"
             >
-              Combining strategic thinking, UX craft and AI experimentation, with the right tools carefully selected for each project to create intelligent, memorable products.
+              Combining strategic thinking, UX craft and AI experimentation,
+              with the right tools carefully selected for each project to create
+              intelligent, memorable products.
             </p>
 
             <div class="flex flex-wrap gap-2.5 relative z-20 mb-10">
-              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Product Strategy</span>
-              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">UX & UI Design</span>
-              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">AI Prototyping</span>
-              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Agentic Experiences</span>
-              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Design Systems</span>
-              <span class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight">Product Audits</span>
+              <span
+                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight"
+                >Product Strategy</span
+              >
+              <span
+                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight"
+                >UX & UI Design</span
+              >
+              <span
+                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight"
+                >AI Prototyping</span
+              >
+              <span
+                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight"
+                >Agentic Experiences</span
+              >
+              <span
+                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight"
+                >Design Systems</span
+              >
+              <span
+                class="border border-white/30 bg-transparent text-white px-4 py-1.5 rounded-full text-[13px] md:text-[14px] font-medium tracking-tight"
+                >Product Audits</span
+              >
             </div>
-
           </div>
         </div>
       </div>
@@ -349,12 +875,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
         const updateTransform = () => {
           if (currentState === "top") {
-            if (pick)
-              pick.style.transform = `translate(44%, -22%) scale(1.1)`;
+            if (pick) pick.style.transform = `translate(44%, -22%) scale(1.1)`;
             if (knife) knife.style.transform = "translate(0px, 0px)";
           } else {
-            if (pick)
-              pick.style.transform = `translate(33%, -19%) scale(1.2)`;
+            if (pick) pick.style.transform = `translate(33%, -19%) scale(1.2)`;
             if (knife) knife.style.transform = "translate(50px, 0px)";
           }
         };
@@ -661,7 +1185,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </section>
 
     {/* Full-width Image Strip */}
-    <div id="sliding-strip-container" class="w-full bg-white pt-4 md:pt-8 relative z-20">
+    <div
+      id="sliding-strip-container"
+      class="w-full bg-white pt-4 md:pt-8 relative z-20"
+    >
       <div
         id="sliding-strip"
         class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"
@@ -671,10 +1198,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <script>
         import { gsap } from "gsap";
         import { ScrollTrigger } from "gsap/ScrollTrigger";
-        
+
         document.addEventListener("DOMContentLoaded", () => {
           gsap.registerPlugin(ScrollTrigger);
-          
+
           const strip = document.getElementById("sliding-strip");
           if (strip) {
             gsap.to(strip, {
@@ -685,7 +1212,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                 start: "top bottom",
                 end: "bottom top",
                 scrub: 1,
-              }
+              },
             });
           }
 
@@ -699,7 +1226,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                 start: "top bottom",
                 end: "bottom top",
                 scrub: 1,
-              }
+              },
             });
           }
         });
@@ -716,9 +1243,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         class="w-full md:w-[55%] flex flex-col justify-center items-start pt-12 pb-16 md:py-16 lg:py-24 pl-8 md:pl-16 lg:pl-24 xl:pl-40 relative z-20"
       >
         <div class="w-full max-w-lg flex flex-col relative">
-          
           {/* Main Form Content */}
-          <div id="contact-content" class="w-full flex flex-col transition-opacity duration-700 ease-in-out opacity-100">
+          <div
+            id="contact-content"
+            class="w-full flex flex-col transition-opacity duration-700 ease-in-out opacity-100"
+          >
             <h3
               class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium mb-12 text-[#1A1A1A] tracking-tighter"
             >
@@ -751,8 +1280,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                     stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
-                      d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg
+                    ><rect width="20" height="16" x="2" y="4" rx="2"
+                    ></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
+                    ></path></svg
                   >
                 </div>
               </div>
@@ -777,61 +1307,68 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           </div>
 
           {/* Success State */}
-          <div id="contact-success" class="absolute inset-0 flex flex-col justify-center pointer-events-none opacity-0 transition-opacity duration-700 ease-in-out">
+          <div
+            id="contact-success"
+            class="absolute inset-0 flex flex-col justify-center pointer-events-none opacity-0 transition-opacity duration-700 ease-in-out"
+          >
             <h3
               class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter mb-6"
             >
               The pact<br />begins.
             </h3>
-            <p class="text-xl md:text-2xl font-serif font-medium text-[#1A1A1A]/70">
+            <p
+              class="text-xl md:text-2xl font-serif font-medium text-[#1A1A1A]/70"
+            >
               I'll be in touch soon.
             </p>
           </div>
 
           <script is:inline>
-            const contactForm = document.getElementById('contact-form');
-            const contactContent = document.getElementById('contact-content');
-            const contactSuccess = document.getElementById('contact-success');
-            const submitBtn = contactForm ? contactForm.querySelector('button[type="submit"]') : null;
+            const contactForm = document.getElementById("contact-form");
+            const contactContent = document.getElementById("contact-content");
+            const contactSuccess = document.getElementById("contact-success");
+            const submitBtn = contactForm
+              ? contactForm.querySelector('button[type="submit"]')
+              : null;
 
             if (contactForm) {
-              contactForm.addEventListener('submit', async (e) => {
+              contactForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 if (submitBtn) {
                   submitBtn.disabled = true;
-                  submitBtn.classList.add('opacity-50');
-                  submitBtn.textContent = 'Sending...';
+                  submitBtn.classList.add("opacity-50");
+                  submitBtn.textContent = "Sending...";
                 }
 
                 try {
                   const response = await fetch(contactForm.action, {
-                    method: 'POST',
+                    method: "POST",
                     body: new FormData(contactForm),
-                    headers: { 'Accept': 'application/json' }
+                    headers: { Accept: "application/json" },
                   });
 
                   if (response.ok) {
                     // Crossfade
-                    contactContent.classList.remove('opacity-100');
-                    contactContent.classList.add('opacity-0');
-                    
+                    contactContent.classList.remove("opacity-100");
+                    contactContent.classList.add("opacity-0");
+
                     setTimeout(() => {
-                      contactContent.style.visibility = 'hidden';
-                      contactContent.style.pointerEvents = 'none';
-                      
-                      contactSuccess.classList.remove('opacity-0');
-                      contactSuccess.classList.add('opacity-100');
+                      contactContent.style.visibility = "hidden";
+                      contactContent.style.pointerEvents = "none";
+
+                      contactSuccess.classList.remove("opacity-0");
+                      contactSuccess.classList.add("opacity-100");
                     }, 700);
                   } else {
-                    throw new Error('Network response was not ok');
+                    throw new Error("Network response was not ok");
                   }
                 } catch (error) {
                   if (submitBtn) {
                     submitBtn.disabled = false;
-                    submitBtn.classList.remove('opacity-50');
-                    submitBtn.textContent = 'Send Message';
+                    submitBtn.classList.remove("opacity-50");
+                    submitBtn.textContent = "Send Message";
                   }
-                  alert('Oops! There was a problem submitting your form.');
+                  alert("Oops! There was a problem submitting your form.");
                 }
               });
             }
@@ -852,7 +1389,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </section>
 
     {/* Full-width Image Strip 2 */}
-    <div id="sliding-strip-container-2" class="w-full bg-[#f5f0e5] relative z-20">
+    <div
+      id="sliding-strip-container-2"
+      class="w-full bg-[#f5f0e5] relative z-20"
+    >
       <div
         id="sliding-strip-2"
         class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"
@@ -890,8 +1430,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
           <a
             href="mailto:yxzidtalbi@gmail.com"
-            class="hover:opacity-70 transition-opacity"
-            >yxzidtalbi@gmail.com</a
+            class="hover:opacity-70 transition-opacity">yxzidtalbi@gmail.com</a
           >
           <a
             href="https://www.linkedin.com/in/yxzid/"
@@ -907,22 +1446,30 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="flex flex-wrap justify-between items-center text-[9px] md:text-xs uppercase tracking-[0.15em] font-sans text-[#1A1A1A]"
         >
           <li>
-            <a href="#video-section" class="font-medium hover:text-black transition-colors"
+            <a
+              href="#video-section"
+              class="font-medium hover:text-black transition-colors"
               >The Conquests</a
             >
           </li>
           <li>
-            <a href="#fikra-section" class="font-medium hover:text-black transition-colors"
+            <a
+              href="#fikra-section"
+              class="font-medium hover:text-black transition-colors"
               >The Craft</a
             >
           </li>
           <li>
-            <a href="#creative-class-section" class="font-medium hover:text-black transition-colors"
+            <a
+              href="#creative-class-section"
+              class="font-medium hover:text-black transition-colors"
               >The Philosophy</a
             >
           </li>
           <li>
-            <a href="#contact" class="font-medium hover:text-black transition-colors"
+            <a
+              href="#contact"
+              class="font-medium hover:text-black transition-colors"
               >Request Partnership</a
             >
           </li>

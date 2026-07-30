@@ -58,7 +58,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const htmlOverlayRef = useRef<HTMLDivElement>(null);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const artisanIntroRef = useRef<HTMLDivElement>(null);
+  const artisanDetailRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
+
+  const isArtisanDetailOpenRef = useRef(false);
+  const closeArtisanDetailRef = useRef<() => void>(() => { });
 
   // New refs for the complex menu animation
   const menuListRef = useRef<HTMLUListElement>(null);
@@ -73,6 +77,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [imagesReady, setImagesReady] = useState(false);
   const [hoveredProjectIndex, setHoveredProjectIndex] = useState<number | null>(null);
+  const [isMaximized, setIsMaximized] = useState(false);
   const activeProject = activeProjectIndex === -1 ? null : projectsData[activeProjectIndex];
 
   const projectContentRef = useRef<HTMLDivElement>(null);
@@ -90,6 +95,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const [pixiCardScale, setPixiCardScale] = useState(1);
   const [pixiCardPosition, setPixiCardPosition] = useState({ x: 0, y: 0 });
   const [conquestsCharacterPosition, setConquestsCharacterPosition] = useState({ x: 140, y: 0 });
+  const [artisanCharacterPosition, setArtisanCharacterPosition] = useState({ x: -720, y: 0 });
   const [conquestsCharacterScale, setConquestsCharacterScale] = useState(1);
   const [conquestsMonitorTransform, setConquestsMonitorTransform] = useState({ x: 0, y: 75, scale: 1 });
   const [conquestsPlanTransform, setConquestsPlanTransform] = useState({ x: 0, y: 0, scale: 1 });
@@ -137,6 +143,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       if (typeof saved.scale === 'number') setPixiCardScale(saved.scale);
       if (saved.position) setPixiCardPosition(saved.position);
       if (saved.characterPosition) setConquestsCharacterPosition(saved.characterPosition);
+      if (saved.artisanCharacterPosition) setArtisanCharacterPosition(saved.artisanCharacterPosition);
       if (typeof saved.characterScale === 'number') setConquestsCharacterScale(saved.characterScale);
       if (saved.monitorTransform) setConquestsMonitorTransform(saved.monitorTransform);
       if (saved.planTransform) setConquestsPlanTransform(saved.planTransform);
@@ -174,10 +181,18 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   }, [pixiCardPosition]);
 
   useEffect(() => {
+    if (isArtisanDetailOpenRef.current) {
+      (window as any).avatarController?.updateConquestsAvatarPosition?.(artisanCharacterPosition);
+    }
+  }, [artisanCharacterPosition]);
+
+  useEffect(() => {
     const applyCharacterPosition = () => {
-      (window as any).avatarController?.updateConquestsAvatarPosition?.(
-        conquestsCharacterPosition,
-      );
+      if (!isArtisanDetailOpenRef.current) {
+        (window as any).avatarController?.updateConquestsAvatarPosition?.(
+          conquestsCharacterPosition,
+        );
+      }
     };
     applyCharacterPosition();
     window.addEventListener('avatar-controller-ready', applyCharacterPosition);
@@ -229,32 +244,50 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   // --------------------------------------
 
   useEffect(() => {
-    if (activeProjectIndex !== null && activeProjectIndex !== -1) {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isMaximized) {
+        setIsMaximized(false);
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMaximized]);
+
+  useEffect(() => {
+    if (activeProjectIndex !== null) {
       const modalElement = document.getElementById('project-scroll-modal');
       if (modalElement) {
+        const contentEl = (modalElement.children[1] || modalElement) as HTMLElement;
         const lenis = new Lenis({
           wrapper: modalElement,
-          content: modalElement.firstElementChild as HTMLElement,
+          content: contentEl,
           lerp: 0.08,
           smoothWheel: true,
         });
 
         modalLenisRef.current = lenis;
 
+        const resizeObserver = new ResizeObserver(() => {
+          lenis.resize();
+        });
+        resizeObserver.observe(contentEl);
+
+        let animationFrameId: number;
         const raf = (time: number) => {
           lenis.raf(time);
-          requestAnimationFrame(raf);
+          animationFrameId = requestAnimationFrame(raf);
         };
-        requestAnimationFrame(raf);
+        animationFrameId = requestAnimationFrame(raf);
+
+        return () => {
+          cancelAnimationFrame(animationFrameId);
+          resizeObserver.disconnect();
+          lenis.destroy();
+          modalLenisRef.current = null;
+        };
       }
     }
-
-    return () => {
-      if (modalLenisRef.current) {
-        modalLenisRef.current.destroy();
-        modalLenisRef.current = null;
-      }
-    };
   }, [activeProjectIndex]);
 
   // Make the head follow the hovered project
@@ -343,7 +376,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
   const closeProjectView = () => {
     isProjectContentActive.current = false;
+    (window as any).isProjectModalActive = false;
     setImagesReady(false);
+    if (typeof (window as any).showNav === 'function') {
+      (window as any).showNav();
+    }
 
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
@@ -402,11 +439,13 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       pan: (window as any).avatarController?.parallaxPan ?? 0,
       dp: (window as any).avatarController?.diveProgress ?? 0,
       cp: 1,
+      cardOpacity: 0,
     };
     closeTl.to(avatarProxy, {
       pan: CONQUESTS_PARALLAX_PAN,
       dp: 0,
       cp: 0,
+      cardOpacity: 1,
       duration: 1.0,
       ease: 'power3.inOut',
       onUpdate: () => {
@@ -415,6 +454,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           (window as any).avatarController.updateDiveProgress(avatarProxy.dp);
           (window as any).avatarController.updateConquestsCardExpandProgress?.(
             avatarProxy.cp,
+          );
+          (window as any).avatarController.updateConquestsCardOpacity?.(
+            avatarProxy.cardOpacity,
           );
         }
       }
@@ -482,6 +524,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         if ((window as any).avatarController.updateConquestsCompositionProgress) {
           (window as any).avatarController.updateConquestsCompositionProgress(avatarProxy.conquestsProgress);
         }
+        if (avatarProxy.conquestsProgress < 0.9 && isArtisanDetailOpenRef.current && closeArtisanDetailRef.current) {
+          closeArtisanDetailRef.current();
+        }
       }
     };
 
@@ -516,7 +561,14 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       duration: 1,
       ease: 'power2.inOut',
     }, 0);
-    tl.set(avatarProxy, { cardOpacity: 1, onUpdate: applyPixiState }, 0.3);
+    // Fade the Pixi menu with the scene in both directions. A timeline set here
+    // caused the full menu to flash at its intermediate size while reversing.
+    tl.to(avatarProxy, {
+      cardOpacity: 1,
+      onUpdate: applyPixiState,
+      duration: 0.45,
+      ease: 'power2.inOut',
+    }, 0.3);
 
     // Reveal Left Menu Overlay
     tl.to(menuOverlayRef.current, {
@@ -611,8 +663,15 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         // Scroll Up
         isAnimating = true;
 
-        // Smoothly reverse any dive/menu click transitions
-        closeProjectView();
+        // Only run the project-close timeline when a project was actually
+        // opened. Running it during a normal scene reversal fought the master
+        // timeline and briefly forced the Pixi menu back to full opacity.
+        if (isProjectContentActive.current || diveActiveRef.current) {
+          closeProjectView();
+        }
+        if (isArtisanDetailOpenRef.current && closeArtisanDetailRef.current) {
+          closeArtisanDetailRef.current();
+        }
 
         if (currentStep === BUFFER_STEP) {
           // Immediately drop back into the slide presentation without cooldown
@@ -637,8 +696,13 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const [isPending, startTransition] = useTransition();
 
   const handlePlayClick = (index: number) => {
+    setActiveProjectIndex(index);
     setImagesReady(false);
     isProjectContentActive.current = true;
+    (window as any).isProjectModalActive = true;
+    if (typeof (window as any).hideNav === 'function') {
+      (window as any).hideNav();
+    }
 
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';
@@ -695,6 +759,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         pan: avatarController?.parallaxPan ?? CONQUESTS_PARALLAX_PAN,
         dp: avatarController?.diveProgress ?? 0,
         cp: 0,
+        cardOpacity: 1,
       };
       diveTl.to(avatarProxy, {
         pan: 1.8,
@@ -709,9 +774,18 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             (window as any).avatarController.updateConquestsCardExpandProgress?.(
               avatarProxy.cp,
             );
+            (window as any).avatarController.updateConquestsCardOpacity?.(
+              avatarProxy.cardOpacity,
+            );
           }
         }
       }, 0);
+
+      diveTl.to(avatarProxy, {
+        cardOpacity: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+      }, 1.7);
 
       diveTl.to('#main-nav', { opacity: 0.15, duration: 1.6, ease: 'sine.inOut' }, 0);
       diveTl.to(artisanIntroRef.current, {
@@ -719,6 +793,29 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         duration: 0.9,
         ease: 'sine.inOut',
       }, 0);
+
+      diveTl.add(() => {
+        setActiveProjectIndex(index);
+        // @ts-ignore
+        if (window.lenis) window.lenis.stop();
+      }, 0.2);
+
+      diveTl.set(projectContentRef.current, { autoAlpha: 1, x: '0%', opacity: 0, scale: 0.96, pointerEvents: 'auto' }, 1.8);
+      diveTl.to(projectContentRef.current, { opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out' }, 1.8);
+
+      diveTl.add(() => {
+        const modal = projectContentRef.current;
+        if (modal) {
+          const items = modal.querySelectorAll('.project-modal-reveal');
+          if (items.length > 0) {
+            gsap.fromTo(items,
+              { opacity: 0, y: 28 },
+              { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }
+            );
+          }
+        }
+        setImagesReady(true);
+      }, 2.0);
 
     } else {
       // --- MOBILE: original slide-in behavior ---
@@ -741,12 +838,184 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         // @ts-ignore
         if (window.lenis) window.lenis.stop();
       }, 0.2);
-      diveTl.add(() => { setImagesReady(true); }, 1.2);
+      diveTl.add(() => {
+        const modal = projectContentRef.current;
+        if (modal) {
+          const items = modal.querySelectorAll('.project-modal-reveal');
+          if (items.length > 0) {
+            gsap.fromTo(items,
+              { opacity: 0, y: 20 },
+              { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
+            );
+          }
+        }
+        setImagesReady(true);
+      }, 0.8);
     }
 
     const slider = document.getElementById('diveSliderContainer');
     if (slider) gsap.to(slider, { opacity: 0, pointerEvents: 'none', duration: 0.5, ease: 'power2.out' });
   };
+  const [isArtisanDetailOpen, setIsArtisanDetailOpen] = useState(false);
+
+  const openArtisanDetail = () => {
+    setIsArtisanDetailOpen(true);
+    isArtisanDetailOpenRef.current = true;
+    (window as any).isArtisanDetailActive = true;
+    if (typeof (window as any).setNavDarkTheme === 'function') {
+      (window as any).setNavDarkTheme();
+    }
+
+    // Concurrently dissolve studio/hand into warm ivory while easing hand tilt & parallax
+    if ((window as any).avatarController) {
+      const sceneProxy = { opacity: 0, rot: 0, pFactor: 1 };
+      gsap.to(sceneProxy, {
+        opacity: 1,
+        rot: -2.2,
+        pFactor: 0,
+        duration: 0.9,
+        ease: 'power2.inOut',
+        onUpdate: function () {
+          // Keep dark overlay alpha at 0 during warm ivory dissolve to prevent black flashes
+          (window as any).avatarController.updateBgOverlayOpacity?.(0);
+          (window as any).avatarController.updateWhiteBgOpacity?.(sceneProxy.opacity);
+          (window as any).avatarController.updateConquestsCardOpacity?.(1 - sceneProxy.opacity);
+          (window as any).avatarController.updateHandRotationOffset?.(sceneProxy.rot);
+          (window as any).avatarController.updateParallaxFactor?.(sceneProxy.pFactor);
+        }
+      });
+    }
+
+    // Shift avatar smoothly from exact scene 2 position to scene 3 position
+    const startAvatarPos = (window as any).avatarController?.getConquestsAvatarPosition?.() || { x: 140, y: 0 };
+    const avatarProxy = { x: startAvatarPos.x, y: startAvatarPos.y };
+    if ((window as any).avatarController?.updateConquestsAvatarPosition) {
+      gsap.to(avatarProxy, {
+        x: artisanCharacterPosition.x,
+        y: artisanCharacterPosition.y,
+        duration: 0.95,
+        ease: 'power3.inOut',
+        onUpdate: function () {
+          (window as any).avatarController.updateConquestsAvatarPosition({ x: avatarProxy.x, y: avatarProxy.y });
+        }
+      });
+    }
+
+    // Shift computer screen smoothly to the left from its scene 2 position ({ x: 0, y: 75 })
+    const monitorProxy = { x: 0, y: 75 };
+    if ((window as any).avatarController?.updateConquestsMonitorTransform) {
+      gsap.to(monitorProxy, {
+        x: -850,
+        y: 75,
+        duration: 0.95,
+        ease: 'power3.inOut',
+        onUpdate: function () {
+          (window as any).avatarController.updateConquestsMonitorTransform({ x: monitorProxy.x, y: monitorProxy.y, scale: 1 });
+        }
+      });
+    }
+
+    // Fade out right side "Meet the Artisan" block smoothly
+    if (artisanIntroRef.current) {
+      gsap.to(artisanIntroRef.current, {
+        opacity: 0,
+        x: -30,
+        duration: 0.45,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          if (artisanIntroRef.current) artisanIntroRef.current.style.pointerEvents = 'none';
+        }
+      });
+    }
+
+    // Slide in Artisan Detail View on the right side seamlessly
+    if (artisanDetailRef.current) {
+      artisanDetailRef.current.style.pointerEvents = 'auto';
+      gsap.fromTo(artisanDetailRef.current,
+        { opacity: 0, x: 40 },
+        { opacity: 1, x: 0, duration: 0.8, delay: 0.2, ease: 'power3.out' }
+      );
+    }
+  };
+
+  const closeArtisanDetail = () => {
+    setIsArtisanDetailOpen(false);
+    isArtisanDetailOpenRef.current = false;
+    (window as any).isArtisanDetailActive = false;
+    if (typeof (window as any).setNavLightTheme === 'function') {
+      (window as any).setNavLightTheme();
+    }
+
+    // Slide out biography
+    if (artisanDetailRef.current) {
+      gsap.to(artisanDetailRef.current, {
+        opacity: 0,
+        x: 40,
+        duration: 0.4,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          if (artisanDetailRef.current) artisanDetailRef.current.style.pointerEvents = 'none';
+        }
+      });
+    }
+
+    // Return avatar to exact screen 2 position synchronously
+    const startAvatarPos = (window as any).avatarController?.getConquestsAvatarPosition?.() || { x: -720, y: 0 };
+    const avatarProxy = { x: startAvatarPos.x, y: startAvatarPos.y };
+    if ((window as any).avatarController?.updateConquestsAvatarPosition) {
+      gsap.to(avatarProxy, {
+        x: conquestsCharacterPosition.x,
+        y: conquestsCharacterPosition.y,
+        duration: 0.9,
+        ease: 'power3.inOut',
+        onUpdate: function () {
+          (window as any).avatarController.updateConquestsAvatarPosition({ x: avatarProxy.x, y: avatarProxy.y });
+        }
+      });
+    }
+
+    // Return monitor back synchronously
+    const monitorProxy = { x: -850 };
+    if ((window as any).avatarController?.updateConquestsMonitorTransform) {
+      gsap.to(monitorProxy, {
+        x: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        onUpdate: function () {
+          (window as any).avatarController.updateConquestsMonitorTransform({ x: monitorProxy.x, y: 75, scale: 1 });
+        }
+      });
+    }
+
+    // Dissolve studio back from warm ivory smoothly
+    if ((window as any).avatarController) {
+      const sceneProxy = { opacity: 1, rot: -2.2, pFactor: 0 };
+      gsap.to(sceneProxy, {
+        opacity: 0,
+        rot: 0,
+        pFactor: 1,
+        duration: 0.85,
+        ease: 'power2.inOut',
+        onUpdate: function () {
+          (window as any).avatarController.updateBgOverlayOpacity?.(0);
+          (window as any).avatarController.updateWhiteBgOpacity?.(sceneProxy.opacity);
+          (window as any).avatarController.updateConquestsCardOpacity?.(1 - sceneProxy.opacity);
+          (window as any).avatarController.updateHandRotationOffset?.(sceneProxy.rot);
+          (window as any).avatarController.updateParallaxFactor?.(sceneProxy.pFactor);
+        }
+      });
+    }
+
+    // Fade back in "Meet the Artisan" block smoothly
+    if (artisanIntroRef.current) {
+      artisanIntroRef.current.style.pointerEvents = 'auto';
+      gsap.fromTo(artisanIntroRef.current,
+        { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.75, delay: 0.2, ease: 'power3.out' }
+      );
+    }
+  };
+  closeArtisanDetailRef.current = closeArtisanDetail;
 
   useEffect(() => {
     const handlePixiSelection = (event: Event) => {
@@ -778,9 +1047,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         className="absolute inset-0 w-full h-full overflow-hidden bg-black pointer-events-auto flex items-center justify-center"
       >
         {/* Avatar Scene */}
-        <div ref={sceneContainerRef} className="absolute inset-0 w-full h-full">
-          <div className="absolute inset-0 w-full h-full initial-zoom-animation origin-[60%_50%]">
-            {children}
+        <div id="opening-scene-loader-frame" className="absolute inset-0 w-full h-full">
+          <div ref={sceneContainerRef} className="absolute inset-0 w-full h-full">
+            <div className="absolute inset-0 w-full h-full initial-zoom-animation origin-[60%_50%]">
+              {children}
+            </div>
           </div>
         </div>
 
@@ -799,25 +1070,54 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {useMemo(() => (
           <div
             ref={projectContentRef}
-            className="absolute inset-0 z-[600] flex justify-end items-stretch pointer-events-none invisible"
+            className="fixed inset-0 z-[600] flex justify-center items-center pointer-events-none invisible"
             style={{ opacity: 0 }}
           >
 
             <div
               id="project-scroll-modal"
-              className="w-[100vw] h-full bg-[#f4f1e1] overflow-y-auto overflow-x-hidden relative shadow-[-20px_0_40px_rgba(0,0,0,0.15)] pointer-events-auto"
+              className={`w-full h-full bg-[#f4f1e1] overflow-y-auto overflow-x-hidden relative shadow-[0_28px_80px_rgba(0,0,0,0.38)] pointer-events-auto transition-all duration-300 ${isMaximized ? 'lg:w-full lg:h-full rounded-none' : 'lg:w-[88vw] lg:h-[88vh] rounded-[2px]'
+                }`}
             >
-              {/* Top Right Controls - Fixed within the scrolling container bounds */}
-              <div className="sticky top-0 z-50 w-full h-0 flex justify-end pointer-events-none">
-                <div className="p-8 flex items-center pointer-events-auto">
-                  {/* Unified Navigation Block */}
-                  <div className="flex items-center gap-6 bg-[#1A2436] pl-6 pr-2 py-2 rounded-full shadow-md border border-[#E5DCC5]/20">
-                    <span className="tracking-widest uppercase text-[11px] font-sans font-bold text-[#E5DCC5]/50">
+              {/* Top Right Controls - Fixed at top right for 100% precise click targets */}
+              <div className="fixed top-6 right-6 sm:top-8 sm:right-8 z-[700] flex justify-end pointer-events-none">
+                <div className="flex items-center pointer-events-auto project-modal-reveal">
+                  {/* Refined Navigation Chip */}
+                  <div className="flex items-center gap-2 md:gap-3 bg-[#0F172A]/90 backdrop-blur-md pl-3.5 pr-1.5 py-1.5 rounded-full border border-white/15 shadow-xl">
+                    <span className="tracking-widest font-mono text-[10px] font-semibold text-[#E5DCC5]/80 select-none">
                       {activeProjectIndex !== null && activeProjectIndex !== -1 ? (activeProjectIndex + 1).toString().padStart(2, '0') : 'AR'} / 06
                     </span>
+
+                    {/* Maximize / Restore Toggle */}
                     <button
-                      onClick={closeProjectView}
-                      className="px-5 py-1.5 bg-[#E5DCC5] text-[#1A2436] hover:bg-white rounded-full transition-colors font-bold text-xs tracking-widest uppercase flex items-center gap-2"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsMaximized((prev) => !prev);
+                      }}
+                      title={isMaximized ? "Exit focus view" : "Focus view"}
+                      className="p-1.5 text-[#E5DCC5] hover:text-white hover:bg-white/20 rounded-full transition-all flex items-center justify-center cursor-pointer pointer-events-auto active:scale-95"
+                    >
+                      {isMaximized ? (
+                        /* Restore Icon */
+                        <svg className="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                      ) : (
+                        /* Maximize Icon */
+                        <svg className="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        closeProjectView();
+                      }}
+                      className="px-3.5 py-1.5 bg-[#E5DCC5] text-[#0F172A] hover:bg-white rounded-full transition-all font-sans font-bold text-[10px] tracking-widest uppercase flex items-center gap-1.5 cursor-pointer pointer-events-auto shadow-sm active:scale-95"
                     >
                       <span className="font-normal opacity-70">←</span> ALL CONQUESTS
                     </button>
@@ -831,7 +1131,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                 {/* Main Content Area */}
                 <div className="w-full flex flex-col">
                   {activeProjectIndex === -1 ? (
-                    <div className="w-full max-w-7xl mx-auto flex flex-col gap-32 pb-24 px-12 pt-32">
+                    <div className="w-full max-w-7xl mx-auto flex flex-col gap-32 pb-24 px-8 md:px-16 pt-32 project-modal-reveal">
                       <div className="w-full flex flex-col justify-start">
                         <h1 className="text-[#1a202c] font-sans text-5xl lg:text-7xl mb-4 leading-[0.9] tracking-tight uppercase">
                           The Archive
@@ -873,9 +1173,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                                 if (!imagesReady) return <div key={idx} className="w-full min-h-[500px] bg-[#f5f5f5]" />;
                                 const isVideo = src.toLowerCase().endsWith('.mp4');
                                 if (isVideo) {
-                                  return <LazyVideo key={idx} src={src} className="w-[90%] md:w-[85%] mx-auto h-auto rounded-sm border border-[#1a202c]/20 shadow-lg" />;
+                                  return <LazyVideo key={idx} src={src} className="w-[90%] md:w-[85%] mx-auto h-auto rounded-sm border border-[#1a202c]/20" />;
                                 }
-                                return <img key={idx} src={src} alt={`${proj.name} visual ${idx + 1}`} loading="lazy" decoding="async" className="w-[90%] md:w-[85%] mx-auto h-auto rounded-sm border border-[#1a202c]/20 shadow-lg" />;
+                                return <img key={idx} src={src} alt={`${proj.name} visual ${idx + 1}`} loading="lazy" decoding="async" className="w-[90%] md:w-[85%] mx-auto h-auto rounded-sm border border-[#1a202c]/20" />;
                               })}
                             </div>
                           </div>
@@ -883,23 +1183,23 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                       ))}
                     </div>
                   ) : activeProject && (
-                    <>
+                    <div className="w-full flex flex-col relative z-10 bg-[#f4f1e1] shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
                       {/* Introduction Block (Ornate Dark Header) */}
-                      <div className="w-full bg-[#0F172A] text-white flex flex-col justify-end relative">
+                      <div className="w-full bg-[#0F172A] text-white flex flex-col justify-center relative border-b border-[#E5DCC5]/10 overflow-hidden">
+                        {/* Background Image with Low Opacity */}
+                        {activeProject.images?.[0] && (
+                          activeProject.images[0].toLowerCase().endsWith('.mp4') ? (
+                            <LazyVideo src={activeProject.images[0]} className="absolute inset-0 w-full h-full object-cover opacity-[0.12] pointer-events-none mix-blend-plus-lighter" />
+                          ) : (
+                            <img src={activeProject.images[0]} alt="" className="absolute inset-0 w-full h-full object-cover opacity-[0.12] pointer-events-none mix-blend-plus-lighter" />
+                          )
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-transparent to-transparent pointer-events-none"></div>
+
                         {/* Content Wrapper */}
-                        <div className="w-full min-h-[35vh] md:min-h-[40vh] rounded-sm flex flex-col justify-end pb-12 pt-8 px-12 relative">
-                          <div className="w-full max-w-3xl mt-16">
-                            <div className="flex items-center gap-3 mb-6">
-                              {/* Rotating Diamond */}
-                              <div className="relative flex items-center justify-center w-3 h-3">
-                                <div className="absolute w-1.5 h-1.5 bg-[#D4AF37] rotate-45"></div>
-                                <div className="absolute w-3 h-3 border border-[#D4AF37]/50 rotate-45"></div>
-                              </div>
-                              <span className="text-xs md:text-sm font-medium uppercase tracking-widest text-[#E5DCC5]">
-                                {activeProject.name}
-                              </span>
-                            </div>
-                            <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-medium leading-[1.1] tracking-tight mb-4 text-[#F5F2EB]">
+                        <div className="w-full max-w-5xl mx-auto pt-24 md:pt-32 pb-12 md:pb-16 px-6 md:px-12 flex flex-col justify-end relative z-10">
+                          <div className="w-full project-modal-reveal">
+                            <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-medium leading-[1.12] tracking-tight mb-3 text-[#F5F2EB]">
                               {activeProject.hoverDesc || activeProject.description.split('.')[0] + '.'}
                             </h1>
                           </div>
@@ -907,50 +1207,148 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                       </div>
 
                       {/* Metadata Bar */}
-                      <div className="w-full bg-[#E5DCC5]/40 border-b border-[#E5DCC5] px-12 py-3.5 flex items-center gap-4 text-[#1a202c]">
-                        <svg className="w-4 h-4 text-[#D4AF37]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7.4-6.3-4.8-6.3 4.8 2.3-7.4-6-4.6h7.6z" /></svg>
-                        <span className="text-[11px] md:text-[12px] tracking-widest uppercase font-bold opacity-90">
-                          {activeProject.shortCategory?.split('·')[0].trim() || 'Project'} • {activeProject.date}
-                        </span>
+                      <div className="w-full bg-[#E5DCC5]/30 border-b border-[#E5DCC5]/60 px-6 md:px-12 py-3.5 flex items-center justify-center text-[#1a202c] project-modal-reveal">
+                        <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-3">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]"></span>
+                            <span className="text-[11px] md:text-[12px] tracking-[0.18em] uppercase font-bold text-[#1a202c]/90">
+                              {activeProject.name} — {activeProject.shortCategory?.split('·')[0].trim() || 'Project'} • {activeProject.date}
+                            </span>
+                          </div>
+                          <span className="hidden md:inline-block text-[10px] font-mono tracking-widest uppercase text-[#1a202c]/50">
+                            Exhibition System / 2025
+                          </span>
+                        </div>
                       </div>
+
                       {/* Dynamic Content Blocks */}
                       {activeProject.content && activeProject.content.map((block: any, idx: number) => {
                         if (block.type === 'intro_text') {
+                          const firstImage = activeProject.images?.[0];
+
                           return (
-                            <div key={idx} className="w-full bg-transparent px-12 pt-8 md:pt-10 pb-16 flex justify-center border-b border-[#E5DCC5]/50">
-                              <div className="w-full max-w-[760px] flex flex-col items-start gap-8 text-left">
-                                <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-medium tracking-tight text-[#1a202c]">{block.title || 'About the project'}</h2>
-                                <p className="font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.6] tracking-tight text-[#1a202c]/85 text-left">
-                                  {block.text}
-                                </p>
-                                {block.services && (
-                                  <div className="flex flex-col items-start gap-4 mt-8 w-full border-t border-[#E5DCC5] pt-8">
-                                    <h3 className="text-[11px] md:text-xs text-[#1a202c]/60 font-medium uppercase tracking-widest">Services</h3>
-                                    <div className="flex flex-wrap justify-start gap-3 md:gap-4">
-                                      {block.services.split(',').map((service: string, i: number) => (
-                                        <div key={i} className="flex items-center gap-2 px-3 py-1.5 bg-transparent rounded-[4px] border border-[#1a202c]/20">
-                                          <span className="text-[10px] font-mono text-[#1a202c]/50">{(i + 1).toString().padStart(2, '0')}</span>
-                                          <span className="text-[13px] font-medium text-[#1a202c] tracking-wide">
-                                            {service.trim()}
-                                          </span>
-                                        </div>
+                            <div key={idx} className="w-full bg-transparent project-modal-reveal">
+                              {/* 01: Project Overview */}
+                              <div className="w-full">
+                                <div className="w-full max-w-5xl mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-12 md:pb-16 flex flex-col gap-6 md:gap-8">
+                                  <h2 className="text-3xl md:text-4xl lg:text-[40px] font-serif font-bold text-[#0F172A] tracking-tight leading-tight max-w-2xl">
+                                    {block.title || 'Project overview'}
+                                  </h2>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-16">
+                                    {block.text.split('\n\n').map((paragraph: string, i: number) => (
+                                      <p key={i} className="font-sans text-[16px] md:text-[18px] leading-[1.4] tracking-tight text-gray-800 text-left">
+                                        {paragraph}
+                                      </p>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* First Image Showcase (After First Screen Overview) */}
+                              {firstImage && (
+                                <div className="w-full bg-transparent pt-8 md:pt-12 pb-6 md:pb-10 my-4 md:my-6">
+                                  <div className="w-full max-w-[85rem] mx-auto px-4 md:px-8 lg:px-12">
+                                    <div className="relative w-full overflow-hidden shadow-sm rounded-sm">
+                                      {firstImage.toLowerCase().endsWith('.mp4') ? (
+                                        <LazyVideo src={firstImage} className="w-full h-auto block relative z-0" />
+                                      ) : (
+                                        <img src={firstImage} alt={`${activeProject.name} main showcase visual`} loading="lazy" decoding="async" className="w-full h-auto block relative z-0" />
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* 02: Role & Scope */}
+                              {block.role && (
+                                <div className="w-full">
+                                  <div className="w-full max-w-5xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col gap-6 md:gap-8">
+                                    <h2 className="text-3xl md:text-4xl lg:text-[40px] font-serif font-bold text-[#0F172A] tracking-tight leading-tight max-w-2xl">
+                                      Role & scope
+                                    </h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-16">
+                                      {block.role.split('\n\n').map((paragraph: string, i: number) => (
+                                        <p key={i} className="font-sans text-[16px] md:text-[18px] leading-[1.4] tracking-tight text-gray-800 text-left">
+                                          {paragraph}
+                                        </p>
                                       ))}
                                     </div>
                                   </div>
-                                )}
-                              </div>
+                                </div>
+                              )}
+
+                              {/* 03: The Challenge */}
+                              {block.challenge && (
+                                <div className="w-full">
+                                  <div className="w-full max-w-5xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col gap-6 md:gap-8">
+                                    <h2 className="text-3xl md:text-4xl lg:text-[40px] font-serif font-bold text-[#0F172A] tracking-tight leading-tight max-w-2xl">
+                                      The challenge
+                                    </h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-16">
+                                      {block.challenge.split('\n\n').map((paragraph: string, i: number) => (
+                                        <p key={i} className="font-sans text-[16px] md:text-[18px] leading-[1.4] tracking-tight text-gray-800 text-left">
+                                          {paragraph}
+                                        </p>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* 04: Key Impact / Outcome */}
+                              {block.outcome && (
+                                <div className="w-full">
+                                  <div className="w-full max-w-5xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col gap-6 md:gap-8">
+                                    <h2 className="text-3xl md:text-4xl lg:text-[40px] font-serif font-bold text-[#0F172A] tracking-tight leading-tight max-w-2xl">
+                                      Key impact
+                                    </h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-16">
+                                      {block.outcome.split('\n\n').map((paragraph: string, i: number) => (
+                                        <p key={i} className="font-sans text-[16px] md:text-[18px] leading-[1.4] tracking-tight text-gray-800 text-left">
+                                          {paragraph}
+                                        </p>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* 05: Capabilities / Services */}
+                              {(block.services || activeProject.services) && (
+                                <div className="w-full">
+                                  <div className="w-full max-w-5xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col gap-6 md:gap-8">
+                                    <h2 className="text-3xl md:text-4xl lg:text-[40px] font-serif font-bold text-[#0F172A] tracking-tight leading-tight max-w-2xl">
+                                      Capabilities
+                                    </h2>
+                                    <div className="flex flex-wrap gap-2.5 pt-1">
+                                      {(block.services || activeProject.services).split(',').map((service: string, i: number) => (
+                                        <span key={i} className="px-4 py-2 bg-transparent rounded-[4px] border border-[#CBD5E1]/60 text-[14px] font-sans font-medium text-[#475569]">
+                                          {service.trim()}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           );
                         }
 
                         if (block.type === 'text') {
+                          const isDesignThinking = block.title && block.title.toLowerCase().includes('design thinking');
                           return (
-                            <div key={idx} className="w-full bg-transparent px-12 py-16 flex justify-center">
-                              <div className="w-full max-w-[760px] flex flex-col items-start gap-8 text-left border-t border-[#E5DCC5]/50 pt-16">
-                                <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-medium tracking-tight text-[#1a202c]">{block.title}</h2>
-                                <p className="font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.6] tracking-tight text-[#1a202c]/85 text-left">
-                                  {block.text}
-                                </p>
+                            <div key={idx} className={`w-full ${isDesignThinking ? 'bg-[#F7F4ED]' : 'bg-transparent'}`}>
+                              <div className="w-full max-w-5xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col gap-6 md:gap-8">
+                                <h2 className="text-3xl md:text-4xl lg:text-[40px] font-serif font-bold text-[#0F172A] tracking-tight leading-tight max-w-2xl">
+                                  {block.title}
+                                </h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 lg:gap-16">
+                                  {block.text.split('\n\n').map((paragraph: string, i: number) => (
+                                    <p key={i} className="font-sans text-[16px] md:text-[18px] leading-[1.4] tracking-tight text-gray-800 text-left">
+                                      {paragraph}
+                                    </p>
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           );
@@ -958,22 +1356,26 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
                         if (block.type === 'quote') {
                           return (
-                            <div key={idx} className="w-full py-24 md:py-32 px-12 flex flex-col items-center justify-center overflow-visible">
-                              <div className="w-full max-w-5xl bg-[#E5DCC5]/50 border border-[#E5DCC5] relative px-12 py-8 md:py-12 lg:py-16 flex items-center min-h-[160px] z-10">
-                                {/* Left Text */}
-                                <div className="w-full md:w-[70%] z-10 relative text-left">
-                                  <p className="text-lg md:text-2xl lg:text-3xl font-serif font-medium text-[#1a202c] leading-[1.4] tracking-tight max-w-4xl">
-                                    "{block.text}"
-                                  </p>
-                                </div>
+                            <div key={idx} className="w-full bg-transparent py-10 md:py-14">
+                              <div className="w-full max-w-5xl mx-auto px-6 md:px-12 flex justify-center">
+                                {/* Full Width Quote Speech Bubble with Avatar & Arrow */}
+                                <div className="w-full bg-[#EBE7DC] border border-[#E0D8C3] p-6 md:p-8 flex items-center gap-6 md:gap-8 rounded-sm shadow-sm relative">
+                                  <div className="relative shrink-0 flex items-center">
+                                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-sm overflow-hidden bg-[#555555]">
+                                      <img
+                                        src={block.avatar || "/assets/read.png"}
+                                        alt="Speaker"
+                                        className="w-full h-full object-cover object-top"
+                                      />
+                                    </div>
+                                    <div className="absolute left-full top-1/2 -translate-y-1/2 w-0 h-0 border-y-[7px] border-y-transparent border-l-[10px] border-l-[#555555]"></div>
+                                  </div>
 
-                                {/* Right Bleeding Image */}
-                                <div className="absolute right-0 bottom-0 h-[115%] md:h-[125%] lg:h-[135%] pointer-events-none z-20 flex justify-end items-end">
-                                  <img
-                                    src="/assets/read.png"
-                                    alt="The Artisan"
-                                    className="h-full w-auto object-contain object-bottom"
-                                  />
+                                  <div className="flex-1 text-left pl-2">
+                                    <p className="text-base md:text-lg lg:text-xl font-serif font-medium text-[#1a202c] leading-relaxed tracking-tight">
+                                      « {block.text} »
+                                    </p>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -981,33 +1383,39 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                         }
 
                         if (block.type === 'image_grid') {
+                          // Filter out the first image if it was already rendered right after the overview screen
+                          const displayImages = block.images.length > 1 ? block.images.slice(1) : block.images;
+                          if (displayImages.length === 0) return null;
+
                           return (
-                            <div key={idx} className="w-full flex flex-col items-center justify-start relative flex-1 bg-transparent py-24 border-t border-[#E5DCC5]/50 mt-16">
-                              <div className="w-full max-w-[1440px] flex flex-col gap-12 md:gap-32">
-                                {block.images.map((src: string, i: number) => {
-                                  if (!imagesReady) return <div key={i} className="w-full min-h-[600px] bg-[#f5f5f5]" />;
-                                  const isVideo = src.toLowerCase().endsWith('.mp4');
-                                  if (isVideo) {
+                            <div key={idx} className={`w-full ${block.layout === 'bleed' ? 'bg-transparent py-10 md:py-16' : 'bg-[#F7F4ED] py-10 md:py-14 my-8 md:my-12'}`}>
+                              <div className={`w-full ${block.layout === 'bleed' ? '' : 'max-w-6xl mx-auto px-4 md:px-8 lg:px-12'}`}>
+                                <div className="w-full flex flex-col gap-16 md:gap-24">
+                                  {displayImages.map((src: string, i: number) => {
+                                    if (!imagesReady) return <div key={i} className="w-full min-h-[500px] bg-[#e5e5e5]" />;
+                                    const isVideo = src.toLowerCase().endsWith('.mp4');
                                     return (
-                                      <LazyVideo
-                                        key={i}
-                                        src={src}
-                                        className="w-[90%] md:w-[85%] mx-auto h-auto rounded-sm border border-[#1a202c]/20 shadow-lg"
-                                      />
+                                      <div key={i} className="w-full flex flex-col">
+                                        <div className="relative w-full overflow-hidden shadow-sm">
+                                          {isVideo ? (
+                                            <LazyVideo
+                                              src={src}
+                                              className="w-full h-auto block relative z-0"
+                                            />
+                                          ) : (
+                                            <img
+                                              src={src}
+                                              alt={`${activeProject.name} visual ${i + 2}`}
+                                              loading="lazy"
+                                              decoding="async"
+                                              className="w-full h-auto block relative z-0"
+                                            />
+                                          )}
+                                        </div>
+                                      </div>
                                     );
-                                  }
-                                  return (
-                                    <div key={i} className="w-full flex justify-center">
-                                      <img
-                                        src={src}
-                                        alt={`${activeProject.name} visual ${i + 1}`}
-                                        loading="lazy"
-                                        decoding="async"
-                                        className="w-[90%] md:w-[85%] h-auto rounded-sm border border-[#1a202c]/20 shadow-lg"
-                                      />
-                                    </div>
-                                  );
-                                })}
+                                  })}
+                                </div>
                               </div>
                             </div>
                           );
@@ -1015,13 +1423,27 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
                         return null;
                       })}
-                    </>
+
+                      {/* Simple Dark Footer */}
+                      <div className="w-full h-[30vh] flex flex-col items-center justify-center bg-[#0F172A] relative overflow-hidden">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            closeProjectView();
+                          }}
+                          className="relative z-10 px-8 py-3.5 bg-[#E5DCC5] text-[#0F172A] hover:bg-white rounded-full transition-all font-sans font-bold text-[12px] md:text-sm tracking-[0.15em] uppercase shadow-[0_0_40px_rgba(229,220,197,0.15)] hover:shadow-[0_0_60px_rgba(229,220,197,0.3)] hover:scale-105 active:scale-95 flex items-center gap-3 project-modal-reveal"
+                        >
+                          <span className="w-2 h-2 rounded-full bg-[#0F172A]"></span>
+                          Go back to the conquests
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
             </div>
           </div>
-        ), [activeProjectIndex, activeProject, imagesReady])}
+        ), [activeProjectIndex, activeProject, imagesReady, isMaximized])}
 
         {/* Text Layers for Scroll Presentation */}
         <div ref={htmlOverlayRef} className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-center">
@@ -1029,17 +1451,14 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           {/* Scroll Sequence Text 0 (Identity Lockup) */}
           <div className="text-0-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-100">
 
-            <div className="relative flex flex-col items-center mt-[25vh] md:mt-[32vh]">
-              {/* Subtle dark ambient gradient to separate text from background */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120vw] md:w-[70vw] h-[50vh] bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.6)_0%,_rgba(0,0,0,0)_60%)] blur-2xl -z-10 mix-blend-multiply opacity-80 pointer-events-none"></div>
-
+            <div className="relative flex flex-col items-center mt-[35vh] md:mt-[42vh]">
               <div className="flex flex-col items-center text-center text-white">
 
                 {/* SVG Logo (Main Component) */}
-                <img src="/assets/yzd6.svg" className="w-[360px] md:w-[560px] h-auto object-contain opacity-100" style={{ filter: 'invert(1)' }} alt="YZD Logo" />
+                <img src="/assets/yzd6.svg" className="scene-identity-logo w-[330px] md:w-[515px] h-auto object-contain" style={{ filter: 'invert(1)' }} alt="Yazid Talbi" />
 
                 {/* Subtitle */}
-                <p className="text-xl md:text-2xl font-serif italic lowercase opacity-80 mt-1 tracking-wide">
+                <p className="scene-identity-role text-2xl md:text-3xl font-serif italic lowercase -mt-2 md:-mt-3 tracking-wide text-white drop-shadow-sm">
                   product designer
                 </p>
               </div>
@@ -1083,23 +1502,20 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                 {projectsData.slice(0, 6).map((item, i) => (
                   <li
                     key={i}
-                    className="flex items-center justify-between group cursor-pointer py-1.5 transition-colors"
+                    className="flex items-center justify-between cursor-pointer py-1.5"
                     onClick={() => handlePlayClick(i)}
-                    onMouseEnter={() => setHoveredProjectIndex(i)}
-                    onMouseLeave={() => setHoveredProjectIndex(null)}
                   >
                     <div className="flex items-center gap-4">
                       {/* Diamond Icon */}
                       <div className="relative flex items-center justify-center w-3 h-3">
-                        <div className={`absolute w-1.5 h-1.5 rotate-45 transition-all duration-300 ${hoveredProjectIndex === i ? 'bg-[#D4AF37] scale-150' : 'bg-white/40'}`}></div>
-                        <div className={`absolute w-3 h-3 border rotate-45 transition-all duration-300 ${hoveredProjectIndex === i ? 'border-[#D4AF37]/50 scale-125' : 'border-transparent'}`}></div>
+                        <div className="absolute w-1.5 h-1.5 rotate-45 bg-white/40"></div>
                       </div>
 
-                      <span ref={el => menuItemsRef.current[i] = el} className={`font-serif text-xl md:text-[22px] tracking-wide leading-none transition-all duration-300 ${hoveredProjectIndex === i ? 'text-white font-bold transform translate-x-2' : 'text-white/80 font-semibold'}`}>
+                      <span ref={el => menuItemsRef.current[i] = el} className="font-serif text-xl md:text-[22px] tracking-wide leading-none text-white/80 font-semibold">
                         {item.name.charAt(0).toUpperCase() + item.name.slice(1).toLowerCase()}
                       </span>
                     </div>
-                    <span className={`text-[10px] font-sans font-bold tracking-widest transition-colors duration-300 ${hoveredProjectIndex === i ? 'text-[#D4AF37]' : 'text-white/60'}`}>
+                    <span className="text-[10px] font-sans font-bold tracking-widest text-white/60">
                       0{i + 1}
                     </span>
                   </li>
@@ -1107,21 +1523,18 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
                 {/* The Archive */}
                 <li
-                  className="flex items-center justify-between group cursor-pointer mt-1 py-1.5 transition-colors"
+                  className="flex items-center justify-between cursor-pointer mt-1 py-1.5"
                   onClick={() => handlePlayClick(-1)}
-                  onMouseEnter={() => setHoveredProjectIndex(-1)}
-                  onMouseLeave={() => setHoveredProjectIndex(null)}
                 >
                   <div className="flex items-center gap-4">
                     <div className="relative flex items-center justify-center w-3 h-3">
-                      <div className={`absolute w-1.5 h-1.5 rotate-45 transition-all duration-300 ${hoveredProjectIndex === -1 ? 'bg-[#D4AF37] scale-150' : 'bg-white/30'}`}></div>
-                      <div className={`absolute w-3 h-3 border rotate-45 transition-all duration-300 ${hoveredProjectIndex === -1 ? 'border-[#D4AF37]/50 scale-125' : 'border-transparent'}`}></div>
+                      <div className="absolute w-1.5 h-1.5 rotate-45 bg-white/30"></div>
                     </div>
-                    <span className={`text-lg font-serif tracking-wide leading-none transition-all duration-300 ${hoveredProjectIndex === -1 ? 'text-white font-bold transform translate-x-2' : 'text-white/80 font-semibold'}`}>
+                    <span className="text-lg font-serif tracking-wide leading-none text-white/80 font-semibold">
                       The Archive
                     </span>
                   </div>
-                  <span className={`text-[10px] font-sans font-bold tracking-widest transition-colors duration-300 ${hoveredProjectIndex === -1 ? 'text-[#D4AF37]' : 'text-white/60'}`}>
+                  <span className="text-[10px] font-sans font-bold tracking-widest text-white/60">
                     07
                   </span>
                 </li>
@@ -1175,7 +1588,11 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
                 <a
                   href="#fikra-section"
-                  className="group mt-7 inline-flex items-center justify-end gap-2 text-[12px] font-semibold uppercase tracking-[0.16em]"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openArtisanDetail();
+                  }}
+                  className="group mt-7 inline-flex items-center justify-end gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] cursor-pointer"
                 >
                   <span className="text-[#F8F6F1] transition-colors duration-300 group-hover:text-[#E4CDA3]">
                     Learn more
@@ -1184,6 +1601,84 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     →
                   </span>
                 </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Detailed Artisan Profile View (Appears on right side when Learn More is clicked) */}
+        <div
+          ref={artisanDetailRef}
+          className="absolute inset-y-0 right-0 w-full lg:w-[48%] z-40 pointer-events-none hidden lg:flex flex-col justify-center items-start lg:pr-[5vw] pl-16"
+          style={{ opacity: 0 }}
+        >
+          {/* Warm Ivory Right-to-Left Gradient Backdrop */}
+          <div
+            aria-hidden="true"
+            className="absolute z-0 pointer-events-none"
+            style={{
+              top: '-10vh',
+              bottom: '-10vh',
+              right: '-15vw',
+              left: '-18vw',
+              background:
+                'linear-gradient(to left, #F5F1E8 0%, #F5F1E8 65%, rgba(245, 241, 232, 0.95) 78%, rgba(245, 241, 232, 0) 95%)',
+            }}
+          />
+
+          <div className="relative z-10 w-full max-w-[480px] pointer-events-auto">
+            {/* Back Button */}
+            <button
+              onClick={closeArtisanDetail}
+              className="group mb-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#1a202c] hover:text-[#555555] transition-colors cursor-pointer"
+            >
+              <span className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+              <span>Back to the Studio</span>
+            </button>
+
+            {/* VERY BIG NAME IN BLACK */}
+            <h1 className="font-serif text-7xl md:text-9xl lg:text-[104px] font-bold tracking-tight text-[#1a202c] leading-[0.82] mb-3 text-left">
+              Yazid<br />
+              <span className="italic font-normal text-[#1a202c]">Talbi</span>
+            </h1>
+
+            {/* Subtitle */}
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-1.5 h-1.5 bg-[#1a202c] rotate-45"></div>
+              <span className="text-base md:text-lg font-serif italic text-[#1a202c]/80 tracking-wide font-medium">
+                Product Designer & Digital Artisan
+              </span>
+            </div>
+
+            {/* Detailed Description (Crisp Black Text, No Shadow) */}
+            <p className="text-[15px] md:text-[16px] font-sans font-medium leading-[1.65] text-[#1a202c]/90 mb-7 text-left max-w-xl">
+              7+ years shaping distinctive digital experiences across luxury, consultancy, sports, and high-volume ticketing. Dedicated to tearing down sterile grids and breathing human soul into interactive interfaces.
+            </p>
+
+            {/* RPG / Character Stats Grid (Light Ivory, Dark Borders, Black Text) */}
+            <div className="grid grid-cols-2 gap-3.5 w-full">
+              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">01 • Experience</div>
+                <div className="text-xl font-serif font-bold text-[#1a202c]">7+ Years</div>
+                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">Product Design & Digital Craft</div>
+              </div>
+
+              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">02 • Conquests</div>
+                <div className="text-xl font-serif font-bold text-[#1a202c]">20+ Digital Experiences</div>
+                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">Web, Product & Interactive</div>
+              </div>
+
+              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">03 • Core Mastery</div>
+                <div className="text-xl font-serif font-bold text-[#1a202c]">Interface Craft</div>
+                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">WebGL, GSAP & Systems</div>
+              </div>
+
+              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">04 • Status</div>
+                <div className="text-xl font-serif font-bold text-[#1a202c]">Open to Selected Work</div>
+                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">Select Advisory & Lead</div>
               </div>
             </div>
           </div>
@@ -1205,6 +1700,37 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               >
                 ✕
               </button>
+            </div>
+
+            <div className="mb-4 rounded-lg border border-emerald-400/30 bg-emerald-400/5 p-3">
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-widest text-emerald-200">
+                Character position · Meet the Artisan (Screen 3)
+              </div>
+              {(['x', 'y'] as const).map((axis) => (
+                <label key={axis} className="mb-3 block last:mb-0">
+                  <span className="mb-1 flex justify-between text-[10px] text-white/60">
+                    <span>{axis.toUpperCase()} offset</span>
+                    <span className="font-mono text-emerald-300">
+                      {artisanCharacterPosition[axis]}px
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={axis === 'x' ? -1200 : -500}
+                    max={axis === 'x' ? 300 : 500}
+                    step="1"
+                    value={artisanCharacterPosition[axis]}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setArtisanCharacterPosition((current) => ({
+                        ...current,
+                        [axis]: value,
+                      }));
+                    }}
+                    className="h-1 w-full cursor-pointer appearance-none rounded bg-white/15 accent-emerald-400"
+                  />
+                </label>
+              ))}
             </div>
 
             <div className="mb-4 rounded-lg border border-blue-400/30 bg-blue-400/5 p-3">
@@ -1301,8 +1827,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   </span>
                   <input
                     type="range"
-                      min={group.label === 'Conquests title' ? '0.4' : '0.5'}
-                      max={group.label === 'Conquests title' ? '2.5' : '1.8'}
+                    min={group.label === 'Conquests title' ? '0.4' : '0.5'}
+                    max={group.label === 'Conquests title' ? '2.5' : '1.8'}
                     step="0.01"
                     value={group.value.scale}
                     onChange={(event) => {
@@ -1396,6 +1922,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   setPixiCardScale(1);
                   setPixiCardPosition({ x: 0, y: 0 });
                   setConquestsCharacterPosition({ x: 140, y: 0 });
+                  setArtisanCharacterPosition({ x: -720, y: 0 });
                   setConquestsCharacterScale(1);
                   setConquestsMonitorTransform({ x: 0, y: 75, scale: 1 });
                   setConquestsPlanTransform({ x: 0, y: 0, scale: 1 });
@@ -1416,6 +1943,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   scale: pixiCardScale,
                   position: pixiCardPosition,
                   characterPosition: conquestsCharacterPosition,
+                  artisanCharacterPosition: artisanCharacterPosition,
                   characterScale: conquestsCharacterScale,
                   monitorTransform: conquestsMonitorTransform,
                   planTransform: conquestsPlanTransform,
@@ -1432,6 +1960,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     scale: pixiCardScale,
                     position: pixiCardPosition,
                     characterPosition: conquestsCharacterPosition,
+                    artisanCharacterPosition: artisanCharacterPosition,
                     characterScale: conquestsCharacterScale,
                     monitorTransform: conquestsMonitorTransform,
                     planTransform: conquestsPlanTransform,
@@ -1441,11 +1970,10 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   setPixiSettingsSaved(true);
                   window.setTimeout(() => setPixiSettingsSaved(false), 1800);
                 }}
-                className={`flex-1 rounded px-3 py-2 text-[11px] font-bold transition-colors ${
-                  pixiSettingsSaved
-                    ? 'bg-green-600 text-white'
-                    : 'bg-white text-black hover:bg-white/85'
-                }`}
+                className={`flex-1 rounded px-3 py-2 text-[11px] font-bold transition-colors ${pixiSettingsSaved
+                  ? 'bg-green-600 text-white'
+                  : 'bg-white text-black hover:bg-white/85'
+                  }`}
               >
                 {pixiSettingsSaved ? 'Saved!' : 'Save'}
               </button>
@@ -1460,6 +1988,15 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           onSave={(matrix3d) => { savedWarpRef.current = matrix3d; }}
           onClear={() => { savedWarpRef.current = CARD_PERSPECTIVE_TRANSFORM; }}
         />
+        {!showPixiCorners && (
+          <button
+            onClick={() => setShowPixiCorners(true)}
+            className="flex items-center gap-2 bg-[#1b3228]/90 border border-[#34d399]/50 text-white rounded-full px-4 py-2 hover:bg-[#1b3228] transition-colors shadow-lg shadow-black/50 text-xs font-semibold"
+          >
+            <span>👤</span>
+            <span>Character & Scene Position</span>
+          </button>
+        )}
         {!showTool ? (
           <button
             onClick={() => setShowTool(true)}
