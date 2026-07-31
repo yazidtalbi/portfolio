@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import projectsData from '../data/projects.json';
 import CardWarpTool from './CardWarpTool';
+import VisitFootballCaseStudy from './VisitFootballCaseStudy';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -393,13 +394,21 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     const card = menuBorderWrapperRef.current;
     const orig = cardOriginalRectRef.current;
 
-    // Fade out project content first
+    // Collapse the project view back into a horizontal center line, like a TV
+    // switching off, before restoring the Conquests composition.
     closeTl.to(projectContentRef.current, {
-      opacity: 0,
-      duration: 0.4,
-      ease: 'power2.in',
+      clipPath: 'inset(50% 0% 50% 0%)',
+      opacity: 0.25,
+      duration: 0.55,
+      ease: 'power3.inOut',
       onComplete: () => {
-        gsap.set(projectContentRef.current, { autoAlpha: 0, opacity: 0, x: 0, pointerEvents: 'none' });
+        gsap.set(projectContentRef.current, {
+          autoAlpha: 0,
+          opacity: 0,
+          x: 0,
+          clipPath: 'inset(50% 0% 50% 0%)',
+          pointerEvents: 'none',
+        });
         setActiveProjectIndex(null);
       }
     }, 0);
@@ -796,26 +805,24 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
       diveTl.add(() => {
         setActiveProjectIndex(index);
+        setImagesReady(true);
         // @ts-ignore
         if (window.lenis) window.lenis.stop();
       }, 0.2);
 
-      diveTl.set(projectContentRef.current, { autoAlpha: 1, x: '0%', opacity: 0, scale: 0.96, pointerEvents: 'auto' }, 1.8);
-      diveTl.to(projectContentRef.current, { opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out' }, 1.8);
-
-      diveTl.add(() => {
-        const modal = projectContentRef.current;
-        if (modal) {
-          const items = modal.querySelectorAll('.project-modal-reveal');
-          if (items.length > 0) {
-            gsap.fromTo(items,
-              { opacity: 0, y: 28 },
-              { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }
-            );
-          }
-        }
-        setImagesReady(true);
-      }, 2.0);
+      diveTl.set(projectContentRef.current, {
+        autoAlpha: 1,
+        x: '0%',
+        opacity: 1,
+        scale: 1,
+        clipPath: 'inset(50% 0% 50% 0%)',
+        pointerEvents: 'auto',
+      }, 1.8);
+      diveTl.to(projectContentRef.current, {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 0.85,
+        ease: 'power3.inOut',
+      }, 1.8);
 
     } else {
       // --- MOBILE: original slide-in behavior ---
@@ -831,26 +838,24 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       gsap.to('#main-nav', { opacity: 0.3, duration: 1.2, ease: 'power3.inOut' });
 
       const diveTl = gsap.timeline();
-      diveTl.set(projectContentRef.current, { autoAlpha: 1, x: '100%', pointerEvents: 'auto' }, 0);
-      diveTl.to(projectContentRef.current, { x: '0%', duration: 1.2, ease: 'power3.inOut' }, 0);
+      diveTl.set(projectContentRef.current, {
+        autoAlpha: 1,
+        x: '0%',
+        opacity: 1,
+        clipPath: 'inset(50% 0% 50% 0%)',
+        pointerEvents: 'auto',
+      }, 0);
+      diveTl.to(projectContentRef.current, {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 0.9,
+        ease: 'power3.inOut',
+      }, 0);
       diveTl.add(() => {
         setActiveProjectIndex(index);
+        setImagesReady(true);
         // @ts-ignore
         if (window.lenis) window.lenis.stop();
       }, 0.2);
-      diveTl.add(() => {
-        const modal = projectContentRef.current;
-        if (modal) {
-          const items = modal.querySelectorAll('.project-modal-reveal');
-          if (items.length > 0) {
-            gsap.fromTo(items,
-              { opacity: 0, y: 20 },
-              { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
-            );
-          }
-        }
-        setImagesReady(true);
-      }, 0.8);
     }
 
     const slider = document.getElementById('diveSliderContainer');
@@ -1182,6 +1187,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                         </div>
                       ))}
                     </div>
+                  ) : activeProject?.id === 'vf' ? (
+                    <VisitFootballCaseStudy />
                   ) : activeProject && (
                     <div className="w-full flex flex-col relative z-10 bg-[#f4f1e1] shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
                       {/* Introduction Block (Ornate Dark Header) */}

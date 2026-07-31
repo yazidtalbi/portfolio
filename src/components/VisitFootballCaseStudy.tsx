@@ -1,0 +1,638 @@
+import { useEffect, useRef, useState } from 'react';
+
+const easternDigits = (value: number | string) =>
+  String(value).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+
+type PlaceholderProps = {
+  number: number;
+  title: string;
+  tone?: 'dark' | 'light' | 'blue';
+  className?: string;
+};
+
+function Placeholder({ number, title, tone = 'light', className = '' }: PlaceholderProps) {
+  const tones = {
+    dark: 'bg-[#121820] text-white border-white/15',
+    light: 'bg-[#f7f6f2] text-[#14181f] border-black/10',
+    blue: 'bg-[#e8e3d6] text-[#3d3931] border-black/10',
+  };
+
+  return (
+    <div className={`relative grid min-h-[320px] place-items-center overflow-hidden border ${tones[tone]} ${className}`}>
+      <div className="absolute inset-0 opacity-40" style={{
+        backgroundImage: 'linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)',
+        backgroundSize: '42px 42px',
+      }} />
+      <div className="relative z-10 flex max-w-[70%] flex-col items-center text-center">
+        <span className="mb-5 grid h-11 w-11 place-items-center rounded-full border border-current/25 font-sans text-xs">
+          {easternDigits(number)}
+        </span>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] opacity-55">Image placeholder</p>
+        <p className="mt-2 text-xl font-medium tracking-tight md:text-2xl">{title}</p>
+      </div>
+    </div>
+  );
+}
+
+function ChapterLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="inline-flex items-center gap-3 font-sans text-sm font-semibold uppercase tracking-normal text-[#111820]">
+      <span className="h-2.5 w-2.5 rotate-45 bg-[#111820]" aria-hidden="true" />
+      <span className="border-b-2 border-[#111820] pb-1">{children}</span>
+    </p>
+  );
+}
+
+function SectionIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
+  return (
+    <div className="flex max-w-3xl flex-col items-start">
+      <ChapterLabel>{eyebrow}</ChapterLabel>
+      <h2 className="mt-5 font-serif text-4xl font-semibold leading-[1.02] tracking-tight text-[#111820] md:text-5xl">{title}</h2>
+      {text && <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">{text}</p>}
+    </div>
+  );
+}
+
+function TwoColumnProse({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mt-10 grid max-w-5xl gap-6 text-[16px] leading-[1.7] text-[#111820] md:grid-cols-2 md:gap-12 md:text-[18px]">
+      {children}
+    </div>
+  );
+}
+
+function Narrative({ children, compact = false }: { children: React.ReactNode; compact?: boolean }) {
+  return (
+    <div className={`${compact ? 'mt-7 md:mt-8' : 'mt-12 md:mt-16'} max-w-3xl space-y-6 border-l border-[#111820]/20 pl-6 text-[16px] leading-[1.75] text-[#111820] md:pl-8 md:text-[18px]`}>
+      {children}
+    </div>
+  );
+}
+
+function QuoteBanner({ children, long = false, full = false }: { children: React.ReactNode; long?: boolean; full?: boolean }) {
+  return (
+    <div className={`mt-12 flex w-full items-center gap-5 border border-[#d8d0bc] bg-[#ebe7dc] p-5 shadow-sm md:mt-16 md:gap-8 md:p-8 ${full ? 'max-w-none' : 'max-w-[860px]'}`}>
+      <div className="relative shrink-0">
+        <div className="h-16 w-16 overflow-hidden bg-[#555] md:h-20 md:w-20">
+          <img src="/assets/read.png" alt="Yazid Talbi" className="h-full w-full object-cover object-top" />
+        </div>
+        <span className="absolute left-full top-1/2 h-0 w-0 -translate-y-1/2 border-y-[7px] border-l-[10px] border-y-transparent border-l-[#555]" />
+      </div>
+      <blockquote className={`border-0 p-0 tracking-tight text-[#1a202c] ${long ? 'font-sans text-[22px] font-semibold leading-7' : 'font-serif text-[22px] font-semibold leading-7'}`}>
+        {long ? children : <>« {children} »</>}
+      </blockquote>
+    </div>
+  );
+}
+
+export default function VisitFootballCaseStudy() {
+  const [flow, setFlow] = useState(0);
+  const [quoteStep, setQuoteStep] = useState(0);
+  const [ticketView, setTicketView] = useState<'before' | 'after'>('after');
+  const [agentView, setAgentView] = useState(0);
+  const [activeSection, setActiveSection] = useState('');
+  const [fullscreenImage, setFullscreenImage] = useState<{ number: number; title: string; src?: string } | null>(null);
+  const flowDemoRef = useRef<HTMLDivElement>(null);
+  const quoteDemoRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const [flowIsVisible, setFlowIsVisible] = useState(false);
+  const [quoteIsVisible, setQuoteIsVisible] = useState(false);
+  const [flowAutoplay, setFlowAutoplay] = useState(true);
+  const [quoteAutoplay, setQuoteAutoplay] = useState(true);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === flowDemoRef.current) setFlowIsVisible(entry.isIntersecting && !document.hidden);
+        if (entry.target === quoteDemoRef.current) setQuoteIsVisible(entry.isIntersecting && !document.hidden);
+      });
+    }, { threshold: 0.35 });
+
+    if (flowDemoRef.current) observer.observe(flowDemoRef.current);
+    if (quoteDemoRef.current) observer.observe(quoteDemoRef.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!flowIsVisible || !flowAutoplay) return;
+    const timer = window.setInterval(() => setFlow((current) => (current + 1) % 2), 2800);
+    return () => window.clearInterval(timer);
+  }, [flowIsVisible, flowAutoplay]);
+
+  useEffect(() => {
+    if (!quoteIsVisible || !quoteAutoplay) return;
+    const timer = window.setInterval(() => setQuoteStep((current) => (current + 1) % 4), 1500);
+    return () => window.clearInterval(timer);
+  }, [quoteIsVisible, quoteAutoplay]);
+
+  useEffect(() => {
+    const sectionIds = ['vf-challenge', 'vf-directions', 'vf-tickets', 'vf-checkout', 'vf-travel', 'vf-navigation', 'vf-operations', 'vf-impact'];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter((section): section is HTMLElement => Boolean(section));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActiveSection(entry.target.id);
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+
+    const updateTimeline = () => {
+      frame = 0;
+      const banner = timelineRef.current;
+      const content = banner?.querySelector<HTMLElement>('[data-parallax-content]');
+      if (!banner || !content) return;
+      const rect = banner.getBoundingClientRect();
+      const viewportCenter = window.innerHeight / 2;
+      const bannerCenter = rect.top + rect.height / 2;
+      const offset = Math.max(-28, Math.min(28, (viewportCenter - bannerCenter) * 0.045));
+      content.style.transform = `translate3d(0, ${offset}px, 0)`;
+    };
+
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateTimeline);
+    };
+
+    updateTimeline();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    return () => {
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const flowNames = ['Traveller details', 'Payment'];
+  const desktopFlowImages = [
+    '/projects/artisan/vf/A%20checkout%20with%20less%20uncertainty./ORDER%20FLOW%20TICKETS%20-%20STEP%201.jpg',
+    '/projects/artisan/vf/A%20checkout%20with%20less%20uncertainty./ORDER%20FLOW%20TICKETS%20-%20STEP%202.jpg',
+  ];
+  const mobileFlowImages = [
+    {
+      name: 'Traveller details',
+      src: '/projects/artisan/vf/A%20checkout%20with%20less%20uncertainty./ORDER%20FLOW%20TICKETS%20-%20STEP%202%20%20-%20MOBILE.jpg',
+    },
+    {
+      name: 'Payment',
+      src: '/projects/artisan/vf/A%20checkout%20with%20less%20uncertainty./ORDER%20FLOW%20TICKETS%20-%20STEP%203%20%20-%20MOBILE%20(1).jpg',
+    },
+    {
+      name: 'Order summary',
+      src: '/projects/artisan/vf/A%20checkout%20with%20less%20uncertainty./ORDER%20FLOW%20TICKETS%20-%20STEP%203%20%20-%20MOBILE.jpg',
+    },
+  ];
+  const quoteSteps = ['Match details', 'Flight', 'Hotel', 'Contact information'];
+  const quoteImages = [
+    '/projects/artisan/vf/quote/MATCH%20DETAILS.png',
+    '/projects/artisan/vf/quote/flight.png',
+    '/projects/artisan/vf/quote/hotel.png',
+    '/projects/artisan/vf/quote/contact%20info.png',
+  ];
+  const agentViews = [
+    { name: 'Matches', src: '/projects/artisan/vf/strapi%20agent/Group%201109%20(2).png' },
+    { name: 'Flight', src: '/projects/artisan/vf/strapi%20agent/Group%201109%20(1).png' },
+    { name: 'Accommodation', src: '/projects/artisan/vf/strapi%20agent/Group%201109%20(3).png' },
+    { name: 'Extras', src: '/projects/artisan/vf/strapi%20agent/Group%201109%20(4).png' },
+  ];
+
+  return (
+    <div className="vf-case w-full bg-[#f2f0e9] text-[#111820]">
+      {/* 1: Opening */}
+      <section className="vf-opening bg-[#f2f0e9] px-6 pb-20 pt-28 md:px-12 md:pb-24 md:pt-36">
+        <div className="mx-auto w-full">
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(420px,.85fr)] lg:gap-14">
+            <div className="max-w-4xl">
+              <ChapterLabel>١ / Opening · VisitFootball · ٢٠٢٤</ChapterLabel>
+              <h1 className="mt-7 font-serif text-[clamp(4rem,8vw,8rem)] font-medium leading-[.82] tracking-[-.05em]">Match day,<br/>reimagined.</h1>
+              <p className="mt-10 max-w-2xl text-xl font-medium leading-snug tracking-tight text-[#111820] md:text-3xl">A new approach to football ticket discovery, travel booking and internal operations.</p>
+            </div>
+            <div className="bg-[#e8e3d6] p-4 md:p-6">
+              <video
+                src="/projects/artisan/vf/video.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label="Final VisitFootball homepage interface sequence"
+                className="block h-auto w-full border border-black/10"
+              />
+            </div>
+          </div>
+          <div className="-mx-6 mt-14 grid gap-px border-y border-black/10 bg-black/10 md:-mx-12 md:grid-cols-4">
+            {[
+              ['Role', 'Product Designer'],
+              ['Scope', 'Strategy, UX/UI, systems & handoff'],
+              ['Platforms', 'Responsive web & Strapi CMS'],
+              ['Delivery', 'Customer and operational workflows'],
+            ].map(([label, value]) => (
+              <div key={label} className="bg-[#f2f0e9] p-6 first:pl-6 md:p-8 md:first:pl-12">
+                <b className="mb-3 block font-serif text-xl font-semibold text-[#111820] md:text-2xl">{label}</b>
+                <span className="text-base leading-relaxed text-[#111820] md:text-lg">{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2: Introduction */}
+      <section className="bg-[#f2f0e9] px-6 pb-24 pt-0 md:px-12 md:pb-36 md:pt-0">
+        <div className="mx-auto w-full">
+          <div className="max-w-4xl">
+            <ChapterLabel>٢ / Introduction</ChapterLabel>
+            <h2 className="mt-5 font-serif text-5xl font-semibold leading-[.98] tracking-tight text-[#111820] md:text-7xl">Bringing every part of football travel into one connected experience.</h2>
+            <p className="mt-8 max-w-3xl text-xl font-semibold leading-relaxed text-[#111820] md:text-2xl">VisitFootball helps supporters find official match tickets, compare seating options, arrange travel and request personalised football packages. The redesigned platform brought these services together in one product language across desktop and mobile.</p>
+            <p className="mt-7 max-w-3xl text-base leading-relaxed text-[#111820] md:text-xl">The company’s goal was to reduce the complexity between discovering a match and reaching the stadium. A clearer customer journey saved supporters from navigating disconnected services, while the operational workflow gave the VisitFootball team a more structured way to manage requests and prepare tailored offers.</p>
+          </div>
+        </div>
+      </section>
+
+      <div className="relative border-t border-black/10 bg-[#f2f0e9] xl:pr-80">
+        <aside className="absolute inset-y-0 right-0 hidden w-80 border-l border-black/10 bg-[#f2f0e9] xl:block">
+          <nav className="sticky top-28 px-9 py-10" aria-label="VisitFootball case study chapters">
+            <p className="font-serif text-3xl font-semibold text-[#111820]">The Route</p>
+            <div className="mt-7 flex flex-col">
+              {[
+                ['٣', 'The Challenge', '#vf-challenge'],
+                ['٤', 'The Direction', '#vf-directions'],
+                ['٥', 'The Discovery', '#vf-tickets'],
+                ['٦', 'The Booking', '#vf-checkout'],
+                ['٧', 'The Travel Experience', '#vf-travel'],
+                ['٨', 'The System', '#vf-navigation'],
+                ['٩', 'The Operations', '#vf-operations'],
+                ['١٠', 'The Impact', '#vf-impact'],
+              ].map(([number, label, href]) => (
+                <a key={href} href={href} className={`grid grid-cols-[2.5rem_1fr] gap-2 py-3 text-base leading-snug text-[#111820] transition-all hover:pl-1 hover:opacity-100 ${activeSection === href.slice(1) ? 'font-medium opacity-100' : 'opacity-35'}`}>
+                  <span>{number}.</span>
+                  <span>{label}</span>
+                </a>
+              ))}
+            </div>
+          </nav>
+        </aside>
+
+      {/* 3: Challenge, narrative rhythm */}
+      <section id="vf-challenge" className="scroll-mt-24 bg-[#f2f0e9] px-6 pb-0 pt-32 md:px-12 md:pb-0 md:pt-44">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro eyebrow="٣ / The Challenge" title="A fragmented path to match day." text="The previous experience lacked hierarchy, used inconsistent patterns and made the paths between tickets and travel difficult to follow. On mobile, dense pages and weak scanning cues made discovery especially demanding." />
+          <div className="mt-16 max-w-5xl md:mt-24">
+            <h3 className="max-w-3xl font-serif text-4xl font-semibold leading-tight text-[#111820] md:text-6xl">Understanding what makes a football travel service feel trustworthy and exciting.</h3>
+            <div className="mt-10 grid gap-8 text-base leading-[1.75] text-[#111820] md:grid-cols-2 md:gap-14 md:text-lg">
+              <p>Before committing to a visual direction, I studied the legacy experience, gathered the available product information and reviewed P1 Travel and FootballBreak, two direct competitors in football tickets and travel. I compared how they presented match inventory, travel packages, reassurance and the path from browsing to booking.</p>
+              <p>The research confirmed that clarity and trust were essential, but it also exposed an opportunity. VisitFootball could feel more emotionally connected to match day without sacrificing the practical information customers needed. These findings shaped the moodboards, low-fidelity concepts and the first product hierarchy.</p>
+            </div>
+            <div className="mt-12 grid gap-6 border-t border-black/15 pt-8 sm:grid-cols-2">
+              <div className="flex items-center gap-5">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#e8e3d6] text-xl font-semibold text-[#111820]">٢</span>
+                <p className="text-lg font-semibold text-[#111820]">Direct competitors studied in depth</p>
+              </div>
+              <div className="flex items-center gap-5">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#e8e3d6] text-xl font-semibold text-[#111820]">٢</span>
+                <p className="text-lg font-semibold text-[#111820]">Weeks of early research and exploration</p>
+              </div>
+            </div>
+          </div>
+          <QuoteBanner full>
+            I stepped back and treated the legacy site as a service map rather than a collection of screens. That shift made the real opportunity clearer: establish predictable paths for people who knew the match they wanted, while still supporting those who needed help planning a broader trip.
+          </QuoteBanner>
+          <div className="relative mt-16 overflow-hidden md:mt-24">
+            <div className="h-[430px] overflow-hidden border border-black/10 md:h-[520px]">
+              <img src="/projects/artisan/vf/Image placeholder Original website.jpg" alt="Original VisitFootball homepage" className="h-full w-full object-cover object-top saturate-[.28] sepia-[.32]" />
+            </div>
+            <button onClick={() => setFullscreenImage({ number: 1, title: 'Original website, complete page', src: '/projects/artisan/vf/Image placeholder Original website.jpg' })} className="absolute bottom-5 right-5 rounded-full border border-white/20 bg-black/65 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black">View complete page ↗</button>
+          </div>
+          <p className="mt-8 max-w-3xl text-base leading-relaxed text-[#111820] md:text-lg">The legacy experience gave competing messages and actions almost equal visual weight, making it difficult to understand what mattered first. Patterns shifted between pages, while the restrained visual language did little to communicate the emotion of travelling for a match. Ticket purchasing, travel planning and support also felt like separate journeys rather than parts of one service. On mobile, those problems compounded: dense content, inconsistent cues and long pages made the experience especially difficult to scan.</p>
+          <div ref={timelineRef} className="relative z-20 -mx-6 mt-14 w-[calc(100%+3rem)] overflow-hidden bg-[#e8e3d6] px-6 py-14 md:-mx-12 md:mt-20 md:w-[calc(100%+6rem)] md:px-12 md:py-20 xl:w-[calc(100%+26rem)]">
+            <div data-parallax-content className="will-change-transform">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-base font-semibold text-[#111820]">Project evolution</p>
+                  <h3 className="mt-3 max-w-2xl font-serif text-4xl font-semibold leading-tight text-[#111820] md:text-5xl">From early direction to an expanding product.</h3>
+                </div>
+                <div className="shrink-0 sm:text-right">
+                  <p className="text-sm font-medium text-[#111820]/60">Total engagement</p>
+                  <p className="mt-1 font-serif text-4xl font-semibold text-[#111820]">About ١ year</p>
+                </div>
+              </div>
+              <div className="relative mt-12">
+                <div className="absolute left-7 right-7 top-7 hidden h-px bg-black/25 md:block" aria-hidden="true" />
+                <div className="grid md:grid-cols-4">
+                  {[
+                    ['Foundation', 'Data gathering, legacy review, moodboarding and low-fidelity exploration.', '٢ weeks'],
+                    ['MVP direction', 'Higher-fidelity designs for the homepage and the first core purchasing journey.', '١ month'],
+                    ['Product expansion', 'New pages, VIP travel, personalised quote requests and responsive booking flows.', '٦–٨ months'],
+                    ['Iteration and delivery', 'Developer feedback, edge cases, operational workflows and continued refinement.', 'Ongoing'],
+                  ].map(([phase, description, duration], index) => (
+                    <article key={phase} className="relative border-l border-black/20 pb-10 pl-9 last:pb-0 md:border-0 md:pb-0 md:pl-0 md:pr-8">
+                      <div className="absolute -left-[15px] top-0 z-10 grid h-7 w-7 place-items-center rounded-full bg-[#111820] text-xs font-semibold text-white md:relative md:left-auto md:top-auto md:h-14 md:w-14 md:text-base">
+                        {easternDigits(index + 1)}
+                      </div>
+                      <p className="mt-4 text-sm font-semibold text-[#111820]/60 md:mt-6">{duration}</p>
+                      <h4 className="mt-2 text-lg font-semibold text-[#111820] md:text-xl">{phase}</h4>
+                      <p className="mt-3 max-w-sm text-base leading-relaxed text-[#111820]">{description}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4: Discovery, process plus showcase rhythm */}
+      <section id="vf-directions" className="scroll-mt-24 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro eyebrow="٤ / The Direction" title="Two homepage directions." text="I explored two approaches to balance football emotion with purchasing clarity. One prioritised product discovery and credibility; the other used a campaign-led hero and stronger commercial entry points." />
+          <div className="mt-14 grid gap-6 md:grid-cols-2">
+            <div>
+              <img src="/projects/artisan/vf/Direction A - discovery-led.jpg" alt="VisitFootball homepage direction A, discovery-led" className="block h-auto w-full border border-black/10" />
+              <div className="mt-4 flex flex-wrap gap-2">{['Search prominence', 'Trust signals', 'Match density'].map((item) => <span key={item} className="border border-black/10 px-3 py-1.5 text-xs text-[#111820]/60">{item}</span>)}</div>
+            </div>
+            <div>
+              <img src="/projects/artisan/vf/Direction B - campaign-led.jpg" alt="VisitFootball homepage direction B, campaign-led" className="block h-auto w-full border border-black/10" />
+              <div className="mt-4 flex flex-wrap gap-2">{['Emotional imagery', 'Commercial entry', 'Mobile hierarchy'].map((item) => <span key={item} className="border border-black/10 px-3 py-1.5 text-xs text-[#111820]/60">{item}</span>)}</div>
+            </div>
+          </div>
+          <Narrative>
+            <p>The editorial direction created atmosphere but pushed practical actions too far down the page. The utility-led direction solved that problem, yet felt closer to a ticket marketplace than a premium travel service. The selected design combined emotional context with early access to search, upcoming matches and key actions.</p>
+          </Narrative>
+          <p className="mt-10 max-w-2xl border-l border-black/20 pl-6 text-base font-medium leading-relaxed text-[#111820] md:text-lg">I prefer interfaces where emotion creates attention, but hierarchy decides what the customer can do with it.</p>
+
+          <div className="mt-16 border-t border-black/10 pt-16">
+            <div>
+              <p className="text-base font-semibold text-[#111820] md:text-lg">A supporting conversion decision</p>
+              <h3 className="mt-4 font-serif text-3xl font-semibold">The emotion of match day, restored.</h3>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">A passive support banner became a clearer invitation. Contact options and service hours now shared the emotional direction established on the homepage.</p>
+            </div>
+            <div className="mt-10 space-y-5">
+              <div className="w-[72%]">
+                <p className="mb-2 text-xs text-[#111820]/45">Before</p>
+                <img src="/projects/artisan/vf/banner1.png" alt="Original VisitFootball support banner" className="block h-auto w-full border border-black/10" />
+              </div>
+              <div>
+                <p className="mb-2 text-xs text-[#111820]">After</p>
+                <img src="/projects/artisan/vf/banner2.png" alt="Redesigned VisitFootball support banner" className="block h-auto w-full border border-black/10" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5: Conversion, immersive product rhythm */}
+      <section id="vf-tickets" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 pb-24 pt-32 md:px-12 md:pb-32 md:pt-44">
+        <div className="mx-auto w-full">
+          <SectionIntro eyebrow="٥ / The Discovery" title="A clearer ticket selection experience." text="The central challenge was retaining as much useful information as possible within the available viewport, without reducing the stadium to a decorative illustration or pushing price and ticket detail out of sight." />
+          <div className="mt-16 md:mt-24">
+            <div className="mb-6 flex flex-wrap gap-3">
+              {(['before', 'after'] as const).map((view) => (
+                <button
+                  key={view}
+                  onClick={() => setTicketView(view)}
+                  className={`rounded-full border px-6 py-3 text-base font-medium capitalize transition ${ticketView === view ? 'border-[#111820] bg-[#111820] text-white' : 'border-[#111820]/35 text-[#111820]'}`}
+                >
+                  {view}
+                </button>
+              ))}
+            </div>
+            <div className="bg-[#e8e3d6]">
+              <div className="flex h-[calc(100svh-12rem)] min-h-[420px] items-center justify-center">
+                <img
+                  src={ticketView === 'before' ? '/projects/artisan/vf/ticket%20selection%20experience/before.jpg' : '/projects/artisan/vf/ticket%20selection%20experience/after.jpg'}
+                  alt={ticketView === 'before' ? 'Legacy ticket selection experience' : 'Redesigned ticket selection experience'}
+                  className="block h-full w-full object-contain"
+                />
+              </div>
+            </div>
+          </div>
+          <TwoColumnProse>
+            <p>This was a particularly tricky part of the project. The page had to preserve content that supported search visibility and orientation, including breadcrumbs, match naming, venue and competition details, descriptive copy and reassurance, while also exposing the information required to buy. The previous experience contained much of that material, but distributed it vertically. Customers had to move between the stadium, categories, prices and ticket quantity instead of evaluating them as one decision.</p>
+            <p>I reorganised the component around the interactive stadium. Selecting an area updated the corresponding category, price and seat information, so the map needed enough space to remain understandable and inviting to click. At the same time, category options, ticket quantity, reassurance and the primary action had to remain visible beside it. Developer reviews helped test long venue names, unavailable areas, changing prices and persistent selections within that viewport.</p>
+          </TwoColumnProse>
+        </div>
+      </section>
+
+      {/* 6: Booking, connected flow rhythm */}
+      <section id="vf-checkout" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro eyebrow="٦ / The Booking" title="A checkout with less uncertainty." text="Traveller information, order review and payment became manageable steps. A persistent summary preserved context while support and reassurance remained available throughout the journey." />
+          <div ref={flowDemoRef} className="mt-12">
+            <div className="mb-6 flex flex-wrap gap-3">{flowNames.map((name, index) => <button key={name} onClick={() => { setFlow(index); setFlowAutoplay(false); }} className={`rounded-full border px-5 py-3 text-base font-medium transition ${flow === index ? 'border-[#111820] bg-[#111820] text-white' : 'border-[#111820]/35 text-[#111820]'}`}>{easternDigits(index + 1)}. {name}</button>)}</div>
+            <div className="flex h-[calc(100svh-10rem)] min-h-[560px] items-start justify-center border border-black/10 bg-[#e8e3d6] p-4 md:p-8">
+              <img
+                src={desktopFlowImages[flow] ?? desktopFlowImages[0]}
+                alt={`Desktop checkout: ${flowNames[flow] ?? flowNames[0]}`}
+                className="block h-full w-full object-contain object-top"
+              />
+            </div>
+          </div>
+          <div className="mt-16 border-t border-black/10 pt-14">
+            <h3 className="font-serif text-3xl font-semibold leading-tight md:text-4xl">The same decisions, adapted for a narrower view.</h3>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">On mobile, the persistent desktop relationship became a deliberate sequence. Traveller details came first, payment methods expanded only when selected, and the order summary remained available as a distinct confirmation step.</p>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {mobileFlowImages.map((screen) => (
+                <figure key={screen.name}>
+                  <p className="mb-3 text-base font-medium text-[#111820]">{screen.name}</p>
+                  <div className="flex h-[680px] items-start justify-center border border-black/10 bg-[#e8e3d6] p-4">
+                    <img src={screen.src} alt={`Mobile checkout: ${screen.name}`} className="block h-full w-[85%] object-cover object-top" />
+                  </div>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7: Personalised travel, showcase plus progressive form */}
+      <section id="vf-travel" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro eyebrow="٧ / The Travel Experience" title="One product language for tickets, travel and hospitality." text="VisitFootball also needed to support higher-value journeys for supporters who wanted hospitality, exclusive access and personalised travel services, not only an immediate ticket purchase." />
+          <div className="mt-14">
+            <div className="max-w-4xl">
+              <p className="mb-3 text-base font-medium text-[#111820]">Establishing the structure</p>
+              <div className="overflow-hidden border border-black/10 bg-[#f7f6f2]">
+                <img src="/projects/artisan/vf/VIP/low%20fidelity.png" alt="Low-fidelity desktop exploration for VIP football packages" className="block h-auto w-full grayscale" />
+              </div>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">The low-fidelity pass established how hospitality, travel services and package detail could coexist before visual hierarchy and football imagery were introduced.</p>
+            </div>
+
+            <div className="mt-14">
+              <p className="mb-3 text-base font-medium text-[#111820]">Final responsive experience</p>
+              <div className="relative hidden min-h-[720px] overflow-hidden border border-black/10 bg-[#e8e3d6] p-8 md:block">
+                <div className="absolute bottom-8 left-8 top-8 w-[79%] overflow-hidden border border-black/10 bg-white">
+                  <img src="/projects/artisan/vf/VIP/desktop.png" alt="Final desktop VIP football packages experience" className="h-full w-full object-cover object-top" />
+                </div>
+                <div className="absolute bottom-0 right-[4%] top-24 w-[24%] overflow-hidden border border-black/10 bg-white shadow-[0_30px_65px_rgba(0,0,0,.25)]">
+                  <img src="/projects/artisan/vf/VIP/mobile.png" alt="Final mobile VIP football packages experience" className="h-full w-full object-cover object-top" />
+                </div>
+                <button onClick={() => setFullscreenImage({ number: 6, title: 'VIP packages, final desktop', src: '/projects/artisan/vf/VIP/desktop.png' })} className="absolute bottom-12 left-12 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View desktop ↗</button>
+                <button onClick={() => setFullscreenImage({ number: 7, title: 'VIP packages, final mobile', src: '/projects/artisan/vf/VIP/mobile.png' })} className="absolute bottom-5 right-[5%] rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View mobile ↗</button>
+              </div>
+              <div className="space-y-5 md:hidden">
+                <div className="relative h-[430px] overflow-hidden border border-black/10 bg-white">
+                  <img src="/projects/artisan/vf/VIP/desktop.png" alt="Final desktop VIP football packages experience" className="h-full w-full object-cover object-top" />
+                  <button onClick={() => setFullscreenImage({ number: 6, title: 'VIP packages, final desktop', src: '/projects/artisan/vf/VIP/desktop.png' })} className="absolute bottom-4 right-4 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View desktop ↗</button>
+                </div>
+                <div className="relative mx-auto h-[560px] w-[72%] overflow-hidden border border-black/10 bg-white">
+                  <img src="/projects/artisan/vf/VIP/mobile.png" alt="Final mobile VIP football packages experience" className="h-full w-full object-cover object-top" />
+                  <button onClick={() => setFullscreenImage({ number: 7, title: 'VIP packages, final mobile', src: '/projects/artisan/vf/VIP/mobile.png' })} className="absolute bottom-4 right-4 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View mobile ↗</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-20 border-t border-black/10 pt-16">
+            <div>
+              <div>
+                <h3 className="font-serif text-3xl font-semibold leading-tight md:text-4xl">A guided path for complex requests.</h3>
+                <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">The first version placed every travel field on one page. It was flexible for the business, but demanded too much context too early. Progressive fields kept the initial interface simple and revealed options only when they became relevant.</p>
+              </div>
+              <p className="mt-8 max-w-2xl border-l border-black/20 pl-6 text-base font-medium leading-relaxed text-[#111820] md:text-lg">I favour progressive disclosure when a service is flexible: customers should discover complexity through relevant choices, not confront all of it at once.</p>
+              <div ref={quoteDemoRef} className="mt-10">
+                <div className="grid gap-2 sm:grid-cols-4">{quoteSteps.map((step, index) => <button key={step} onClick={() => { setQuoteStep(index); setQuoteAutoplay(false); }} className={`min-h-[104px] border px-4 py-4 text-left text-base font-medium leading-snug transition ${quoteStep === index ? 'border-[#111820] bg-[#111820] text-white' : 'border-black/30 text-[#111820]'}`}><span className="mb-4 block text-lg">{easternDigits(index + 1)}</span>{step}</button>)}</div>
+                <div className="mt-3 flex min-h-[440px] items-start justify-center border border-black/10 bg-[#e8e3d6] p-5 md:min-h-[560px] md:p-8">
+                  <img
+                    src={quoteImages[quoteStep]}
+                    alt={`Quote request flow: ${quoteSteps[quoteStep]}`}
+                    className="block h-auto max-h-[680px] max-w-full object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8: Sketch, compact process rhythm */}
+      <section id="vf-navigation" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro eyebrow="٨ / The System" title="A clearer way to discover clubs and matches." text="I began with a paper sketch to establish the relationship between competition selection, club navigation and available fixtures before translating the structure into the final interface." />
+          <div className="mt-14 grid gap-8 md:grid-cols-2">
+            <figure>
+              <img src="/projects/artisan/vf/Paper%20navigation%20sketch.jpg" alt="Paper sketch exploring competition, club and match navigation" className="block h-auto w-full border border-black/10" />
+              <figcaption className="mt-3 text-base text-[#111820]">Paper navigation sketch</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/artisan/vf/Final%20club%20navigation.jpg" alt="Final VisitFootball club and match navigation interface" className="block h-auto w-full border border-black/10" />
+              <figcaption className="mt-3 text-base text-[#111820]">Final club navigation</figcaption>
+            </figure>
+          </div>
+          <div className="mt-7 grid gap-3 md:grid-cols-3">
+            {['Competitions remain globally accessible', 'Clubs are prioritised by relevance', 'Upcoming matches update in context'].map((item, index) => <p key={item} className="border-t border-black/15 pt-4 text-base text-[#111820]"><span className="mr-3 text-[#111820]">{easternDigits(index + 1)}</span>{item}</p>)}
+          </div>
+          <p className="mt-10 max-w-2xl border-l border-black/20 pl-6 text-base font-medium leading-relaxed text-[#111820] md:text-lg">I use rough sketches to settle relationships before appearance. If the structure does not make sense on paper, visual polish rarely fixes it.</p>
+        </div>
+      </section>
+
+      {/* 9: Operations */}
+      <section id="vf-operations" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 pb-24 pt-32 md:px-12 md:pb-32 md:pt-44">
+        <div className="mx-auto w-full">
+          <SectionIntro eyebrow="٩ / The Operations" title="Making the whole product maintainable." text="The customer experience needed an equally clear internal workflow. Requests flowed into one operational system where agents could take ownership, review traveller details and prepare personalised quotes." />
+          <Narrative>
+            <p>A bespoke dashboard offered more visual freedom, but also another interface language to learn and component set to maintain. Strapi was chosen to support faster development and shipping, so its existing UI design system placed some limits on layout, components and interaction choices.</p>
+            <p>Working with developers, I separated what Strapi could already support from the custom behaviour VisitFootball genuinely needed. Instead of working against those constraints, I extended familiar patterns around request assignment and quote preparation. The client was satisfied with the result because it balanced a clear operational workflow with a faster, more maintainable implementation.</p>
+          </Narrative>
+          <div className="mt-8 flex flex-wrap gap-2 text-base text-[#111820]"><span>Discover requests</span><span>→</span><span>Understand the customer</span><span>→</span><span>Construct and send the quote</span></div>
+          <div className="mt-14 overflow-hidden border border-black/10 bg-[#f7f6f2] p-4 md:p-8">
+            <img src="/projects/artisan/vf/strapi1.png" alt="Strapi quote requests overview" className="block h-auto w-full" />
+          </div>
+          <div className="mt-8 space-y-14">
+            <div>
+              <p className="mb-5 text-base font-medium text-[#111820]">Agent quote preparation</p>
+              <div className="mb-6 flex flex-wrap gap-3">
+                  {agentViews.map((view, index) => (
+                    <button
+                      key={view.name}
+                      onClick={() => setAgentView(index)}
+                      className={`rounded-full border px-5 py-3 text-base font-medium transition ${agentView === index ? 'border-[#111820] bg-[#111820] text-white' : 'border-[#111820]/35 text-[#111820]'}`}
+                    >
+                      {view.name}
+                    </button>
+                  ))}
+              </div>
+              <div className="flex min-h-[360px] items-start justify-center border border-black/10 bg-[#f7f6f2] p-4 md:min-h-[520px] md:p-8">
+                  <img
+                    src={agentViews[agentView].src}
+                    alt={`Strapi agent ${agentViews[agentView].name.toLowerCase()} quote component`}
+                    className="block h-auto max-h-[760px] max-w-full object-contain md:max-h-[900px]"
+                  />
+              </div>
+            </div>
+          </div>
+          <div className="mt-16 max-w-5xl border-y border-black/15 py-10 md:mt-24 md:py-14">
+            <h3 className="max-w-4xl font-serif text-4xl font-semibold leading-tight md:text-6xl">The interface customers used and the system the team operated became one maintainable product.</h3>
+            <p className="mt-7 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">Reusable product patterns and familiar Strapi conventions gave design and development one shared foundation for adding services without creating another disconnected workflow.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 10: Impact */}
+      <section id="vf-impact" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro eyebrow="١٠ / The Impact" title="A unified journey from discovery to delivery." text="The outcome was not one redesigned page, but a clearer relationship between what supporters saw, what the business could offer and how the team delivered it." />
+          <div className="mt-14 grid gap-px border border-black/10 bg-black/10 md:grid-cols-2">
+            {[
+              ['For supporters', 'Clearer discovery, seating and checkout across desktop and mobile.'],
+              ['For the business', 'More visible travel services, VIP packages and personalised quote paths.'],
+              ['For operations', 'A structured workflow for reviewing, assigning and processing requests.'],
+              ['For delivery', 'Reusable states and established system patterns reduced implementation ambiguity.'],
+            ].map(([title, text]) => <div key={title} className="bg-[#f2f0e9] p-7 md:p-9"><h3 className="font-serif text-2xl">{title}</h3><p className="mt-4 text-base leading-relaxed text-[#111820] md:text-lg">{text}</p></div>)}
+          </div>
+          <Narrative>
+            <p>If I continued the work, I would define a more explicit measurement plan around discovery-to-checkout progression and quote completion. The redesign established the experience and operational foundations; the next step would be linking those decisions to clearly attributable behavioural outcomes.</p>
+          </Narrative>
+          <Placeholder number={24} title="Final composition: homepage, ticketing, checkout & dashboard" tone="blue" className="mt-12 min-h-[520px]" />
+          <QuoteBanner>The strongest outcome was a clearer relationship between supporter intent, business opportunity and the work required to deliver both.</QuoteBanner>
+        </div>
+      </section>
+
+      {/* 11: Next conquest */}
+      <section className="vf-ending border-t border-black/10 bg-[#f2f0e9] px-6 py-24 text-[#111820] md:px-12 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <ChapterLabel>١١ / Next conquest</ChapterLabel>
+          <h2 className="mt-6 max-w-4xl font-serif text-5xl font-semibold leading-[.96] tracking-tight md:text-7xl">Next conquest: Afus</h2>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed md:text-lg">A digital marketplace that connects Morocco’s artisans with a wider audience while preserving the stories behind their craft.</p>
+          <a href="/" className="group mt-12 block text-[#111820]" aria-label="Explore the Afus case study">
+            <Placeholder number={25} title="Afus, featured project artifact" tone="dark" className="min-h-[380px] md:min-h-[500px]" />
+            <div className="mt-6 flex items-center justify-between border-t border-black/15 pt-5 text-lg font-semibold">
+              <span>Explore Afus</span>
+              <span className="animate-[vfArrow_1.5s_ease-in-out_infinite] text-3xl transition-transform group-hover:translate-x-2">→</span>
+            </div>
+          </a>
+        </div>
+      </section>
+      </div>
+
+      {fullscreenImage && (
+        <div className="fixed inset-0 z-[1000] bg-[#0b1017]/95 p-4 backdrop-blur-md md:p-10" role="dialog" aria-modal="true">
+          <button onClick={() => setFullscreenImage(null)} className="absolute right-6 top-6 z-10 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111820]">Close ×</button>
+          <div className="h-full overflow-y-auto pt-16">
+            {fullscreenImage.src ? (
+              <img src={fullscreenImage.src} alt={fullscreenImage.title} className="mx-auto block h-auto w-full max-w-6xl" />
+            ) : (
+              <Placeholder number={fullscreenImage.number} title={fullscreenImage.title} tone="light" className="mx-auto min-h-[1200px] max-w-6xl" />
+            )}
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes vfFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+        @keyframes vfArrow { 0%,100% { transform: translateX(0) } 50% { transform: translateX(8px) } }
+        .vf-case input[type="range"] { appearance: none; -webkit-appearance: none; }
+        @media (prefers-reduced-motion: reduce) { .vf-case * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+      `}</style>
+    </div>
+  );
+}
