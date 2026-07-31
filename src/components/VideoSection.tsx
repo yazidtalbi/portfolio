@@ -68,7 +68,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   // New refs for the complex menu animation
   const menuListRef = useRef<HTMLUListElement>(null);
   const menuHeaderRef = useRef<HTMLDivElement>(null);
-  const menuDescRef = useRef<HTMLDivElement>(null);
+  const menuDescRef = useRef<HTMLButtonElement>(null);
   const menuLinesRef = useRef<HTMLDivElement>(null);
   const menuItemsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const menuNumeralsRef = useRef<(HTMLSpanElement | null)[]>([]);
@@ -1556,61 +1556,18 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           className="absolute inset-y-0 right-0 w-full lg:w-[45%] pointer-events-none z-30 hidden lg:flex flex-col justify-end items-end text-right lg:pr-[3.5vw] pb-[8vh]"
           style={{ opacity: 0 }}
         >
-          <div className="relative z-10 w-full max-w-[350px] ml-auto">
-            <div
-              aria-hidden="true"
-              className="absolute z-0 pointer-events-none"
-              style={{
-                top: '-2rem',
-                left: '-2.5rem',
-                right: '-3.5vw',
-                bottom: '-8vh',
-                background:
-                  'linear-gradient(to left, rgba(14, 14, 10, 0.9) 0%, rgba(20, 19, 13, 0.64) 56%, rgba(20, 19, 13, 0) 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%)',
-                maskImage:
-                  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%)',
-              }}
-            />
-            {/* The Artisan Base Layer (Provides intrinsic height) */}
-            <div className="relative z-10 flex w-full flex-col items-end justify-center text-right opacity-100 pointer-events-auto">
-              <h1 className="w-full font-serif text-[52px] font-normal tracking-[-0.025em] leading-[0.88] text-[#F2E3C6] mb-5 text-right">
-                Meet the<br />
-                <span className="italic">Artisan</span>
-              </h1>
-
-              <div className="mb-5 flex w-full justify-end text-[30px] leading-none text-[#D4AF37]" aria-hidden="true">
-                ✦
-              </div>
-
-              <div ref={menuDescRef} className="relative z-20 flex w-full flex-col items-end text-right">
-                <p
-                  className="max-w-[330px] text-right text-[15px] md:text-[17px] font-medium leading-[1.55] text-[#F8F6F1]"
-                  style={{ textShadow: '0 1px 10px rgba(0, 0, 0, 0.5)' }}
-                >
-                  7+ years shaping distinctive digital products across luxury,
-                  consultancy, sports and ticketing.
-                </p>
-
-                <a
-                  href="#fikra-section"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openArtisanDetail();
-                  }}
-                  className="group mt-7 inline-flex items-center justify-end gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] cursor-pointer"
-                >
-                  <span className="text-[#F8F6F1] transition-colors duration-300 group-hover:text-[#E4CDA3]">
-                    Learn more
-                  </span>
-                  <span className="text-[#D4AF37] transition-transform duration-300 group-hover:translate-x-1">
-                    →
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
+          <button
+            ref={menuDescRef}
+            type="button"
+            onClick={openArtisanDetail}
+            className="artisan-eyebrow pointer-events-auto group inline-flex items-center gap-4 text-white"
+            aria-label="Meet the Artisan"
+          >
+            <span className="h-3.5 w-3.5 shrink-0 rotate-45 bg-current transition-transform duration-300 group-hover:rotate-[135deg]" aria-hidden="true" />
+            <span className="-mr-[3.5vw] border-b-2 border-current pb-2 pr-[3.5vw] font-serif text-[clamp(2rem,3.4vw,3.5rem)] font-semibold leading-none tracking-[-0.025em]">
+              Meet the Artisan
+            </span>
+          </button>
         </div>
 
         {/* Detailed Artisan Profile View (Appears on right side when Learn More is clicked) */}
