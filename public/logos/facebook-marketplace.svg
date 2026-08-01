@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Facebook Marketplace</title>
+  <rect width="64" height="64" rx="14" fill="#1877f2"/>
+  <path fill="#fff" d="M13 18h38l5 10a7 7 0 0 1-11 8 7 7 0 0 1-13 0 7 7 0 0 1-13 0 7 7 0 0 1-11-8l5-10Zm1 21a11 11 0 0 0 5-1.2V50h10v-9h6v9h10V37.8A11 11 0 0 0 50 39v13H14V39Z"/>
+  <path fill="#1877f2" d="M27 19h10l1 13H26l1-13Z" opacity=".35"/>
+</svg>

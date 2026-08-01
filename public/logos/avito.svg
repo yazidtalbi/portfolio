@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 56" role="img" aria-labelledby="title">
+  <title id="title">Avito</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path stroke="#4b9d4a" d="M11 43 26 13l15 30M17 33h18"/>
+    <path stroke="#2d79bc" d="m52 15 13 28 13-28"/>
+    <path stroke="#ef9b2d" d="M91 15v28"/>
+    <path stroke="#d95167" d="M106 15h35M123.5 15v28"/>
+    <circle cx="163" cy="29" r="14" stroke="#7651a1"/>
+  </g>
+</svg>
