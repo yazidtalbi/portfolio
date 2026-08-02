@@ -96,7 +96,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const [pixiCardScale, setPixiCardScale] = useState(1);
   const [pixiCardPosition, setPixiCardPosition] = useState({ x: 0, y: 0 });
   const [conquestsCharacterPosition, setConquestsCharacterPosition] = useState({ x: 140, y: 0 });
-  const [artisanCharacterPosition, setArtisanCharacterPosition] = useState({ x: -720, y: 0 });
+  const [artisanCharacterPosition, setArtisanCharacterPosition] = useState({ x: -380, y: 0 });
   const [conquestsCharacterScale, setConquestsCharacterScale] = useState(1);
   const [conquestsMonitorTransform, setConquestsMonitorTransform] = useState({ x: 0, y: 75, scale: 1 });
   const [conquestsPlanTransform, setConquestsPlanTransform] = useState({ x: 0, y: 0, scale: 1 });
@@ -182,9 +182,16 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   }, [pixiCardPosition]);
 
   useEffect(() => {
-    if (isArtisanDetailOpenRef.current) {
-      (window as any).avatarController?.updateConquestsAvatarPosition?.(artisanCharacterPosition);
-    }
+    const applyArtisanPosition = () => {
+      if (!isArtisanDetailOpenRef.current) return;
+      (window as any).avatarController?.updateConquestsAvatarPosition?.({
+        ...artisanCharacterPosition,
+        x: artisanCharacterPosition.x + window.innerWidth * 0.08,
+      });
+    };
+    applyArtisanPosition();
+    window.addEventListener('resize', applyArtisanPosition);
+    return () => window.removeEventListener('resize', applyArtisanPosition);
   }, [artisanCharacterPosition]);
 
   useEffect(() => {
@@ -896,7 +903,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     const avatarProxy = { x: startAvatarPos.x, y: startAvatarPos.y };
     if ((window as any).avatarController?.updateConquestsAvatarPosition) {
       gsap.to(avatarProxy, {
-        x: artisanCharacterPosition.x,
+        x: artisanCharacterPosition.x + window.innerWidth * 0.08,
         y: artisanCharacterPosition.y,
         duration: 0.95,
         ease: 'power3.inOut',
@@ -1219,7 +1226,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                           <div className="flex items-center gap-3">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]"></span>
                             <span className="text-[11px] md:text-[12px] tracking-[0.18em] uppercase font-bold text-[#1a202c]/90">
-                              {activeProject.name} — {activeProject.shortCategory?.split('·')[0].trim() || 'Project'} • {activeProject.date}
+                              {activeProject.name} • {activeProject.shortCategory?.split('·')[0].trim() || 'Project'} • {activeProject.date}
                             </span>
                           </div>
                           <span className="hidden md:inline-block text-[10px] font-mono tracking-widest uppercase text-[#1a202c]/50">
@@ -1573,78 +1580,103 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {/* Detailed Artisan Profile View (Appears on right side when Learn More is clicked) */}
         <div
           ref={artisanDetailRef}
-          className="absolute inset-y-0 right-0 w-full lg:w-[48%] z-40 pointer-events-none hidden lg:flex flex-col justify-center items-start lg:pr-[5vw] pl-16"
+          className="artisan-profile absolute inset-0 z-40 pointer-events-none hidden lg:flex items-center justify-between pl-[4vw] pr-[clamp(3rem,6vw,7rem)]"
           style={{ opacity: 0 }}
         >
-          {/* Warm Ivory Right-to-Left Gradient Backdrop */}
-          <div
-            aria-hidden="true"
-            className="absolute z-0 pointer-events-none"
-            style={{
-              top: '-10vh',
-              bottom: '-10vh',
-              right: '-15vw',
-              left: '-18vw',
-              background:
-                'linear-gradient(to left, #F5F1E8 0%, #F5F1E8 65%, rgba(245, 241, 232, 0.95) 78%, rgba(245, 241, 232, 0) 95%)',
-            }}
-          />
+          {/* Vertical inventory tiles positioned to the left of the character */}
+          <div className="relative z-20 flex shrink-0 flex-col items-center gap-4 pointer-events-auto">
+            <div className="flex w-[110px] flex-col items-center text-center group">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+                <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
+                <img src="/assets/read.png" alt="" className="relative z-10 h-full w-full object-contain object-bottom sepia-[.2]" />
+              </div>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">7+ Years</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Experience</span>
+            </div>
 
-          <div className="relative z-10 w-full max-w-[480px] pointer-events-auto">
+            <div className="flex w-[110px] flex-col items-center text-center group">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+                <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
+                <img src="/assets/work.png" alt="" className="relative z-10 h-full w-full object-cover object-center sepia-[.18]" />
+              </div>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">20+ Works</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Conquests</span>
+            </div>
+
+            <div className="flex w-[110px] flex-col items-center text-center group">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+                <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
+                <img src="/assets/philo.png" alt="" className="relative z-10 h-full w-full object-cover object-top sepia-[.18]" />
+              </div>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">UI Craft</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Core Mastery</span>
+            </div>
+
+            <div className="flex w-[110px] flex-col items-center text-center group">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+                <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
+                <img src="/assets/fikra.png" alt="" className="relative z-10 h-full w-full object-cover object-top sepia-[.12]" />
+              </div>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">Available</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Selected Work</span>
+            </div>
+          </div>
+
+          <div
+            className="artisan-profile-scroll relative z-10 flex max-h-[86vh] w-full max-w-[620px] flex-col items-center overflow-y-auto px-2 py-5 pr-5 text-center pointer-events-auto"
+            data-lenis-prevent
+          >
             {/* Back Button */}
             <button
               onClick={closeArtisanDetail}
-              className="group mb-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#1a202c] hover:text-[#555555] transition-colors cursor-pointer"
+              className="group mb-5 inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#172033]/75 hover:text-[#172033] transition-colors cursor-pointer"
             >
               <span className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
-              <span>Back to the Studio</span>
+              <span>Return to the atelier</span>
             </button>
 
-            {/* VERY BIG NAME IN BLACK */}
-            <h1 className="font-serif text-7xl md:text-9xl lg:text-[104px] font-bold tracking-tight text-[#1a202c] leading-[0.82] mb-3 text-left">
-              Yazid<br />
-              <span className="italic font-normal text-[#1a202c]">Talbi</span>
+            {/* Single, readable name lockup */}
+            <h1 className="mb-3 whitespace-nowrap text-center font-serif text-[clamp(4.5rem,6vw,7rem)] font-semibold leading-[0.86] tracking-[-0.035em] text-[#172033]">
+              Yazid <span className="italic font-semibold">Talbi</span>
             </h1>
 
             {/* Subtitle */}
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-1.5 h-1.5 bg-[#1a202c] rotate-45"></div>
-              <span className="text-base md:text-lg font-serif italic text-[#1a202c]/80 tracking-wide font-medium">
-                Product Designer & Digital Artisan
+            <div className="mb-5 flex w-full items-center justify-center gap-4 border-b border-[#76583c]/35 pb-4">
+              <div className="h-1.5 w-1.5 rotate-45 bg-[#76583c]"></div>
+              <span className="font-serif text-[clamp(1.1rem,1.35vw,1.35rem)] font-medium tracking-[0.015em] text-[#172033]/90">
+                Product Designer <span className="px-1.5 text-[#76583c]">•</span> UI/UX Designer
               </span>
             </div>
 
-            {/* Detailed Description (Crisp Black Text, No Shadow) */}
-            <p className="text-[15px] md:text-[16px] font-sans font-medium leading-[1.65] text-[#1a202c]/90 mb-7 text-left max-w-xl">
-              7+ years shaping distinctive digital experiences across luxury, consultancy, sports, and high-volume ticketing. Dedicated to tearing down sterile grids and breathing human soul into interactive interfaces.
-            </p>
-
-            {/* RPG / Character Stats Grid (Light Ivory, Dark Borders, Black Text) */}
-            <div className="grid grid-cols-2 gap-3.5 w-full">
-              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">01 • Experience</div>
-                <div className="text-xl font-serif font-bold text-[#1a202c]">7+ Years</div>
-                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">Product Design & Digital Craft</div>
-              </div>
-
-              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">02 • Conquests</div>
-                <div className="text-xl font-serif font-bold text-[#1a202c]">20+ Digital Experiences</div>
-                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">Web, Product & Interactive</div>
-              </div>
-
-              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">03 • Core Mastery</div>
-                <div className="text-xl font-serif font-bold text-[#1a202c]">Interface Craft</div>
-                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">WebGL, GSAP & Systems</div>
-              </div>
-
-              <div className="bg-[#f6f5f0] border border-[#1a202c]/20 p-4 rounded-sm shadow-none">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-[#1a202c]/60 font-semibold mb-1">04 • Status</div>
-                <div className="text-xl font-serif font-bold text-[#1a202c]">Open to Selected Work</div>
-                <div className="text-[12px] text-[#1a202c]/75 font-sans mt-0.5 font-medium">Select Advisory & Lead</div>
-              </div>
+            <div className="mb-5 max-w-[580px] space-y-3 text-center font-sans text-base font-normal leading-relaxed text-[#111820] md:text-lg">
+              <p>
+                Yazid Talbi is a product and UI/UX designer from Meknes, Morocco. For more than seven years, he has shaped distinctive digital experiences across luxury, consultancy, sports, and high-volume ticketing, designing products where complexity disappears behind clarity.
+              </p>
+              <details className="group mx-auto max-w-[560px] border-y border-[#76583c]/25 py-2">
+                <summary className="flex cursor-pointer list-none items-center justify-center gap-3 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[#76583c]">
+                  <span>More about Yazid</span>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current/40 text-sm leading-none transition-transform duration-300 group-open:rotate-45">+</span>
+                </summary>
+                <div className="space-y-3 pb-2 pt-3">
+                  <p>
+                    His practice extends well beyond visual design. Yazid brings extensive coding and development experience to his work, allowing him to connect product direction, interaction design, prototyping, motion, and implementation. He understands how an idea behaves in code and uses that knowledge to make ambitious concepts practical, scalable, and precise.
+                  </p>
+                  <p>
+                    A lifelong passion for video games and art inspires the worlds he creates. Both taught him to value atmosphere, storytelling, systems, and meaningful interaction. He loves thinking outside the box, questioning familiar patterns, and finding unexpected ways to give digital products a distinct identity.
+                  </p>
+                </div>
+              </details>
+              <blockquote
+                className="mx-auto max-w-[560px] font-serif text-[18px] italic leading-relaxed text-[#76583c]"
+                style={{ borderLeft: 'none', padding: 0, margin: '12px auto 0' }}
+              >
+                “Art is the elimination of the unnecessary.”
+                <cite className="mt-1 block font-serif text-[14px] font-normal italic tracking-normal text-[#172033]/60">
+                  — His favorite quote by Pablo Picasso
+                </cite>
+              </blockquote>
             </div>
+
           </div>
         </div>
       </div>
@@ -1886,7 +1918,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   setPixiCardScale(1);
                   setPixiCardPosition({ x: 0, y: 0 });
                   setConquestsCharacterPosition({ x: 140, y: 0 });
-                  setArtisanCharacterPosition({ x: -720, y: 0 });
+                  setArtisanCharacterPosition({ x: -380, y: 0 });
                   setConquestsCharacterScale(1);
                   setConquestsMonitorTransform({ x: 0, y: 75, scale: 1 });
                   setConquestsPlanTransform({ x: 0, y: 0, scale: 1 });

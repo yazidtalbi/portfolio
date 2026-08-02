@@ -616,20 +616,212 @@
       bgDarkOverlay.alpha = 0;
       pixiContainer.addChild(bgDarkOverlay);
 
-      // Background Ivory Overlay (for Artisan detail view)
-      const whiteBgOverlay = new PIXI.Graphics();
-      whiteBgOverlay.beginFill(0xf5f1e8);
-      whiteBgOverlay.drawRect(-5000, -5000, 10000, 10000);
-      whiteBgOverlay.endFill();
+      // Warm parchment gradient for the Artisan view. This texture is kept in
+      // the Pixi background stack, beneath every part of the character.
+      const artisanBgCanvas = document.createElement("canvas");
+      artisanBgCanvas.width = 1600;
+      artisanBgCanvas.height = 900;
+      const artisanBgContext = artisanBgCanvas.getContext("2d");
+      if (!artisanBgContext) throw new Error("Artisan background unavailable.");
+
+      const artisanBaseGradient = artisanBgContext.createLinearGradient(
+        0,
+        0,
+        artisanBgCanvas.width,
+        0,
+      );
+      artisanBaseGradient.addColorStop(0, "#b18d6c");
+      artisanBaseGradient.addColorStop(0.18, "#dfcdb7");
+      artisanBaseGradient.addColorStop(0.48, "#f7f2e8");
+      artisanBaseGradient.addColorStop(0.68, "#ead9c3");
+      artisanBaseGradient.addColorStop(1, "#b88d68");
+      artisanBgContext.fillStyle = artisanBaseGradient;
+      artisanBgContext.fillRect(
+        0,
+        0,
+        artisanBgCanvas.width,
+        artisanBgCanvas.height,
+      );
+
+      const artisanCenterGlow = artisanBgContext.createRadialGradient(
+        800,
+        450,
+        40,
+        800,
+        450,
+        760,
+      );
+      artisanCenterGlow.addColorStop(0, "rgba(255,253,246,.76)");
+      artisanCenterGlow.addColorStop(0.42, "rgba(255,250,240,.38)");
+      artisanCenterGlow.addColorStop(1, "rgba(115,72,39,0)");
+      artisanBgContext.fillStyle = artisanCenterGlow;
+      artisanBgContext.fillRect(
+        0,
+        0,
+        artisanBgCanvas.width,
+        artisanBgCanvas.height,
+      );
+
+      const artisanVignette = artisanBgContext.createLinearGradient(
+        0,
+        0,
+        0,
+        artisanBgCanvas.height,
+      );
+      artisanVignette.addColorStop(0, "rgba(90,55,30,.18)");
+      artisanVignette.addColorStop(0.16, "rgba(90,55,30,0)");
+      artisanVignette.addColorStop(0.78, "rgba(90,55,30,0)");
+      artisanVignette.addColorStop(1, "rgba(90,55,30,.16)");
+      artisanBgContext.fillStyle = artisanVignette;
+      artisanBgContext.fillRect(
+        0,
+        0,
+        artisanBgCanvas.width,
+        artisanBgCanvas.height,
+      );
+
+      const whiteBgOverlay = new PIXI.Sprite(
+        PIXI.Texture.from(artisanBgCanvas),
+      );
+      whiteBgOverlay.anchor.set(0.5);
+      whiteBgOverlay.position.set(0, 0);
+      whiteBgOverlay.width = 2600;
+      whiteBgOverlay.height = 1500;
       whiteBgOverlay.alpha = 0;
       pixiContainer.addChild(whiteBgOverlay);
 
+      // Blueprint geometry is part of the Pixi background stack, never an
+      // HTML foreground layer over the character.
+      const artisanBlueprint = new PIXI.Graphics();
+      artisanBlueprint.lineStyle(1, 0x6f543b, 0.09);
+      artisanBlueprint.drawCircle(-40, 10, 650);
+      artisanBlueprint.drawCircle(-40, 10, 470);
+      artisanBlueprint.drawCircle(-40, 10, 280);
+
+      // Compass-study rays, deliberately avoiding a dominant vertical axis.
+      for (let index = 0; index < 12; index += 1) {
+        const angle = (index / 12) * Math.PI * 2 + Math.PI / 12;
+        artisanBlueprint.moveTo(
+          -40 + Math.cos(angle) * 190,
+          10 + Math.sin(angle) * 190,
+        );
+        artisanBlueprint.lineTo(
+          -40 + Math.cos(angle) * 760,
+          10 + Math.sin(angle) * 760,
+        );
+      }
+
+      artisanBlueprint.lineStyle(1, 0x6f543b, 0.055);
+      artisanBlueprint.moveTo(-1350, 690);
+      artisanBlueprint.lineTo(980, -720);
+      artisanBlueprint.moveTo(-1050, -710);
+      artisanBlueprint.lineTo(1250, 680);
+      artisanBlueprint.moveTo(-1250, 410);
+      artisanBlueprint.bezierCurveTo(-520, -170, 440, -260, 1220, 330);
+      artisanBlueprint.alpha = 0;
+      pixiContainer.addChild(artisanBlueprint);
+
       // Avatar container (allows us to scale and blur the whole character at once during the dive)
       const avatarContainer = new PIXI.Container();
+
+      // Fine workshop dust belongs to the character's coordinate system so it
+      // travels with him through the Artisan transition, behind the full figure.
+      const artisanDust = new PIXI.Container();
+      const reduceDustMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const dustMotes = Array.from({ length: 34 }, (_, index) => {
+        const seed = (index * 47) % 101;
+        const mote = new PIXI.Graphics();
+        const radius = 0.8 + (seed % 5) * 0.38;
+        mote.beginFill(index % 4 === 0 ? 0xb59672 : 0x8f7355);
+        mote.drawCircle(0, 0, radius);
+        mote.endFill();
+        mote.alpha = 0;
+        artisanDust.addChild(mote);
+        return {
+          mote,
+          phase: ((index * 29) % 97) / 97,
+          y: -205 + ((index * 83) % 300),
+          drift: 8 + (seed % 20),
+          speed: 0.025 + (index % 7) * 0.003,
+        };
+      });
+      avatarContainer.addChild(artisanDust);
       avatarContainer.addChild(head);
       avatarContainer.addChild(hand);
       avatarContainer.addChild(plane); // Body in front of head and hand
+
+      // A shallow bank of soft dust overlaps only the bottom of the robe.
+      const dustCloudCanvas = document.createElement("canvas");
+      dustCloudCanvas.width = 256;
+      dustCloudCanvas.height = 256;
+      const dustCloudContext = dustCloudCanvas.getContext("2d");
+      if (!dustCloudContext) throw new Error("Dust texture unavailable.");
+      const dustCloudGradient = dustCloudContext.createRadialGradient(
+        128,
+        128,
+        8,
+        128,
+        128,
+        126,
+      );
+      dustCloudGradient.addColorStop(0, "rgba(229,211,185,.5)");
+      dustCloudGradient.addColorStop(0.34, "rgba(202,174,140,.28)");
+      dustCloudGradient.addColorStop(0.72, "rgba(177,143,106,.09)");
+      dustCloudGradient.addColorStop(1, "rgba(160,126,92,0)");
+      dustCloudContext.fillStyle = dustCloudGradient;
+      dustCloudContext.fillRect(0, 0, 256, 256);
+      const dustCloudTexture = PIXI.Texture.from(dustCloudCanvas);
+      const artisanDustCloud = new PIXI.Container();
+      const dustCloudPuffs = Array.from({ length: 11 }, (_, index) => {
+        const puff = new PIXI.Sprite(dustCloudTexture);
+        puff.anchor.set(0.5);
+        const baseScale = 0.82 + (index % 4) * 0.24;
+        puff.scale.set(baseScale * 1.8, baseScale * 0.62);
+        puff.alpha = 0;
+        artisanDustCloud.addChild(puff);
+        return {
+          puff,
+          phase: ((index * 37) % 101) / 101,
+          y: 245 + (index % 4) * 34,
+          speed: 0.012 + (index % 3) * 0.003,
+          baseScale,
+        };
+      });
+      artisanDustCloud.alpha = 0;
+      avatarContainer.addChild(artisanDustCloud);
       pixiContainer.addChild(avatarContainer);
+
+      // Fade the character itself at the center seam instead of painting an
+      // HTML-colored gradient over it. This cleanly removes the hand while
+      // revealing the real Pixi parchment underneath.
+      const artisanMaskCanvas = document.createElement("canvas");
+      artisanMaskCanvas.width = 1600;
+      artisanMaskCanvas.height = 900;
+      const artisanMaskContext = artisanMaskCanvas.getContext("2d");
+      if (!artisanMaskContext) throw new Error("Artisan mask unavailable.");
+      const artisanMaskGradient = artisanMaskContext.createLinearGradient(
+        0,
+        0,
+        artisanMaskCanvas.width,
+        0,
+      );
+      artisanMaskGradient.addColorStop(0, "rgba(255,255,255,1)");
+      artisanMaskGradient.addColorStop(0.49, "rgba(255,255,255,1)");
+      artisanMaskGradient.addColorStop(0.58, "rgba(255,255,255,0)");
+      artisanMaskGradient.addColorStop(1, "rgba(255,255,255,0)");
+      artisanMaskContext.fillStyle = artisanMaskGradient;
+      artisanMaskContext.fillRect(0, 0, 1600, 900);
+      const artisanAvatarMask = new PIXI.Sprite(
+        PIXI.Texture.from(artisanMaskCanvas),
+      );
+      artisanAvatarMask.anchor.set(0.5);
+      artisanAvatarMask.position.set(0, 0);
+      artisanAvatarMask.width = 2600;
+      artisanAvatarMask.height = 1500;
+      artisanAvatarMask.visible = false;
+      pixiContainer.addChild(artisanAvatarMask);
 
       const diveBlurFilter = new PIXI.BlurFilter();
       diveBlurFilter.blur = 0;
@@ -668,7 +860,11 @@
           bgDarkOverlay.alpha = opacity;
         },
         updateWhiteBgOpacity: function (opacity) {
-          whiteBgOverlay.alpha = opacity;
+          const amount = Math.max(0, Math.min(1, opacity));
+          whiteBgOverlay.alpha = amount;
+          artisanBlueprint.alpha = amount;
+          artisanAvatarMask.visible = amount > 0.01;
+          avatarContainer.mask = amount > 0.01 ? artisanAvatarMask : null;
         },
         updateParallaxFactor: function (factor) {
           parallaxFactor = Math.max(0, Math.min(1, factor));
@@ -1511,6 +1707,51 @@
           handBaseX + handPx + handAmbientX,
           handBaseY + handPy + handAmbientY,
         );
+
+        // A fine breeze carries dust horizontally across the figure. Keeping
+        // the stream sparse and translucent leaves the character as the focus.
+        // The ivory overlay is also our transition progress, keeping the effect
+        // exclusive to the Meet the Artisan profile.
+        artisanDust.visible = whiteBgOverlay.alpha > 0.01;
+        artisanDust.alpha = Math.min(0.42, whiteBgOverlay.alpha * 0.42);
+        artisanDustCloud.visible = whiteBgOverlay.alpha > 0.01;
+        artisanDustCloud.alpha = whiteBgOverlay.alpha * 0.72;
+        if (artisanDust.visible) {
+          const dustClock = reduceDustMotion ? 0.35 : window.globalTime;
+          dustMotes.forEach(({ mote, phase, y, drift, speed }, index) => {
+            const travel = reduceDustMotion
+              ? phase
+              : (phase + dustClock * speed) % 1;
+            const sway =
+              Math.sin(dustClock * (0.6 + (index % 4) * 0.13) + phase * 9) *
+              drift;
+            mote.position.set(
+              bodyBaseX - 330 + travel * 660,
+              bodyBaseY + y + sway,
+            );
+            mote.alpha =
+              Math.sin(travel * Math.PI) *
+              (0.18 + (index % 5) * 0.04);
+            mote.scale.set(0.7 + Math.sin(travel * Math.PI) * 0.45);
+          });
+          dustCloudPuffs.forEach(
+            ({ puff, phase, y, speed, baseScale }, index) => {
+              const travel = reduceDustMotion
+                ? phase
+                : (phase + dustClock * speed) % 1;
+              const envelope = Math.sin(travel * Math.PI);
+              puff.position.set(
+                bodyBaseX - 480 + travel * 960,
+                bodyBaseY + y + Math.sin(dustClock * 0.45 + index) * 16,
+              );
+              puff.alpha = envelope * (0.2 + (index % 3) * 0.055);
+              puff.scale.set(
+                baseScale * (1.55 + envelope * 0.42),
+                baseScale * (0.52 + envelope * 0.16),
+              );
+            },
+          );
+        }
       });
     } catch (error) {
       console.error("PixiJS Initialization Error:", error);
