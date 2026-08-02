@@ -80,6 +80,18 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       body.site-is-loading {
         overflow: hidden;
       }
+      body.mobile-project-menu-open {
+        overflow: hidden;
+      }
+      @keyframes mobile-artisan-float {
+        0%, 100% { transform: translate3d(-50%, 0, 0) rotate(-0.6deg); }
+        50% { transform: translate3d(-50%, -8px, 0) rotate(0.6deg); }
+      }
+      .mobile-artisan-character {
+        animation: mobile-artisan-float 5s ease-in-out infinite;
+        transform-origin: 50% 80%;
+        will-change: transform;
+      }
       body.site-is-loading #main-nav,
       body.site-is-loading #opening-scene-loader-frame ~ * {
         opacity: 0 !important;
@@ -472,7 +484,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       class="fixed top-0 left-0 w-full px-6 py-6 bg-transparent flex items-center z-[100] pointer-events-auto text-white"
     >
       {/* Far left: Logo */}
-      <div class="nav-reveal-item flex w-[150px] shrink-0 justify-start items-center">
+      <div class="nav-reveal-item flex w-auto lg:w-[150px] shrink-0 justify-start items-center">
         <a href="#" class="flex items-center">
           <img
             id="nav-logo"
@@ -512,14 +524,28 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
 
       {/* Far right: CTA */}
-      <div class="nav-reveal-item ml-auto flex w-[220px] shrink-0 justify-end items-center">
+      <div class="nav-reveal-item ml-auto flex w-auto lg:w-[220px] shrink-0 justify-end items-center gap-2">
         <a
           id="nav-btn"
           href="#contact"
-          class="border border-white text-white px-8 py-2.5 rounded-[50%] text-[11px] md:text-[13px] font-serif font-medium tracking-[0.08em] hover:bg-white/10 transition-colors duration-300 whitespace-nowrap"
+          class="border border-white bg-white text-black px-4 lg:px-8 py-2.5 rounded-full text-[10px] md:text-[13px] font-sans lg:font-serif font-semibold lg:font-medium tracking-[0.06em] hover:bg-white/90 transition-colors duration-300 whitespace-nowrap"
         >
-          Let's thrive together
+          <span class="lg:hidden">Start a project</span>
+          <span class="hidden lg:inline">Let's thrive together</span>
         </a>
+        <button
+          id="mobile-menu-trigger"
+          type="button"
+          class="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/60 bg-black/20 text-white backdrop-blur-md transition-colors"
+          aria-label="Open project menu"
+          aria-controls="mobile-project-menu"
+          aria-expanded="false"
+        >
+          <span class="flex w-4 flex-col gap-[5px]" aria-hidden="true">
+            <span class="block h-px w-4 bg-current"></span>
+            <span class="block h-px w-4 bg-current"></span>
+          </span>
+        </button>
       </div>
     </nav>
 
@@ -527,6 +553,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       const nav = document.getElementById("main-nav");
       const logo = document.getElementById("nav-logo");
       const btn = document.getElementById("nav-btn");
+      const mobileMenuTrigger = document.getElementById("mobile-menu-trigger");
       const fikraSection = document.getElementById("fikra-section");
       const exhibitionSection = document.getElementById("exhibition-section");
       const slidingStripContainer = document.getElementById(
@@ -544,14 +571,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           if (btn) {
             btn.classList.remove(
               "border-white",
-              "text-white",
-              "hover:bg-white/10",
+              "bg-white",
+              "text-black",
+              "hover:bg-white/90",
             );
             btn.classList.add(
               "border-black",
-              "text-black",
-              "hover:bg-black/5",
+              "bg-black",
+              "text-white",
+              "hover:bg-black/85",
             );
+          }
+          if (mobileMenuTrigger) {
+            mobileMenuTrigger.classList.remove("border-white/60", "bg-black/20", "text-white");
+            mobileMenuTrigger.classList.add("border-black/30", "bg-white/70", "text-black");
           }
         } else {
           nav.classList.remove("text-black");
@@ -560,17 +593,32 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           if (btn) {
             btn.classList.remove(
               "border-black",
-              "text-black",
-              "hover:bg-black/5",
+              "bg-black",
+              "text-white",
+              "hover:bg-black/85",
             );
             btn.classList.add(
               "border-white",
-              "text-white",
-              "hover:bg-white/10",
+              "bg-white",
+              "text-black",
+              "hover:bg-white/90",
             );
+          }
+          if (mobileMenuTrigger) {
+            mobileMenuTrigger.classList.remove("border-black/30", "bg-white/70", "text-black");
+            mobileMenuTrigger.classList.add("border-white/60", "bg-black/20", "text-white");
           }
         }
       };
+
+      mobileMenuTrigger?.addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("toggle-mobile-project-menu"));
+      });
+      window.addEventListener("mobile-project-menu-state", ((event: CustomEvent) => {
+        const isOpen = Boolean(event.detail?.open);
+        mobileMenuTrigger?.setAttribute("aria-expanded", String(isOpen));
+        mobileMenuTrigger?.setAttribute("aria-label", isOpen ? "Close project menu" : "Open project menu");
+      }) as EventListener);
 
       (window as any).setNavDarkTheme = () => updateNavTheme(true);
       (window as any).setNavLightTheme = () => updateNavTheme(false);
@@ -628,7 +676,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </script>
 
     {/* Video/Avatar Section */}
-    <section class="sticky top-0 w-full h-screen z-0 overflow-hidden">
+    <section class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]">
       <VideoSection client:visible>
         <BrotherAvatar />
       </VideoSection>
@@ -758,7 +806,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           >
             {/* Background Hover Image */}
             <div
-              class="absolute inset-0 w-full h-full z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none"
+              class="absolute inset-0 hidden w-full h-full z-0 opacity-0 md:block md:group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none"
             >
               <img
                 src="/assets/bird-hd.png"
@@ -767,8 +815,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               />
             </div>
 
+            <img
+              src="/assets/bird-hd.png"
+              alt="Pigeon Carrier"
+              class="pointer-events-none absolute right-[-4%] top-1 z-0 h-auto w-[58%] object-contain object-right-top md:hidden"
+            />
+
             <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#1F1A16] relative z-10"
+              class="relative z-10 max-w-[54%] font-serif font-semibold text-[28px] md:max-w-none md:text-[28px] leading-tight text-[#1F1A16]"
             >
               Together we thrive
             </h3>
@@ -785,7 +839,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Creative Class Banner Section */}
     <section
       id="creative-class-section"
-      class="relative w-full min-h-[70vh] bg-[#1769C2] flex items-center overflow-hidden border-t border-gray-200"
+      class="relative w-full min-h-[70vh] bg-[#1769C2] flex flex-col md:block md:flex-row md:items-center overflow-hidden border-t border-gray-200"
     >
       {/* Paint Overlay */}
       <div
@@ -795,14 +849,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
 
       <div
-        class="w-full pl-8 md:pl-16 pr-8 flex flex-col md:flex-row relative z-20"
+        class="w-full px-5 md:pl-16 md:pr-8 flex flex-col md:flex-row relative z-20"
       >
         {/* Left Content */}
         <div
-          class="relative w-full md:w-[55%] lg:w-[60%] p-10 md:p-14 flex flex-col justify-center"
+          class="relative w-full md:w-[55%] lg:w-[60%] px-0 py-14 md:p-14 flex flex-col justify-center"
         >
           <h2
-            class="text-white font-serif font-medium text-[56px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-12 relative z-10"
+            class="text-white font-serif font-medium text-[52px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-8 md:mb-12 relative z-10"
           >
             The craft evolves.
           </h2>
@@ -846,10 +900,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         </div>
       </div>
 
+      {/* Mobile artwork follows the copy at full width instead of sitting
+          behind it as an absolute desktop composition. */}
+      <div class="relative z-20 mt-auto w-full md:hidden">
+        <img
+          src="/assets/knife2.png"
+          alt="Creative tools and craft"
+          class="block h-auto w-full object-cover object-center"
+        />
+      </div>
+
       {/* Right Image (Absolute positioned) */}
       <div
         id="parallax-knife"
-        class="absolute right-0 top-0 h-full w-full md:w-[85%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
+        class="absolute right-0 top-0 hidden h-full w-full md:block md:w-[85%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
         style="transform: translate(0, 0);"
       >
         <img
@@ -862,7 +926,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       {/* Animated Pick Image */}
       <div
         id="parallax-pick"
-        class="absolute right-0 top-0 z-30 pointer-events-none w-[400px] md:w-[60vw] lg:w-[55vw] xl:w-[50vw] origin-top-right transition-transform duration-700 ease-in-out"
+        class="absolute right-0 top-0 z-30 hidden md:block pointer-events-none w-[400px] md:w-[60vw] lg:w-[55vw] xl:w-[50vw] origin-top-right transition-transform duration-700 ease-in-out"
         style="transform: translate(44%, -22%) scale(1.1);"
       >
         <img
@@ -1247,7 +1311,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     >
       {/* Left Form Container */}
       <div
-        class="w-full md:w-[55%] flex flex-col justify-center items-start pt-12 pb-16 md:py-16 lg:py-24 pl-8 md:pl-16 lg:pl-24 xl:pl-40 relative z-20"
+        class="w-full md:w-[55%] flex flex-col justify-center items-start px-5 pt-12 pb-16 md:py-16 md:pl-16 md:pr-0 lg:pl-24 xl:pl-40 relative z-20"
       >
         <div class="w-full max-w-lg flex flex-col relative">
           {/* Main Form Content */}
@@ -1255,11 +1319,21 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             id="contact-content"
             class="w-full flex flex-col transition-opacity duration-700 ease-in-out opacity-100"
           >
-            <h3
-              class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium mb-12 text-[#1A1A1A] tracking-tighter"
-            >
-              United<br />we thrive
-            </h3>
+            <div class="mb-10 flex w-full items-center justify-between gap-3 md:mb-12 md:block">
+              <h3
+                class="text-[54px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.86] md:leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter"
+              >
+                United<br />we thrive
+              </h3>
+
+              <div class="relative h-[142px] w-[35%] shrink-0 overflow-hidden rounded-t-full border border-[#1A1A1A]/20 bg-[#dfb559] md:hidden">
+                <img
+                  src="/assets/bird-hd.png"
+                  alt="Pigeon carrying a message"
+                  class="absolute bottom-[-4%] left-1/2 w-[240%] max-w-none -translate-x-[48%]"
+                />
+              </div>
+            </div>
             <form
               id="contact-form"
               class="flex flex-col gap-10"
@@ -1385,7 +1459,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
       {/* Right Image Container */}
       <div
-        class="absolute right-0 bottom-0 w-full md:w-[65%] h-[120%] flex justify-end items-end pointer-events-none z-10 overflow-hidden translate-y-0"
+        class="absolute right-0 bottom-0 hidden md:flex md:w-[65%] h-[120%] justify-end items-end pointer-events-none z-10 overflow-hidden translate-y-0"
       >
         <img
           src="/assets/bird-hd.png"

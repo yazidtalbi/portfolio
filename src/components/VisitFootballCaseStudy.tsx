@@ -360,25 +360,41 @@ export default function VisitFootballCaseStudy() {
           <p className="mt-10 max-w-2xl border-l border-black/20 pl-6 text-base font-medium leading-relaxed text-[#111820] md:text-lg">I prefer interfaces where emotion creates attention, but hierarchy decides what the customer can do with it.</p>
 
           <div className="mt-16 border-t border-black/10 pt-16">
-            <div>
-              <p className="text-base font-semibold text-[#111820] md:text-lg">A supporting conversion decision</p>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">A passive support banner became a clearer invitation. Contact options and service hours now shared the emotional direction established on the homepage.</p>
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,.78fr)_minmax(0,1.22fr)] lg:items-end lg:gap-14">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#111820]/50">From direction to delivery</p>
+                <h3 className="mt-4 max-w-xl font-serif text-3xl font-semibold leading-tight text-[#111820] md:text-4xl">A prototype that behaved like the product.</h3>
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111820] md:text-lg">I connected the core components in an interactive prototype, including navigation states, responsive variants and search behaviour. This let the team review the experience as a working journey rather than a series of static screens.</p>
+                <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111820] md:text-lg">For developer handoff, reusable component variants were paired with custom colour classes built on the Tailwind scale. The shared naming kept brand colours, interface states and responsive behaviour consistent between Figma and implementation.</p>
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {['Connected interactions', 'Responsive variants', 'Shared colour classes'].map((item) => (
+                    <span key={item} className="border border-black/15 px-3 py-1.5 text-xs font-medium text-[#111820]/65">{item}</span>
+                  ))}
+                </div>
+              </div>
+              <figure>
+                <div className="overflow-hidden border border-black/10 bg-[#3c3c3c]">
+                  <img src="/projects/artisan/vf/components2.png" alt="Interactive VisitFootball banner and search component prototype in Figma" className="block h-auto w-full" />
+                </div>
+                <figcaption className="mt-3 text-sm text-[#111820]/55">Connected component states made the intended interaction visible before development.</figcaption>
+              </figure>
             </div>
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              <div className="flex flex-col">
-                <p className="mb-2 text-xs text-[#111820]/45">Before</p>
-                <div className="flex flex-1 items-center">
-                  <img src="/projects/artisan/vf/banner1.png" alt="Original VisitFootball support banner" className="block h-auto w-full" />
+            <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
+              <figure>
+                <div className="overflow-hidden border border-black/10 bg-[#3c3c3c]">
+                  <img src="/projects/artisan/vf/components.png" alt="Responsive VisitFootball navigation and footer component variants in Figma" className="block h-auto w-full" />
                 </div>
-              </div>
-              <div className="flex flex-col">
-                <p className="mb-2 text-xs text-[#111820]">After</p>
-                <div className="flex flex-1 items-center">
-                  <img src="/projects/artisan/vf/banner2.png" alt="Redesigned VisitFootball support banner" className="block h-auto w-full" />
+                <figcaption className="mt-3 text-sm text-[#111820]/55">Navigation and footer variants across desktop and mobile.</figcaption>
+              </figure>
+              <figure>
+                <div className="overflow-hidden border border-black/10 bg-[#3c3c3c]">
+                  <img src="/projects/artisan/vf/designsystem.png" alt="VisitFootball brand colours and Tailwind-aligned colour classes in Figma" className="block h-auto w-full" />
                 </div>
-              </div>
+                <figcaption className="mt-3 text-sm text-[#111820]/55">Brand tokens extended with implementation-ready colour classes.</figcaption>
+              </figure>
             </div>
           </div>
+
         </div>
       </section>
 

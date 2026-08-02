@@ -3,7 +3,7 @@
 ---
 
 <div
-  class="relative w-full h-screen flex justify-center items-center overflow-hidden bg-black"
+  class="relative w-full h-full flex justify-center items-center overflow-hidden bg-black"
 >
   <div
     id="pixi-container"
@@ -20,7 +20,7 @@
   import projectState from "../brother.json";
 
   // Toggle this to false when you want to hide the editor in production
-  const ENABLE_STUDIO = true;
+  const ENABLE_STUDIO = false;
 
   if (ENABLE_STUDIO) {
     studio.initialize();
@@ -266,142 +266,158 @@
       cardBackground.endFill();
       cardSurface.addChild(cardBackground);
 
-      const conquestItems = [
-        {
-          name: "Afus",
-          description: "Handcrafted marketplace",
-          year: "2025",
-          texture: resources.projectAfus || PIXI.Texture.WHITE,
-        },
-        {
-          name: "Onseek",
-          description: "Reverse marketplace",
-          year: "2026",
-          texture: resources.projectOnseek || PIXI.Texture.WHITE,
-        },
-        {
-          name: "Visitfootball",
-          description: "Sports platform",
-          year: "2024",
-          texture: resources.projectVisitfootball || PIXI.Texture.WHITE,
-        },
-        {
-          name: "Zemium",
-          description: "Recruitment platform",
-          year: "2023",
-          texture: resources.projectZemium || PIXI.Texture.WHITE,
-        },
-        {
-          name: "Pve",
-          description: "Solar energy platform",
-          year: "2022",
-          texture: resources.projectPve || PIXI.Texture.WHITE,
-        },
-        {
-          name: "Selenitis",
-          description: "E-commerce experience",
-          year: "2022",
-          texture: resources.projectSelenitis || PIXI.Texture.WHITE,
-        },
-        {
-          name: "The Archive",
-          description: "Selected experiments",
-          year: "—",
-          texture: resources.projectArchive || PIXI.Texture.WHITE,
-        },
-      ];
+      const panelGap = 10;
+      const featureHeight = 332;
+      const secondaryY = featureHeight + panelGap;
+      const secondaryHeight = cardHeight - secondaryY;
+      const secondaryWidth = (cardWidth - panelGap) / 2;
 
-      const rowHeight = cardHeight / conquestItems.length;
-      const toEasternArabicDigits = (value) =>
-        String(value).replace(/\d/g, (digit) => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]);
-
-      conquestItems.forEach((item, index) => {
-        const row = new PIXI.Container();
-        row.position.set(0, index * rowHeight);
-
-        const divider = new PIXI.Graphics();
-        divider.lineStyle(1, 0xc7a46a, 0.18);
-        divider.moveTo(16, rowHeight - 1);
-        divider.lineTo(cardWidth - 16, rowHeight - 1);
-        row.addChild(divider);
-
-        const numeral = new PIXI.Text(toEasternArabicDigits(index + 1), {
-          fill: 0xc49a5a,
-          fontFamily: "Amiri, serif",
-          fontSize: 43,
-          fontWeight: "400",
-        });
-        numeral.anchor.set(0.5);
-        numeral.position.set(58, rowHeight / 2);
-        row.addChild(numeral);
-
-        const imageWidth = 180;
-        const imageHeight = rowHeight - 12;
-        const imageX = 110;
-        const thumbnail = new PIXI.Sprite(item.texture);
-        thumbnail.anchor.set(0.5);
-        thumbnail.position.set(imageX + imageWidth / 2, rowHeight / 2);
-        const coverScale = Math.max(
-          imageWidth / item.texture.width,
-          imageHeight / item.texture.height,
+      const addCoverImage = (texture, x, y, width, height, alpha = 1) => {
+        const image = new PIXI.Sprite(texture);
+        image.anchor.set(0.5);
+        image.position.set(x + width / 2, y + height / 2);
+        image.alpha = alpha;
+        image.scale.set(
+          Math.max(width / texture.width, height / texture.height),
         );
-        thumbnail.scale.set(coverScale);
-        const thumbnailMask = new PIXI.Graphics();
-        thumbnailMask.beginFill(0xffffff);
-        thumbnailMask.drawRect(
-          imageX,
-          (rowHeight - imageHeight) / 2,
-          imageWidth,
-          imageHeight,
-        );
-        thumbnailMask.endFill();
-        thumbnail.mask = thumbnailMask;
-        row.addChild(thumbnail);
-        row.addChild(thumbnailMask);
+        const mask = new PIXI.Graphics();
+        mask.beginFill(0xffffff);
+        mask.drawRect(x, y, width, height);
+        mask.endFill();
+        image.mask = mask;
+        cardSurface.addChild(image);
+        cardSurface.addChild(mask);
+      };
 
-        const label = new PIXI.Text(item.name, {
-          fill: 0xffffff,
-          fontFamily: "Cormorant Garamond, serif",
-          fontSize: 27,
-          fontWeight: "600",
-        });
-        label.position.set(320, 12);
-        row.addChild(label);
+      addCoverImage(
+        resources.projectVisitfootball || PIXI.Texture.WHITE,
+        0,
+        0,
+        cardWidth,
+        featureHeight,
+      );
 
-        const description = new PIXI.Text(item.description, {
-          fill: 0xb49b72,
-          fontFamily: "Instrument Sans, Arial, sans-serif",
-          fontSize: 16,
-          fontWeight: "500",
-        });
-        description.position.set(320, 40);
-        row.addChild(description);
+      const featureShade = new PIXI.Graphics();
+      featureShade.beginFill(0x0b0907, 0.18);
+      featureShade.drawRect(0, 0, cardWidth, featureHeight);
+      featureShade.endFill();
+      featureShade.beginFill(0x0b0907, 0.82);
+      featureShade.drawRect(0, featureHeight - 135, cardWidth, 135);
+      featureShade.endFill();
+      cardSurface.addChild(featureShade);
 
-        const year = new PIXI.Text(toEasternArabicDigits(item.year), {
-          fill: 0xc1a36e,
-          fontFamily: "Amiri, serif",
-          fontSize: 17,
-          fontWeight: "700",
-        });
-        year.anchor.set(1, 0.5);
-        year.position.set(cardWidth - 72, rowHeight / 2);
-        row.addChild(year);
-
-        const arrow = new PIXI.Text("→", {
-          fill: 0xc49a5a,
-          fontFamily: "Arial, sans-serif",
-          fontSize: 28,
-          fontWeight: "400",
-        });
-        arrow.anchor.set(0.5);
-        arrow.position.set(cardWidth - 28, rowHeight / 2 - 1);
-        row.addChild(arrow);
-
-        cardSurface.addChild(row);
+      const featureEyebrow = new PIXI.Text("PRODUCT DESIGN CASE STUDY", {
+        fill: 0xe8d6b5,
+        fontFamily: "Instrument Sans, Arial, sans-serif",
+        fontSize: 15,
+        fontWeight: "600",
+        letterSpacing: 3,
       });
+      featureEyebrow.position.set(30, featureHeight - 113);
+      cardSurface.addChild(featureEyebrow);
+
+      const featureTitle = new PIXI.Text("VisitFootball", {
+        fill: 0xffffff,
+        fontFamily: "Cormorant Garamond, serif",
+        fontSize: 58,
+        fontWeight: "600",
+        letterSpacing: -1,
+      });
+      featureTitle.position.set(28, featureHeight - 91);
+      cardSurface.addChild(featureTitle);
+
+      const featureCta = new PIXI.Text("VIEW CASE STUDY  →", {
+        fill: 0xffffff,
+        fontFamily: "Instrument Sans, Arial, sans-serif",
+        fontSize: 15,
+        fontWeight: "600",
+        letterSpacing: 2,
+      });
+      featureCta.anchor.set(1, 0.5);
+      featureCta.position.set(cardWidth - 28, featureHeight - 48);
+      cardSurface.addChild(featureCta);
+
+      addCoverImage(
+        resources.projectAfus || PIXI.Texture.WHITE,
+        0,
+        secondaryY,
+        secondaryWidth,
+        secondaryHeight,
+        0.58,
+      );
+      const afusShade = new PIXI.Graphics();
+      afusShade.beginFill(0x0b0907, 0.68);
+      afusShade.drawRect(0, secondaryY, secondaryWidth, secondaryHeight);
+      afusShade.endFill();
+      cardSurface.addChild(afusShade);
+
+      const afusEyebrow = new PIXI.Text("CASE STUDY COMING SOON", {
+        fill: 0xc8b89c,
+        fontFamily: "Instrument Sans, Arial, sans-serif",
+        fontSize: 13,
+        fontWeight: "600",
+        letterSpacing: 2,
+      });
+      afusEyebrow.position.set(25, secondaryY + secondaryHeight - 72);
+      cardSurface.addChild(afusEyebrow);
+
+      const afusTitle = new PIXI.Text("AFUS", {
+        fill: 0xe8e0d4,
+        fontFamily: "Cormorant Garamond, serif",
+        fontSize: 42,
+        fontWeight: "600",
+      });
+      afusTitle.position.set(23, secondaryY + secondaryHeight - 54);
+      cardSurface.addChild(afusTitle);
+
+      const archiveX = secondaryWidth + panelGap;
+      const archivePanel = new PIXI.Graphics();
+      archivePanel.beginFill(0xe6ddcb, 1);
+      archivePanel.drawRect(
+        archiveX,
+        secondaryY,
+        secondaryWidth,
+        secondaryHeight,
+      );
+      archivePanel.endFill();
+      cardSurface.addChild(archivePanel);
+
+      const archiveArrow = new PIXI.Text("→", {
+        fill: 0x2f1c14,
+        fontFamily: "Arial, sans-serif",
+        fontSize: 25,
+      });
+      archiveArrow.anchor.set(1, 0);
+      archiveArrow.position.set(cardWidth - 24, secondaryY + 20);
+      cardSurface.addChild(archiveArrow);
+
+      const archiveEyebrow = new PIXI.Text("EXPERIMENTS & SELECTED WORK", {
+        fill: 0x735f4d,
+        fontFamily: "Instrument Sans, Arial, sans-serif",
+        fontSize: 13,
+        fontWeight: "600",
+        letterSpacing: 2,
+      });
+      archiveEyebrow.position.set(
+        archiveX + 25,
+        secondaryY + secondaryHeight - 72,
+      );
+      cardSurface.addChild(archiveEyebrow);
+
+      const archiveTitle = new PIXI.Text("The Archive", {
+        fill: 0x2f1c14,
+        fontFamily: "Cormorant Garamond, serif",
+        fontSize: 42,
+        fontWeight: "600",
+      });
+      archiveTitle.position.set(
+        archiveX + 23,
+        secondaryY + secondaryHeight - 54,
+      );
+      cardSurface.addChild(archiveTitle);
 
       const hoverBgGraphic = new PIXI.Graphics();
-      cardSurface.addChildAt(hoverBgGraphic, 1);
+      cardSurface.addChild(hoverBgGraphic);
 
       const cardTexture = PIXI.RenderTexture.create({
         width: cardWidth,
@@ -410,18 +426,22 @@
       });
       app.renderer.render(cardSurface, { renderTexture: cardTexture });
 
-      let currentCardHoverIndex = -1;
+      let currentCardHoverIndex = null;
       const updateHoverRow = (index) => {
         if (currentCardHoverIndex === index) return;
         currentCardHoverIndex = index;
         hoverBgGraphic.clear();
-        if (index >= 0 && index < conquestItems.length) {
-          hoverBgGraphic.beginFill(0xc7a46a, 0.18);
+        if (index === 2) {
+          hoverBgGraphic.beginFill(0xffffff, 0.1);
+          hoverBgGraphic.drawRect(0, 0, cardWidth, featureHeight);
+          hoverBgGraphic.endFill();
+        } else if (index === -1) {
+          hoverBgGraphic.beginFill(0xffffff, 0.18);
           hoverBgGraphic.drawRect(
-            8,
-            index * rowHeight + 2,
-            cardWidth - 16,
-            rowHeight - 4,
+            archiveX,
+            secondaryY,
+            secondaryWidth,
+            secondaryHeight,
           );
           hoverBgGraphic.endFill();
         }
@@ -579,29 +599,38 @@
       };
       updateCardVertices();
 
+      const getConquestTarget = (local) => {
+        if (
+          local.x < 0 ||
+          local.x > cardWidth ||
+          local.y < 0 ||
+          local.y > cardHeight
+        ) {
+          return null;
+        }
+        if (local.y <= featureHeight) return 2;
+        if (local.y >= secondaryY && local.x >= archiveX) return -1;
+        return null;
+      };
+
       conquestsCard.on("pointermove", (event) => {
         const local = event.getLocalPosition(conquestsCard);
-        const rowIndex = Math.floor(local.y / rowHeight);
-        if (rowIndex >= 0 && rowIndex < conquestItems.length) {
-          updateHoverRow(rowIndex);
-        } else {
-          updateHoverRow(-1);
-        }
+        updateHoverRow(getConquestTarget(local));
       });
       conquestsCard.on("pointerout", () => {
-        updateHoverRow(-1);
+        updateHoverRow(null);
       });
       conquestsCard.on("pointerleave", () => {
-        updateHoverRow(-1);
+        updateHoverRow(null);
       });
 
       conquestsCard.on("pointertap", (event) => {
         const local = event.getLocalPosition(conquestsCard);
-        const rowIndex = Math.floor(local.y / rowHeight);
-        if (rowIndex < 0 || rowIndex >= conquestItems.length) return;
+        const targetIndex = getConquestTarget(local);
+        if (targetIndex === null) return;
         window.dispatchEvent(
           new CustomEvent("pixi-conquest-select", {
-            detail: { index: rowIndex === 6 ? -1 : rowIndex },
+            detail: { index: targetIndex },
           }),
         );
       });
@@ -680,6 +709,42 @@
         artisanBgCanvas.height,
       );
 
+      // Deterministic paper grain, fibers and faint age marks.
+      let paperSeed = 48271;
+      const paperRandom = () => {
+        paperSeed = (paperSeed * 16807) % 2147483647;
+        return (paperSeed - 1) / 2147483646;
+      };
+      artisanBgContext.save();
+      artisanBgContext.globalCompositeOperation = "multiply";
+      for (let index = 0; index < 2600; index += 1) {
+        const grainAlpha = 0.018 + paperRandom() * 0.045;
+        artisanBgContext.fillStyle = `rgba(83,55,34,${grainAlpha})`;
+        const grainSize = paperRandom() > 0.92 ? 2 : 1;
+        artisanBgContext.fillRect(
+          paperRandom() * artisanBgCanvas.width,
+          paperRandom() * artisanBgCanvas.height,
+          grainSize,
+          grainSize,
+        );
+      }
+      artisanBgContext.lineWidth = 0.55;
+      for (let index = 0; index < 120; index += 1) {
+        const fiberX = paperRandom() * artisanBgCanvas.width;
+        const fiberY = paperRandom() * artisanBgCanvas.height;
+        artisanBgContext.strokeStyle = `rgba(91,62,40,${0.018 + paperRandom() * 0.025})`;
+        artisanBgContext.beginPath();
+        artisanBgContext.moveTo(fiberX, fiberY);
+        artisanBgContext.quadraticCurveTo(
+          fiberX + 20 + paperRandom() * 55,
+          fiberY - 5 + paperRandom() * 10,
+          fiberX + 65 + paperRandom() * 95,
+          fiberY + 3 + paperRandom() * 12,
+        );
+        artisanBgContext.stroke();
+      }
+      artisanBgContext.restore();
+
       const whiteBgOverlay = new PIXI.Sprite(
         PIXI.Texture.from(artisanBgCanvas),
       );
@@ -693,31 +758,32 @@
       // Blueprint geometry is part of the Pixi background stack, never an
       // HTML foreground layer over the character.
       const artisanBlueprint = new PIXI.Graphics();
-      artisanBlueprint.lineStyle(1, 0x6f543b, 0.09);
-      artisanBlueprint.drawCircle(-40, 10, 650);
-      artisanBlueprint.drawCircle(-40, 10, 470);
-      artisanBlueprint.drawCircle(-40, 10, 280);
+      artisanBlueprint.lineStyle(1, 0x6f543b, 0.072);
+      artisanBlueprint.drawCircle(0, 0, 340);
+      artisanBlueprint.drawCircle(0, 0, 680);
+      artisanBlueprint.drawCircle(0, 0, 1080);
+      artisanBlueprint.drawCircle(0, 0, 1540);
 
-      // Compass-study rays, deliberately avoiding a dominant vertical axis.
-      for (let index = 0; index < 12; index += 1) {
-        const angle = (index / 12) * Math.PI * 2 + Math.PI / 12;
+      // Full-bleed compass rays extending beyond every screen edge.
+      for (let index = 0; index < 16; index += 1) {
+        const angle = (index / 16) * Math.PI * 2 + Math.PI / 16;
         artisanBlueprint.moveTo(
-          -40 + Math.cos(angle) * 190,
-          10 + Math.sin(angle) * 190,
+          Math.cos(angle) * 150,
+          Math.sin(angle) * 150,
         );
         artisanBlueprint.lineTo(
-          -40 + Math.cos(angle) * 760,
-          10 + Math.sin(angle) * 760,
+          Math.cos(angle) * 3200,
+          Math.sin(angle) * 3200,
         );
       }
 
-      artisanBlueprint.lineStyle(1, 0x6f543b, 0.055);
-      artisanBlueprint.moveTo(-1350, 690);
-      artisanBlueprint.lineTo(980, -720);
-      artisanBlueprint.moveTo(-1050, -710);
-      artisanBlueprint.lineTo(1250, 680);
-      artisanBlueprint.moveTo(-1250, 410);
-      artisanBlueprint.bezierCurveTo(-520, -170, 440, -260, 1220, 330);
+      artisanBlueprint.lineStyle(1, 0x6f543b, 0.045);
+      artisanBlueprint.moveTo(-3000, 880);
+      artisanBlueprint.lineTo(3000, -940);
+      artisanBlueprint.moveTo(-3000, -1020);
+      artisanBlueprint.lineTo(3000, 820);
+      artisanBlueprint.moveTo(-2900, 560);
+      artisanBlueprint.bezierCurveTo(-1100, -580, 1200, -640, 3000, 520);
       artisanBlueprint.alpha = 0;
       pixiContainer.addChild(artisanBlueprint);
 
@@ -786,6 +852,26 @@
           phase: ((index * 37) % 101) / 101,
           y: 245 + (index % 4) * 34,
           speed: 0.012 + (index % 3) * 0.003,
+          baseScale,
+        };
+      });
+
+      // A warmer, lighter veil passes across the robe and torso. It sits above
+      // the rendered character, while the lower dust bank remains concentrated
+      // around the hem.
+      const brownMistPuffs = Array.from({ length: 14 }, (_, index) => {
+        const puff = new PIXI.Sprite(dustCloudTexture);
+        puff.anchor.set(0.5);
+        puff.tint = index % 3 === 0 ? 0x8b6041 : 0xa47752;
+        const baseScale = 0.64 + (index % 5) * 0.13;
+        puff.scale.set(baseScale * 2.15, baseScale * 0.44);
+        puff.alpha = 0;
+        artisanDustCloud.addChild(puff);
+        return {
+          puff,
+          phase: ((index * 43) % 103) / 103,
+          y: -85 + (index % 5) * 78,
+          speed: 0.018 + (index % 4) * 0.003,
           baseScale,
         };
       });
@@ -1405,10 +1491,12 @@
           (bgBleed + q * 3.5) *
           (1 + (conquestsPlanTransform.scale - 1) * conquestsOffsetProgress);
 
+        const mobileAvatarScale = window.innerWidth < 700 ? 0.82 : 1;
         const avatarScale =
           (1 + p * 4.0 + q * 4.0) *
           (1 + (conquestsAvatarScale - 1) * conquestsOffsetProgress) *
-          firstSceneRevealScale;
+          firstSceneRevealScale *
+          mobileAvatarScale;
         avatarContainer.scale.set(avatarScale);
         // On the Conquests screen, keep the character slightly farther left so
         // mouse parallax cannot pull him completely away from the monitor.
@@ -1420,6 +1508,10 @@
         avatarContainer.x =
           p * 2500 + q * -1500 + pan * 400 + conquestsAvatarOffsetX;
         avatarContainer.y = p * 1200 + q * 1200 + conquestsAvatarOffsetY;
+        artisanBlueprint.position.set(
+          avatarContainer.x + bodyBaseX * avatarScale,
+          avatarContainer.y + (bodyBaseY - 70) * avatarScale,
+        );
         diveBlurFilter.blur = p * 20 + q * 20;
 
         // Apply environment parallax globally
@@ -1748,6 +1840,25 @@
               puff.scale.set(
                 baseScale * (1.55 + envelope * 0.42),
                 baseScale * (0.52 + envelope * 0.16),
+              );
+            },
+          );
+          brownMistPuffs.forEach(
+            ({ puff, phase, y, speed, baseScale }, index) => {
+              const travel = reduceDustMotion
+                ? phase
+                : (phase + dustClock * speed) % 1;
+              const envelope = Math.sin(travel * Math.PI);
+              const verticalDrift =
+                Math.sin(dustClock * 0.38 + phase * 8 + index) * 12;
+              puff.position.set(
+                bodyBaseX - 540 + travel * 1080,
+                bodyBaseY + y + verticalDrift,
+              );
+              puff.alpha = envelope * (0.085 + (index % 4) * 0.018);
+              puff.scale.set(
+                baseScale * (1.95 + envelope * 0.48),
+                baseScale * (0.4 + envelope * 0.12),
               );
             },
           );

@@ -58,12 +58,54 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const sceneContainerRef = useRef<HTMLDivElement>(null);
   const htmlOverlayRef = useRef<HTMLDivElement>(null);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileArtisanRef = useRef<HTMLDivElement>(null);
   const artisanIntroRef = useRef<HTMLDivElement>(null);
   const artisanDetailRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
 
   const isArtisanDetailOpenRef = useRef(false);
   const closeArtisanDetailRef = useRef<() => void>(() => { });
+
+  const setMobileMenuVisible = (open: boolean) => {
+    const menu = mobileMenuRef.current;
+    if (!menu) return;
+    gsap.to(menu, {
+      autoAlpha: open ? 1 : 0,
+      duration: 0.42,
+      ease: open ? 'power3.out' : 'power2.in',
+      pointerEvents: open ? 'auto' : 'none',
+    });
+    document.body.classList.toggle('mobile-project-menu-open', open);
+    window.dispatchEvent(new CustomEvent('mobile-project-menu-state', { detail: { open } }));
+  };
+
+  useEffect(() => {
+    const toggleMenu = () => {
+      if (window.innerWidth < 1024) {
+        document.getElementById('mobile-conquests')?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const isOpen = Boolean(mobileMenuRef.current && parseFloat(getComputedStyle(mobileMenuRef.current).opacity) > 0.5);
+      setMobileMenuVisible(!isOpen);
+    };
+    window.addEventListener('toggle-mobile-project-menu', toggleMenu);
+    return () => window.removeEventListener('toggle-mobile-project-menu', toggleMenu);
+  }, []);
+
+  const setMobileArtisanVisible = (open: boolean) => {
+    const profile = mobileArtisanRef.current;
+    if (!profile) return;
+    if (open) setMobileMenuVisible(false);
+    gsap.to(profile, {
+      autoAlpha: open ? 1 : 0,
+      y: open ? 0 : 24,
+      duration: 0.48,
+      ease: 'power3.out',
+      pointerEvents: open ? 'auto' : 'none',
+    });
+    document.body.classList.toggle('mobile-project-menu-open', open);
+  };
 
   // New refs for the complex menu animation
   const menuListRef = useRef<HTMLUListElement>(null);
@@ -133,6 +175,27 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const scene = sceneContainerRef.current;
+    if (!scene) return;
+
+    const updateMobileSceneScale = () => {
+      if (window.innerWidth >= 1024) return;
+      const progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
+      const scale = 1.1 - progress * 0.1;
+      scene.style.transform = `scale(${scale})`;
+      scene.style.transformOrigin = '58% 48%';
+    };
+
+    updateMobileSceneScale();
+    window.addEventListener('scroll', updateMobileSceneScale, { passive: true });
+    window.addEventListener('resize', updateMobileSceneScale, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateMobileSceneScale);
+      window.removeEventListener('resize', updateMobileSceneScale);
+    };
   }, []);
 
   useEffect(() => {
@@ -568,6 +631,17 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
     // Fade out initial text
     tl.to('.text-0-container', { opacity: 0, y: -20, filter: 'blur(4px)', duration: 0.4 }, 0);
+    tl.to(
+      scrollIndicatorRef.current,
+      {
+        opacity: 0,
+        y: 12,
+        pointerEvents: 'none',
+        duration: 0.3,
+        ease: 'power2.out',
+      },
+      0,
+    );
 
     // Shift the layered composition slightly right so the left-hand screen stays prominent.
     tl.to(avatarProxy, {
@@ -631,9 +705,38 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
     let currentStep = 0;
     let isAnimating = false;
     const TOTAL_STEPS = 1;
-    const BUFFER_STEP = 2;
+    let canExitPresentation = false;
+    let exitUnlockTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const armPresentationExit = () => {
+      if (exitUnlockTimer) clearTimeout(exitUnlockTimer);
+      exitUnlockTimer = setTimeout(() => {
+        canExitPresentation = true;
+        // The transition pins and stops Lenis. Resume it as soon as scene two
+        // is ready so the visitor's next gesture scrolls the page normally.
+        // @ts-ignore
+        if (window.lenis) window.lenis.start();
+      }, 450);
+    };
+
+    const pinPresentationToViewport = () => {
+      window.scrollTo(0, 0);
+      // Keep Lenis's virtual position aligned with the real document. Stopping
+      // it alone can preserve a partially applied wheel offset.
+      // @ts-ignore
+      if (window.lenis) {
+        // @ts-ignore
+        window.lenis.scrollTo(0, { immediate: true, force: true });
+        // @ts-ignore
+        window.lenis.stop();
+      }
+    };
 
     const handleWheel = (e: WheelEvent) => {
+      // Mobile uses the linear page flow. Never advance the Pixi presentation
+      // into its desktop-only Conquests scene.
+      if (window.innerWidth < 1024) return;
+
       // 1. If modal is open, NEVER let the page scroll!
       if (isProjectContentActive.current) {
         // @ts-ignore
@@ -641,15 +744,32 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         return; // Allow the local Lenis instance on the modal to handle all scrolling
       }
 
-      // 2. If the user has scrolled down the page natively, let them scroll freely in BOTH directions!
-      if (window.scrollY > 0) {
+      // Never allow the same physical gesture that started a scene transition
+      // to move the document while that transition is still running.
+      if (isAnimating) {
+        e.preventDefault();
+        pinPresentationToViewport();
+        return;
+      }
+
+      // Once the presentation has deliberately released the page, preserve
+      // normal two-way scrolling through the rest of the site.
+      if (window.scrollY > 0 && canExitPresentation) {
         // @ts-ignore
         if (window.lenis) window.lenis.start();
         return;
       }
 
-      // 3. If we are at the end of the presentation and want to scroll down, start native scroll!
-      if (currentStep >= BUFFER_STEP && e.deltaY > 0) {
+      // Trackpad momentum continues emitting wheel events after the transition
+      // reaches scene two. Consume that whole gesture, then unlock only after a
+      // short quiet period so leaving the hero requires a fresh scroll.
+      if (currentStep >= TOTAL_STEPS && e.deltaY > 0) {
+        if (!canExitPresentation) {
+          e.preventDefault();
+          pinPresentationToViewport();
+          armPresentationExit();
+          return;
+        }
         // @ts-ignore
         if (window.lenis) window.lenis.start();
         return;
@@ -657,27 +777,30 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
       // Otherwise, we are in the presentation! Prevent normal scroll.
       e.preventDefault();
-      // @ts-ignore
-      if (window.lenis) window.lenis.stop();
+      pinPresentationToViewport();
 
-      if (isAnimating) return;
-
-      if (e.deltaY > 5 && currentStep < BUFFER_STEP) {
+      if (e.deltaY > 5 && currentStep < TOTAL_STEPS) {
         // Scroll Down
         isAnimating = true;
+        canExitPresentation = false;
+        if (exitUnlockTimer) clearTimeout(exitUnlockTimer);
         currentStep++;
 
-        if (currentStep <= TOTAL_STEPS) {
-          // Normal slide transition
-          const duration = currentStep === 1 ? 2.5 : 1.5;
-          tl.tweenTo(currentStep, { duration: duration, ease: "power2.inOut", onComplete: () => isAnimating = false });
-        } else {
-          // Reached Buffer Step. Don't animate, just absorb the scroll with an 800ms cooldown.
-          setTimeout(() => { isAnimating = false; }, 800);
-        }
+        const duration = currentStep === 1 ? 2.5 : 1.5;
+        tl.tweenTo(currentStep, {
+          duration: duration,
+          ease: "power2.inOut",
+          onComplete: () => {
+            isAnimating = false;
+            if (window.innerWidth < 1024) setMobileMenuVisible(true);
+            armPresentationExit();
+          },
+        });
       } else if (e.deltaY < -5 && currentStep > 0) {
         // Scroll Up
         isAnimating = true;
+        canExitPresentation = false;
+        if (exitUnlockTimer) clearTimeout(exitUnlockTimer);
 
         // Only run the project-close timeline when a project was actually
         // opened. Running it during a normal scene reversal fought the master
@@ -689,15 +812,10 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           closeArtisanDetailRef.current();
         }
 
-        if (currentStep === BUFFER_STEP) {
-          // Immediately drop back into the slide presentation without cooldown
-          currentStep--;
-          isAnimating = false;
-        } else {
-          currentStep--;
-          const duration = currentStep === 0 ? 2.5 : 1.5;
-          tl.tweenTo(currentStep, { duration: duration, ease: "power2.inOut", onComplete: () => isAnimating = false });
-        }
+        currentStep--;
+        if (window.innerWidth < 1024) setMobileMenuVisible(false);
+        const duration = currentStep === 0 ? 2.5 : 1.5;
+        tl.tweenTo(currentStep, { duration: duration, ease: "power2.inOut", onComplete: () => isAnimating = false });
       }
     };
 
@@ -705,6 +823,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
     return () => {
       window.removeEventListener('wheel', handleWheel);
+      if (exitUnlockTimer) clearTimeout(exitUnlockTimer);
     };
 
   }, { scope: sectionRef, dependencies: [] });
@@ -1051,13 +1170,268 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   ];
 
   return (
-    <div ref={sectionRef} className="relative w-full h-screen bg-transparent pointer-events-none">
+    <div ref={sectionRef} className="relative h-auto w-full bg-transparent lg:h-[100dvh] pointer-events-none">
+
+      {/* Mobile follows a natural editorial flow: Artisan first, then work.
+          The desktop presentation remains inside the cinematic window below. */}
+      <div className="relative z-10 w-full bg-transparent text-[#172033] pointer-events-auto lg:hidden">
+        <section aria-labelledby="mobile-artisan-title">
+          <div className="relative h-[60dvh] max-h-[60dvh] overflow-hidden bg-transparent">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10" />
+            <div className="absolute inset-x-0 bottom-[6vh] flex flex-col items-center px-5 text-center text-white">
+              <img
+                src="/assets/yzd6.svg"
+                alt="Yazid Talbi"
+                className="w-[78vw] max-w-[360px] object-contain"
+                style={{ filter: 'invert(1)' }}
+              />
+              <p className="-mt-1 font-serif text-[24px] italic lowercase tracking-wide text-white">
+                product designer
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-[#eee8dc] px-5 py-10">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#76583c]">
+              Meet the Artisan
+            </p>
+            <h1 id="mobile-artisan-title" className="font-serif text-[46px] font-semibold leading-none tracking-[-0.04em]">
+              Yazid <span className="italic">Talbi</span>
+            </h1>
+            <p className="mt-5 max-w-md text-[16px] leading-relaxed text-[#172033]/75">
+              Product and UI/UX designer from Meknes, shaping distinctive digital experiences where complexity disappears behind clarity.
+            </p>
+
+            <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden border border-[#76583c]/20 bg-[#76583c]/20">
+              {[
+                { image: '/projects/artisan/meet/years.png', value: '7+ Years', label: 'Experience' },
+                { image: '/projects/artisan/meet/work.png', value: '20+ Projects', label: 'Delivered' },
+                { image: '/projects/artisan/meet/uicraft.png', value: 'UI Redesign', label: 'Speciality' },
+                { image: '/projects/artisan/meet/available.png', value: 'Open', label: 'For Projects' },
+              ].map((item) => (
+                <div key={item.value} className="flex min-h-[165px] flex-col bg-[#eee8dc] p-5">
+                  <div className="relative mb-auto flex h-[68px] w-[68px] items-center justify-center overflow-hidden border border-[#76583c]/40 bg-[#d8cec0]/60 p-1 shadow-[0_7px_18px_rgba(67,42,24,.1)]">
+                    <span className="pointer-events-none absolute inset-[4px] border border-white/40" />
+                    <span className="absolute inset-[5px] bg-gradient-to-br from-[#c9c7c2] via-[#aaa8a3] to-[#85837f]" />
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="relative z-10 h-[60px] w-[60px] object-contain"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <span className="block font-serif text-[21px] font-semibold">{item.value}</span>
+                  <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.17em] text-[#76583c]">{item.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <a
+              href="#contact"
+              className="mt-7 flex min-h-14 items-center justify-between rounded-full bg-[#172033] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white"
+            >
+              Start a project <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+
+        <section id="mobile-conquests" className="bg-[#f2eee4] px-5 py-14 text-[#211d19]" aria-labelledby="mobile-conquests-title">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#a33b28]">Selected product work</p>
+          <h2 id="mobile-conquests-title" className="mb-8 font-serif text-[54px] font-semibold uppercase leading-[0.84] tracking-[-0.055em]">
+            The<br />Conquests
+          </h2>
+
+          <div className="flex flex-col gap-3">
+            <a href="/vf" className="group relative min-h-[245px] overflow-hidden p-5 text-white">
+              <img src="/projects/vf/1.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
+              <span className="relative z-10 flex min-h-[205px] flex-col justify-end">
+                <span className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">Featured case study</span>
+                <span className="font-serif text-[38px] font-semibold leading-none">VisitFootball</span>
+                <span className="mt-5 flex justify-between border-t border-white/35 pt-3 text-[11px] font-bold uppercase tracking-[0.15em]">Explore <span>→</span></span>
+              </span>
+            </a>
+
+            <div className="border border-black/15 bg-[#d9c4a2] p-5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/45">Next conquest</span>
+              <span className="mt-8 block font-serif text-[28px] font-semibold">AFUS</span>
+              <span className="flex justify-between text-[12px] text-black/55">Case study coming soon <span>→</span></span>
+            </div>
+
+            <a href="#exhibition-section" className="border border-black/15 bg-[#211d19] p-5 text-white">
+              <span className="font-serif text-[28px] font-semibold">The Archive</span>
+              <span className="mt-3 flex justify-between text-[12px] text-white/60">Selected work <span>→</span></span>
+            </a>
+          </div>
+        </section>
+      </div>
 
       {/* The Animated Window */}
       <div
         ref={windowRef}
-        className="absolute inset-0 w-full h-full overflow-hidden bg-black pointer-events-auto flex items-center justify-center"
+        className="absolute inset-x-0 top-0 z-0 flex h-[60dvh] w-full overflow-hidden bg-black pointer-events-auto items-center justify-center lg:h-full"
       >
+        {/* Mobile-only project menu. This deliberately replaces the cinematic
+            scene on screen two instead of compressing the desktop composition. */}
+        <div
+          id="mobile-project-menu"
+          ref={mobileMenuRef}
+          className="hidden"
+          aria-label="Project menu"
+        >
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setMobileMenuVisible(false)}
+              className="flex min-h-11 items-center gap-2 text-[13px] font-semibold"
+              aria-label="Close project menu"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Back</span>
+            </button>
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#211d19]/55">Menu</span>
+          </div>
+
+          <header className="mb-7 mt-8">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#a33b28]">Selected product work</p>
+            <h2 className="font-serif text-[clamp(2.7rem,14vw,4.5rem)] font-semibold uppercase leading-[0.82] tracking-[-0.055em]">
+              The<br />Conquests
+            </h2>
+          </header>
+
+          <div className="flex flex-1 flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => handlePlayClick(2)}
+              className="group relative min-h-[230px] w-full overflow-hidden border border-black/15 p-5 text-left text-white"
+              aria-label="Explore the VisitFootball case study"
+            >
+              <img src="/projects/vf/1.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
+              <span className="relative z-10 flex h-full min-h-[188px] flex-col justify-end">
+                <span className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">Featured case study</span>
+                <span className="font-serif text-[38px] font-semibold leading-none">VisitFootball</span>
+                <span className="mt-5 flex items-center justify-between border-t border-white/35 pt-3 text-[12px] font-bold uppercase tracking-[0.14em]">
+                  Explore <span aria-hidden="true">→</span>
+                </span>
+              </span>
+            </button>
+
+            <div className="flex min-h-[120px] w-full flex-col justify-end border border-black/15 bg-[#d9c4a2] p-5">
+              <span className="mb-auto text-[10px] font-bold uppercase tracking-[0.18em] text-black/50">Next conquest</span>
+              <span className="font-serif text-[28px] font-semibold leading-none">AFUS</span>
+              <span className="mt-2 flex items-center justify-between text-[12px] font-medium text-black/60">
+                Case study coming soon <span aria-hidden="true">→</span>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handlePlayClick(-1)}
+              className="flex min-h-[112px] w-full flex-col justify-end border border-black/15 bg-[#211d19] p-5 text-left text-white"
+              aria-label="Browse selected work in the archive"
+            >
+              <span className="font-serif text-[28px] font-semibold leading-none">The Archive</span>
+              <span className="mt-3 flex items-center justify-between text-[12px] font-medium text-white/65">
+                Selected work <span aria-hidden="true">→</span>
+              </span>
+            </button>
+          </div>
+
+          <a
+            href="#contact"
+            onClick={() => setMobileMenuVisible(false)}
+            className="mt-4 flex min-h-14 w-full items-center justify-between rounded-full bg-[#a33b28] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_12px_30px_rgba(108,36,24,0.2)]"
+          >
+            Start a project <span className="text-lg" aria-hidden="true">↗</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setMobileArtisanVisible(true)}
+            className="mt-3 flex min-h-14 w-full items-center justify-between border border-black/20 px-5 text-left font-serif text-[20px] font-semibold"
+          >
+            Meet the Artisan <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        {/* Dedicated mobile Artisan screen. The character remains the visual
+            lead, while the desktop side-by-side content becomes a readable stack. */}
+        <div
+          ref={mobileArtisanRef}
+          className="hidden"
+          data-lenis-prevent
+          aria-label="Meet the Artisan"
+        >
+          <div className="sticky top-0 z-30 flex items-center justify-between bg-[#eee8dc]/90 px-5 pb-3 pt-[max(18px,env(safe-area-inset-top))] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileArtisanVisible(false);
+                setMobileMenuVisible(true);
+              }}
+              className="flex min-h-11 items-center gap-2 text-[13px] font-semibold"
+            >
+              <span aria-hidden="true">←</span> Back
+            </button>
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#76583c]">The Artisan</span>
+          </div>
+
+          <div className="relative h-[330px] overflow-hidden bg-[#9ec4e8]">
+            <img
+              src="/vfvfvf.png"
+              alt="Yazid Talbi working in his design atelier"
+              className="absolute inset-0 h-full w-full object-cover object-[52%_42%]"
+            />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#eee8dc] to-transparent" />
+          </div>
+
+          <div className="relative z-10 -mt-5 px-5 pb-[max(32px,env(safe-area-inset-bottom))]">
+            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-[0.24em] text-[#76583c]">Product designer · Morocco</p>
+            <h1 className="text-center font-serif text-[54px] font-semibold leading-[0.86] tracking-[-0.045em]">
+              Yazid <span className="italic">Talbi</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-md text-center text-[16px] leading-relaxed text-[#172033]/80">
+              Product and UI/UX designer from Meknes, shaping distinctive digital experiences where complexity disappears behind clarity.
+            </p>
+
+            <div className="mt-9 grid grid-cols-2 gap-3">
+              {[
+                { image: '/projects/artisan/meet/years.png', value: '7+ Years', label: 'Experience' },
+                { image: '/projects/artisan/meet/work.png', value: '20+ Projects', label: 'Delivered' },
+                { image: '/projects/artisan/meet/uicraft.png', value: 'UI Redesign', label: 'Speciality' },
+                { image: '/projects/artisan/meet/available.png', value: 'Open', label: 'For Projects' },
+              ].map((item) => (
+                <div key={item.value} className="flex min-h-[150px] flex-col items-center justify-center border border-[#76583c]/25 bg-white/30 p-4 text-center">
+                  <img src={item.image} alt="" className="mb-2 h-14 w-14 object-contain" />
+                  <span className="font-serif text-[20px] font-semibold leading-none">{item.value}</span>
+                  <span className="mt-2 text-[9px] font-bold uppercase tracking-[0.17em] text-[#76583c]">{item.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 space-y-5 border-y border-[#76583c]/25 py-7 text-[15px] leading-relaxed text-[#172033]/80">
+              <p>
+                For more than seven years, Yazid has designed products across luxury, consultancy, sports, and high-volume ticketing.
+              </p>
+              <p>
+                His coding experience connects product direction, interaction, prototyping, motion, and implementation—making ambitious ideas practical and precise.
+              </p>
+              <blockquote className="font-serif text-[22px] italic leading-snug text-[#76583c]" style={{ borderLeft: 'none', padding: 0, margin: 0 }}>
+                “Art is the elimination of the unnecessary.”
+                <cite className="mt-2 block text-[13px] text-[#172033]/50">— Pablo Picasso</cite>
+              </blockquote>
+            </div>
+
+            <a
+              href="#contact"
+              onClick={() => setMobileArtisanVisible(false)}
+              className="mt-7 flex min-h-14 items-center justify-between rounded-full bg-[#172033] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white"
+            >
+              Start a project <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
         {/* Avatar Scene */}
         <div id="opening-scene-loader-frame" className="absolute inset-0 w-full h-full">
           <div ref={sceneContainerRef} className="absolute inset-0 w-full h-full">
@@ -1070,12 +1444,31 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {/* Scroll Indicator */}
         <div
           ref={scrollIndicatorRef}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex items-center gap-2 opacity-100"
+          className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 z-20 pointer-events-auto opacity-100 lg:block"
         >
-          <div className="w-[18px] h-[28px] border-[1.5px] border-white rounded-full flex justify-center p-[3px]">
-            <div className="w-[3px] h-[5px] bg-white rounded-full animate-pulse"></div>
-          </div>
-          <span className="text-white font-serif text-[15px] tracking-wide drop-shadow-sm">Scroll</span>
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(
+                new WheelEvent('wheel', {
+                  deltaY: 100,
+                  cancelable: true,
+                }),
+              );
+            }}
+            className="group flex items-center gap-3 rounded-full bg-black px-5 py-3 text-white shadow-[0_10px_30px_rgba(0,0,0,0.28)] transition-transform duration-300 hover:scale-[1.04] active:scale-[0.98]"
+            aria-label="Continue to selected projects"
+          >
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.16em]">
+              Explore projects
+            </span>
+            <span
+              className="text-sm leading-none transition-transform duration-300 group-hover:translate-y-0.5"
+              aria-hidden="true"
+            >
+              ↓
+            </span>
+          </button>
         </div>
 
         {/* Project Content Modal */}
@@ -1463,7 +1856,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         <div ref={htmlOverlayRef} className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-center">
 
           {/* Scroll Sequence Text 0 (Identity Lockup) */}
-          <div className="text-0-container absolute inset-0 flex items-center justify-center z-20 pointer-events-none opacity-100">
+          <div className="text-0-container absolute inset-0 hidden items-center justify-center z-20 pointer-events-none opacity-100 lg:flex">
 
             <div className="relative flex flex-col items-center mt-[35vh] md:mt-[42vh]">
               <div className="flex flex-col items-center text-center text-white">
@@ -1498,59 +1891,91 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         >
           <div
             ref={menuBorderWrapperRef}
-            className="relative w-[480px] aspect-video max-w-[90vw] flex flex-col justify-center pointer-events-none bg-[#4A2C1D] px-6 py-6 lg:origin-top-left"
+            className="relative w-[480px] aspect-video max-w-[90vw] flex flex-col pointer-events-none overflow-hidden bg-[#2f1c14] p-2 lg:origin-top-left"
             style={{ opacity: 0 }}
           >
 
             {/* Header */}
-            <div className="text-white mb-2">
-              <h1 ref={menuHeaderRef} className="text-4xl font-semibold tracking-tighter leading-[0.9]" style={{ opacity: 0, transform: 'translateY(20px)' }}>
-                The<br />
-                <span className="italic font-serif font-medium text-[1.2em]">Conquests</span>
-              </h1>
+            <div
+              ref={menuHeaderRef}
+              className="absolute left-5 top-4 z-20 text-white"
+              style={{ opacity: 0, transform: 'translateY(20px)' }}
+            >
+              <p className="text-[8px] font-sans font-bold uppercase tracking-[0.28em] text-white/70">
+                Selected conquests
+              </p>
             </div>
 
             {/* Menu List */}
-            <div className="mt-4 pointer-events-auto w-full">
-              <ul ref={menuListRef} className="flex flex-col w-full pr-4 mt-2" style={{ opacity: 0, transform: 'translateY(20px)' }}>
-                {projectsData.slice(0, 6).map((item, i) => (
-                  <li
-                    key={i}
-                    className="flex items-center justify-between cursor-pointer py-1.5"
-                    onClick={() => handlePlayClick(i)}
+            <div className="pointer-events-auto h-full w-full">
+              <ul
+                ref={menuListRef}
+                className="grid h-full w-full grid-rows-[1.65fr_1fr] gap-2"
+                style={{ opacity: 0, transform: 'translateY(20px)' }}
+              >
+                <li className="min-h-0">
+                  <button
+                    type="button"
+                    className="group relative flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden p-4 text-left text-white"
+                    onClick={() => handlePlayClick(2)}
+                    onMouseEnter={() => setHoveredProjectIndex(2)}
+                    onMouseLeave={() => setHoveredProjectIndex(null)}
+                    aria-label="View the VisitFootball case study"
                   >
-                    <div className="flex items-center gap-4">
-                      {/* Diamond Icon */}
-                      <div className="relative flex items-center justify-center w-3 h-3">
-                        <div className="absolute w-1.5 h-1.5 rotate-45 bg-white/40"></div>
-                      </div>
-
-                      <span ref={el => menuItemsRef.current[i] = el} className="font-serif text-xl md:text-[22px] tracking-wide leading-none text-white/80 font-semibold">
-                        {item.name.charAt(0).toUpperCase() + item.name.slice(1).toLowerCase()}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-sans font-bold tracking-widest text-white/60">
-                      0{i + 1}
+                    <img
+                      src="/projects/vf/1.jpg"
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/20 transition-colors duration-500 group-hover:from-black/95" />
+                    <span className="relative z-10 mb-1 text-[8px] font-sans font-bold uppercase tracking-[0.22em] text-white/75">
+                      Product design case study
                     </span>
-                  </li>
-                ))}
+                    <span className="relative z-10 flex w-full items-end justify-between gap-4">
+                      <span className="font-serif text-[28px] font-semibold leading-none tracking-[-0.025em] md:text-[32px]">
+                        VisitFootball
+                      </span>
+                      <span className="mb-0.5 whitespace-nowrap text-[8px] font-sans font-bold uppercase tracking-[0.18em] text-white transition-transform duration-300 group-hover:translate-x-1">
+                        View case study&nbsp; →
+                      </span>
+                    </span>
+                  </button>
+                </li>
 
-                {/* The Archive */}
-                <li
-                  className="flex items-center justify-between cursor-pointer mt-1 py-1.5"
-                  onClick={() => handlePlayClick(-1)}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="relative flex items-center justify-center w-3 h-3">
-                      <div className="absolute w-1.5 h-1.5 rotate-45 bg-white/30"></div>
-                    </div>
-                    <span className="text-lg font-serif tracking-wide leading-none text-white/80 font-semibold">
-                      The Archive
+                <li className="grid min-h-0 grid-cols-2 gap-2">
+                  <div className="relative flex min-w-0 flex-col justify-end overflow-hidden p-3 text-white">
+                    <img
+                      src="/projects/afus/2.jpg"
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover opacity-55 grayscale-[25%]"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/30" />
+                    <span className="relative z-10 mb-1 text-[7px] font-sans font-bold uppercase tracking-[0.18em] text-white/55">
+                      Case study coming soon
+                    </span>
+                    <span className="relative z-10 font-serif text-[20px] font-semibold leading-none text-white/85">
+                      AFUS
                     </span>
                   </div>
-                  <span className="text-[10px] font-sans font-bold tracking-widest text-white/60">
-                    07
-                  </span>
+
+                  <button
+                    type="button"
+                    className="group relative flex min-w-0 cursor-pointer flex-col justify-end overflow-hidden bg-[#e6ddcb] p-3 text-left text-[#2f1c14] transition-colors duration-300 hover:bg-[#f1eadc]"
+                    onClick={() => handlePlayClick(-1)}
+                    onMouseEnter={() => setHoveredProjectIndex(-1)}
+                    onMouseLeave={() => setHoveredProjectIndex(null)}
+                    aria-label="Browse selected work in the archive"
+                  >
+                    <span className="absolute right-3 top-3 text-[13px] font-serif transition-transform duration-300 group-hover:translate-x-1">
+                      →
+                    </span>
+                    <span className="mb-1 text-[7px] font-sans font-bold uppercase tracking-[0.18em] text-[#2f1c14]/55">
+                      Experiments &amp; selected work
+                    </span>
+                    <span className="font-serif text-[20px] font-semibold leading-none">
+                      The Archive
+                    </span>
+                  </button>
                 </li>
               </ul>
             </div>
@@ -1585,40 +2010,64 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         >
           {/* Vertical inventory tiles positioned to the left of the character */}
           <div className="relative z-20 flex shrink-0 flex-col items-center gap-4 pointer-events-auto">
-            <div className="flex w-[110px] flex-col items-center text-center group">
-              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+            <div className="flex w-[110px] flex-col items-center text-center">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-center justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)]">
                 <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
-                <img src="/assets/read.png" alt="" className="relative z-10 h-full w-full object-contain object-bottom sepia-[.2]" />
+                <span className="relative z-10 block h-full w-full bg-gradient-to-br from-[#c9c7c2] via-[#aaa8a3] to-[#85837f]" />
+                <img
+                  src="/projects/artisan/meet/years.png"
+                  alt=""
+                  className="pointer-events-none absolute inset-0 z-20 m-auto h-[64px] w-[64px] object-contain"
+                  aria-hidden="true"
+                />
               </div>
               <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">7+ Years</span>
               <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Experience</span>
             </div>
 
-            <div className="flex w-[110px] flex-col items-center text-center group">
-              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+            <div className="flex w-[110px] flex-col items-center text-center">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-center justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)]">
                 <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
-                <img src="/assets/work.png" alt="" className="relative z-10 h-full w-full object-cover object-center sepia-[.18]" />
+                <span className="relative z-10 block h-full w-full bg-gradient-to-br from-[#c9c7c2] via-[#aaa8a3] to-[#85837f]" />
+                <img
+                  src="/projects/artisan/meet/work.png"
+                  alt=""
+                  className="pointer-events-none absolute inset-0 z-20 m-auto h-[64px] w-[64px] object-contain"
+                  aria-hidden="true"
+                />
               </div>
-              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">20+ Works</span>
-              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Conquests</span>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">20+ Projects</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Delivered</span>
             </div>
 
-            <div className="flex w-[110px] flex-col items-center text-center group">
-              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+            <div className="flex w-[110px] flex-col items-center text-center">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-center justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)]">
                 <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
-                <img src="/assets/philo.png" alt="" className="relative z-10 h-full w-full object-cover object-top sepia-[.18]" />
+                <span className="relative z-10 block h-full w-full bg-gradient-to-br from-[#c9c7c2] via-[#aaa8a3] to-[#85837f]" />
+                <img
+                  src="/projects/artisan/meet/uicraft.png"
+                  alt=""
+                  className="pointer-events-none absolute inset-0 z-20 m-auto h-[64px] w-[64px] object-contain"
+                  aria-hidden="true"
+                />
               </div>
-              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">UI Craft</span>
-              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Core Mastery</span>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">UI Redesign</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Speciality</span>
             </div>
 
-            <div className="flex w-[110px] flex-col items-center text-center group">
-              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-end justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)] transition-transform duration-300 group-hover:-translate-y-1">
+            <div className="flex w-[110px] flex-col items-center text-center">
+              <div className="relative mb-2.5 flex h-[72px] w-[68px] items-center justify-center overflow-hidden border border-[#76583c]/45 bg-[#d8cec0]/55 p-1 shadow-[0_8px_22px_rgba(67,42,24,.12)]">
                 <span className="pointer-events-none absolute inset-[4px] border border-white/35" />
-                <img src="/assets/fikra.png" alt="" className="relative z-10 h-full w-full object-cover object-top sepia-[.12]" />
+                <span className="relative z-10 block h-full w-full bg-gradient-to-br from-[#c9c7c2] via-[#aaa8a3] to-[#85837f]" />
+                <img
+                  src="/projects/artisan/meet/available.png"
+                  alt=""
+                  className="pointer-events-none absolute inset-0 z-20 m-auto h-[64px] w-[64px] object-contain"
+                  aria-hidden="true"
+                />
               </div>
-              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">Available</span>
-              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">Selected Work</span>
+              <span className="font-serif text-[16px] font-semibold leading-none text-[#382a20]">Open</span>
+              <span className="mt-1 font-sans text-[9px] font-bold uppercase tracking-[.16em] text-[#76583c]">For Projects</span>
             </div>
           </div>
 
@@ -1672,7 +2121,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               >
                 “Art is the elimination of the unnecessary.”
                 <cite className="mt-1 block font-serif text-[14px] font-normal italic tracking-normal text-[#172033]/60">
-                  — His favorite quote by Pablo Picasso
+                  — Pablo Picasso <span className="mx-1.5 opacity-45">·</span> favorite quote
                 </cite>
               </blockquote>
             </div>
@@ -1682,7 +2131,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
       </div>
 
       {/* Floating Perspective Control Tool */}
-      <div className="fixed bottom-6 right-6 z-[9999] pointer-events-auto flex flex-col items-end gap-2">
+      <div className="fixed bottom-6 right-6 z-[9999] pointer-events-auto hidden lg:flex flex-col items-end gap-2">
         {showPixiCorners && (
           <div className="w-[340px] bg-black/95 border border-[#D4AF37]/50 rounded-xl p-4 shadow-2xl text-white font-sans">
             <div className="flex items-center justify-between mb-3">
