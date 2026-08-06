@@ -149,13 +149,13 @@
       blink: "/assets/brother/blink.png",
       body: "/assets/brother/body.png",
       hand: "/assets/brother/hand.png",
-      projectAfus: "/projects/menu/afus.png",
+      projectAfus: "/projects/menu/knit.png",
       projectOnseek: "/projects/onseek/1.jpg",
-      projectVisitfootball: "/projects/menu/vf.png",
+      projectVisitfootball: "/projects/menu/scarf.png",
       projectZemium: "/projects/zemium/1.webp",
       projectPve: "/projects/pvenergy/1.png",
       projectSelenitis: "/projects/selenitis/1.jpg",
-      projectArchive: "/projects/menu/archive.png",
+      projectArchive: "/projects/menu/statue.png",
     };
 
     try {
@@ -261,179 +261,195 @@
       const cardHeight = 520;
       const cardSurface = new PIXI.Container();
       const cardBackground = new PIXI.Graphics();
-      cardBackground.beginFill(0x17150f, 1);
+      cardBackground.beginFill(0xf4efe4, 1);
       cardBackground.drawRect(0, 0, cardWidth, cardHeight);
       cardBackground.endFill();
       cardSurface.addChild(cardBackground);
 
-      const panelGap = 10;
-      const usableCardWidth = cardWidth - panelGap * 2;
-      const featureWidth = Math.round(usableCardWidth * 0.58);
-      const secondaryWidth = Math.round(usableCardWidth * 0.21);
-      const afusX = featureWidth + panelGap;
-      const archiveX = afusX + secondaryWidth + panelGap;
-      const featureHeaderHeight = 142;
-      const featureImageHeight = cardHeight - featureHeaderHeight;
-      const secondaryHeaderHeight = 118;
       const accentInk = 0x17150f;
+      const accentGold = 0xb59043;
+      const portraitY = 40;
+      const portraitWidth = 270;
+      const portraitHeight = 440;
 
-      const addCoverImage = (texture, x, y, width, height, alpha = 1) => {
+      const addPortraitImage = (
+        texture,
+        x,
+        y,
+        width,
+        height,
+        { footerFade = true } = {},
+      ) => {
         const image = new PIXI.Sprite(texture);
         image.anchor.set(0.5);
         image.position.set(x + width / 2, y + height / 2);
-        image.alpha = alpha;
-        image.scale.set(
-          Math.max(width / texture.width, height / texture.height),
-        );
+        image.scale.set(Math.max(width / texture.width, height / texture.height));
+        const cut = 12;
+        const panelShape = [
+          x + cut, y,
+          x + width - cut, y,
+          x + width, y + cut,
+          x + width, y + height - cut,
+          x + width - cut, y + height,
+          x + cut, y + height,
+          x, y + height - cut,
+          x, y + cut,
+        ];
         const mask = new PIXI.Graphics();
         mask.beginFill(0xffffff);
-        mask.drawRect(x, y, width, height);
+        mask.drawPolygon(panelShape);
         mask.endFill();
         image.mask = mask;
         cardSurface.addChild(image);
         cardSurface.addChild(mask);
+
+        const frame = new PIXI.Graphics();
+        frame.lineStyle(2, accentInk, 0.82);
+        frame.drawPolygon([...panelShape, panelShape[0], panelShape[1]]);
+        frame.lineStyle(1, accentGold, 0.55);
+        frame.drawRect(x + 8, y + 8, width - 16, height - 16);
+        cardSurface.addChild(frame);
+
+        const gradientShade = new PIXI.Graphics();
+        const gradientSteps = 18;
+        const headerHeight = 104;
+        const footerHeight = 96;
+        for (let step = 0; step < gradientSteps; step += 1) {
+          const progress = step / (gradientSteps - 1);
+          const headerAlpha = 0.92 * Math.pow(1 - progress, 1.55);
+          const footerAlpha = 0.74 * Math.pow(progress, 1.45);
+          gradientShade.beginFill(0xf7f4ed, headerAlpha);
+          gradientShade.drawRect(
+            x + 1,
+            y + (headerHeight / gradientSteps) * step,
+            width - 2,
+            headerHeight / gradientSteps + 1,
+          );
+          gradientShade.endFill();
+          if (footerFade) {
+            gradientShade.beginFill(0x17150f, footerAlpha);
+            gradientShade.drawRect(
+              x + 1,
+              y + height - footerHeight + (footerHeight / gradientSteps) * step,
+              width - 2,
+              footerHeight / gradientSteps + 1,
+            );
+            gradientShade.endFill();
+          }
+        }
+        cardSurface.addChild(gradientShade);
         return image;
       };
 
-      const visitfootballCardImage = addCoverImage(
+      const visitfootballCardImage = addPortraitImage(
         resources.projectVisitfootball || PIXI.Texture.WHITE,
-        0,
-        featureHeaderHeight,
-        featureWidth,
-        featureImageHeight,
+        27,
+        portraitY,
+        portraitWidth,
+        portraitHeight,
       );
 
-      const featureShade = new PIXI.Graphics();
-      featureShade.beginFill(0xffffff, 1);
-      featureShade.drawRect(0, 0, featureWidth, featureHeaderHeight);
-      featureShade.endFill();
-      cardSurface.addChild(featureShade);
-
-      const featureEyebrow = new PIXI.Text("PRODUCT DESIGN CASE STUDY", {
-        fill: accentInk,
+      const featureEyebrow = new PIXI.Text("PRIMARY CASE STUDY", {
+        fill: accentGold,
         fontFamily: "Instrument Sans, Arial, sans-serif",
-        fontSize: 15,
+        fontSize: 13,
         fontWeight: "600",
-        letterSpacing: 3,
+        letterSpacing: 2,
       });
       featureEyebrow.anchor.set(0.5, 0);
-      featureEyebrow.position.set(featureWidth / 2, 18);
+      featureEyebrow.position.set(162, 54);
       cardSurface.addChild(featureEyebrow);
 
       const featureTitle = new PIXI.Text("VisitFootball", {
         fill: 0x17150f,
         fontFamily: "Cormorant Garamond, serif",
-        fontSize: 52,
+        fontSize: 38,
         fontWeight: "600",
         letterSpacing: -1,
       });
       featureTitle.anchor.set(0.5, 0);
-      featureTitle.position.set(featureWidth / 2, 44);
+      featureTitle.position.set(162, 73);
       cardSurface.addChild(featureTitle);
 
-      const featureCta = new PIXI.Text("VIEW CASE STUDY  →", {
-        fill: accentInk,
+      const footerLabelStyle = {
+        fill: 0xffffff,
         fontFamily: "Instrument Sans, Arial, sans-serif",
-        fontSize: 15,
+        fontSize: 11,
         fontWeight: "600",
-        letterSpacing: 2,
-      });
+        letterSpacing: 1.5,
+      };
+
+      const featureCta = new PIXI.Text("VIEW CASE STUDY", footerLabelStyle);
       featureCta.anchor.set(0.5);
-      featureCta.position.set(featureWidth / 2, featureHeaderHeight - 20);
+      featureCta.position.set(162, 466);
       cardSurface.addChild(featureCta);
 
-      const afusCardImage = addCoverImage(
+      const afusCardImage = addPortraitImage(
         resources.projectAfus || PIXI.Texture.WHITE,
-        afusX,
-        secondaryHeaderHeight,
-        secondaryWidth,
-        cardHeight - secondaryHeaderHeight,
-        1,
+        315,
+        portraitY,
+        portraitWidth,
+        portraitHeight,
       );
-      const afusShade = new PIXI.Graphics();
-      afusShade.beginFill(0xffffff, 1);
-      afusShade.drawRect(afusX, 0, secondaryWidth, secondaryHeaderHeight);
-      afusShade.endFill();
-      cardSurface.addChild(afusShade);
 
-      const afusEyebrow = new PIXI.Text("CASE STUDY COMING SOON", {
-        fill: accentInk,
-        fontFamily: "Instrument Sans, Arial, sans-serif",
-        fontSize: 9,
-        fontWeight: "600",
-        letterSpacing: 1,
-      });
-      afusEyebrow.position.set(afusX + 18, 18);
+      const afusEyebrow = new PIXI.Text("COMING SOON", footerLabelStyle);
+      afusEyebrow.anchor.set(0.5);
+      afusEyebrow.position.set(450, 466);
+      afusEyebrow.alpha = 0.45;
       cardSurface.addChild(afusEyebrow);
 
-      const afusTitle = new PIXI.Text("AFUS", {
+      const afusTitle = new PIXI.Text("Afus", {
         fill: 0x17150f,
         fontFamily: "Cormorant Garamond, serif",
-        fontSize: 34,
+        fontSize: 38,
         fontWeight: "600",
       });
-      afusTitle.position.set(afusX + 18, 45);
+      afusTitle.anchor.set(0.5, 0);
+      afusTitle.position.set(450, 60);
+      afusTitle.alpha = 0.45;
       cardSurface.addChild(afusTitle);
 
-      const archiveCardImage = addCoverImage(
+      const archiveCardImage = addPortraitImage(
         resources.projectArchive || PIXI.Texture.WHITE,
-        archiveX,
-        secondaryHeaderHeight,
-        secondaryWidth,
-        cardHeight - secondaryHeaderHeight,
+        603,
+        portraitY,
+        portraitWidth,
+        portraitHeight,
+        { footerFade: false },
       );
-      const archivePanel = new PIXI.Graphics();
-      archivePanel.beginFill(0xffffff, 1);
-      archivePanel.drawRect(
-        archiveX,
-        0,
-        secondaryWidth,
-        secondaryHeaderHeight,
-      );
-      archivePanel.endFill();
-      cardSurface.addChild(archivePanel);
 
-      const archiveArrow = new PIXI.Text("→", {
+      const archiveEyebrow = new PIXI.Text("SELECTED WORK", {
+        ...footerLabelStyle,
         fill: accentInk,
-        fontFamily: "Arial, sans-serif",
-        fontSize: 25,
       });
-      archiveArrow.anchor.set(1, 0);
-      archiveArrow.position.set(cardWidth - 18, 72);
-      cardSurface.addChild(archiveArrow);
-
-      const archiveEyebrow = new PIXI.Text("EXPERIMENTS & SELECTED WORK", {
-        fill: accentInk,
-        fontFamily: "Instrument Sans, Arial, sans-serif",
-        fontSize: 8,
-        fontWeight: "600",
-        letterSpacing: 1,
-      });
-      archiveEyebrow.position.set(
-        archiveX + 18,
-        18,
-      );
+      archiveEyebrow.anchor.set(0.5);
+      archiveEyebrow.position.set(738, 466);
       cardSurface.addChild(archiveEyebrow);
 
       const archiveTitle = new PIXI.Text("The Archive", {
         fill: 0x17150f,
         fontFamily: "Cormorant Garamond, serif",
-        fontSize: 30,
+        fontSize: 36,
         fontWeight: "600",
       });
-      archiveTitle.position.set(
-        archiveX + 18,
-        45,
-      );
+      archiveTitle.anchor.set(0.5, 0);
+      archiveTitle.position.set(738, 60);
       cardSurface.addChild(archiveTitle);
+
+      const constructionLines = new PIXI.Graphics();
+      constructionLines.lineStyle(1, accentGold, 0.18);
+      constructionLines.drawCircle(450, 260, 235);
+      constructionLines.moveTo(0, 260);
+      constructionLines.lineTo(900, 260);
+      cardSurface.addChild(constructionLines);
 
       const hoverBgGraphic = new PIXI.Graphics();
       cardSurface.addChild(hoverBgGraphic);
 
       const projectImageStates = [
-        { index: 2, sprite: visitfootballCardImage, amount: 1 },
-        { index: 1, sprite: afusCardImage, amount: 0 },
-        { index: -1, sprite: archiveCardImage, amount: 0 },
+        { index: 2, sprite: visitfootballCardImage, amount: 1, fixedAlpha: 1 },
+        { index: 1, sprite: afusCardImage, amount: 0, fixedAlpha: 0.38 },
+        { index: -1, sprite: archiveCardImage, amount: 1, fixedAlpha: 1 },
       ];
       let projectColorAnimationFrame = null;
 
@@ -456,10 +472,18 @@
 
           projectImageStates.forEach((item, index) => {
             item.amount = starts[index] + (targets[index] - starts[index]) * eased;
-            const colorFilter = new PIXI.filters.ColorMatrixFilter();
-            colorFilter.saturate(item.amount - 1, false);
-            item.sprite.filters = [colorFilter];
-            item.sprite.alpha = 0.72 + item.amount * 0.28;
+            if (item.index === 2) {
+              item.sprite.filters = [];
+            } else {
+              const colorFilter = new PIXI.filters.ColorMatrixFilter();
+              if (item.index === -1) {
+                colorFilter.sepia(false);
+              } else {
+                colorFilter.saturate(-1, false);
+              }
+              item.sprite.filters = [colorFilter];
+            }
+            item.sprite.alpha = item.fixedAlpha;
           });
           app.renderer.render(cardSurface, { renderTexture: cardTexture });
 
@@ -489,16 +513,12 @@
         applyProjectColorState(index ?? 2);
         hoverBgGraphic.clear();
         if (index === 2) {
-          hoverBgGraphic.beginFill(0xffffff, 0.1);
-          hoverBgGraphic.drawRect(0, 0, featureWidth, cardHeight);
-          hoverBgGraphic.endFill();
-        } else if (index === 1) {
-          hoverBgGraphic.beginFill(0xffffff, 0.16);
-          hoverBgGraphic.drawRect(afusX, 0, secondaryWidth, cardHeight);
+          hoverBgGraphic.beginFill(0xffffff, 0.12);
+          hoverBgGraphic.drawRect(27, portraitY, portraitWidth, portraitHeight);
           hoverBgGraphic.endFill();
         } else if (index === -1) {
           hoverBgGraphic.beginFill(0xffffff, 0.18);
-          hoverBgGraphic.drawRect(archiveX, 0, secondaryWidth, cardHeight);
+          hoverBgGraphic.drawRect(603, portraitY, portraitWidth, portraitHeight);
           hoverBgGraphic.endFill();
         }
         app.renderer.render(cardSurface, { renderTexture: cardTexture });
@@ -570,8 +590,7 @@
 
       const conquestsCard = new PIXI.Mesh(cardGeometry, cardShader);
       conquestsCard.visible = false;
-      conquestsCard.eventMode = "static";
-      conquestsCard.cursor = "pointer";
+      conquestsCard.eventMode = "none";
 
       const cardVertices = cardGeometry.getBuffer("aVertexPosition");
       const cardProjectiveQ = cardGeometry.getBuffer("aProjectiveQ");
@@ -657,43 +676,54 @@
 
       const unwarpCardPointer = (x, y) => {
         const points = cardVertices.data;
-        const tl = { x: points[0], y: points[1] };
-        const tr = { x: points[2], y: points[3] };
-        const bl = { x: points[4], y: points[5] };
-        const br = { x: points[6], y: points[7] };
-        let u = Math.max(0, Math.min(1, x / cardWidth));
-        let v = Math.max(0, Math.min(1, y / cardHeight));
+        const q = cardProjectiveQ.data;
+        const vertices = [
+          { x: points[0], y: points[1], u: 0, v: 0, q: q[0] },
+          { x: points[2], y: points[3], u: 1, v: 0, q: q[1] },
+          { x: points[4], y: points[5], u: 0, v: 1, q: q[2] },
+          { x: points[6], y: points[7], u: 1, v: 1, q: q[3] },
+        ];
 
-        // Invert the warped quad with a few Newton iterations. The authored
-        // perspective is deliberately subtle, so this converges quickly and
-        // avoids loading a separate matrix library in the Pixi bootstrap.
-        for (let iteration = 0; iteration < 6; iteration++) {
-          const px =
-            tl.x * (1 - u) * (1 - v) +
-            tr.x * u * (1 - v) +
-            bl.x * (1 - u) * v +
-            br.x * u * v;
-          const py =
-            tl.y * (1 - u) * (1 - v) +
-            tr.y * u * (1 - v) +
-            bl.y * (1 - u) * v +
-            br.y * u * v;
-          const duX = (tr.x - tl.x) * (1 - v) + (br.x - bl.x) * v;
-          const duY = (tr.y - tl.y) * (1 - v) + (br.y - bl.y) * v;
-          const dvX = (bl.x - tl.x) * (1 - u) + (br.x - tr.x) * u;
-          const dvY = (bl.y - tl.y) * (1 - u) + (br.y - tr.y) * u;
-          const determinant = duX * dvY - duY * dvX;
-          if (Math.abs(determinant) < 0.00001) break;
-          const errorX = px - x;
-          const errorY = py - y;
-          u -= (errorX * dvY - errorY * dvX) / determinant;
-          v -= (duX * errorY - duY * errorX) / determinant;
-        }
+        const sampleTriangle = (a, b, c) => {
+          const denominator =
+            (b.y - c.y) * (a.x - c.x) +
+            (c.x - b.x) * (a.y - c.y);
+          if (Math.abs(denominator) < 0.00001) return null;
+          const wa =
+            ((b.y - c.y) * (x - c.x) +
+              (c.x - b.x) * (y - c.y)) /
+            denominator;
+          const wb =
+            ((c.y - a.y) * (x - c.x) +
+              (a.x - c.x) * (y - c.y)) /
+            denominator;
+          const wc = 1 - wa - wb;
+          const epsilon = -0.0001;
+          if (wa < epsilon || wb < epsilon || wc < epsilon) return null;
 
-        return {
-          x: u * cardWidth,
-          y: v * cardHeight,
+          const projectiveWeight = wa * a.q + wb * b.q + wc * c.q;
+          if (Math.abs(projectiveWeight) < 0.00001) return null;
+          return {
+            x:
+              ((wa * a.u * a.q + wb * b.u * b.q + wc * c.u * c.q) /
+                projectiveWeight) *
+              cardWidth,
+            y:
+              ((wa * a.v * a.q + wb * b.v * b.q + wc * c.v * c.q) /
+                projectiveWeight) *
+              cardHeight,
+          };
         };
+
+        // The mesh indices are [TL, TR, BL] and [TR, BR, BL]. Matching those
+        // exact triangles keeps pointer UVs identical to the rendered card.
+        return (
+          sampleTriangle(vertices[0], vertices[1], vertices[2]) ||
+          sampleTriangle(vertices[1], vertices[3], vertices[2]) || {
+            x: -1,
+            y: -1,
+          }
+        );
       };
 
       const getConquestTarget = (local) => {
@@ -701,41 +731,91 @@
         const cardX = unwarped.x;
         const cardY = unwarped.y;
 
-        if (
-          cardX < 0 ||
-          cardX > cardWidth ||
-          cardY < 0 ||
-          cardY > cardHeight
-        ) {
-          return null;
-        }
-        if (cardX < featureWidth) return 2;
-        if (cardX < archiveX) return 1;
-        if (cardX <= cardWidth) return -1;
+        const insideCard = (x, height = portraitHeight) =>
+          cardX >= x &&
+          cardX <= x + portraitWidth &&
+          cardY >= portraitY &&
+          cardY <= portraitY + height;
+
+        if (insideCard(27)) return 2;
+        if (insideCard(315)) return null;
+        if (insideCard(603)) return -1;
         return null;
       };
 
-      conquestsCard.on("pointermove", (event) => {
-        const local = event.getLocalPosition(conquestsCard);
-        updateHoverRow(getConquestTarget(local));
-      });
-      conquestsCard.on("pointerout", () => {
-        updateHoverRow(null);
-      });
-      conquestsCard.on("pointerleave", () => {
-        updateHoverRow(null);
-      });
+      const getConquestTargetFromGlobal = (global) => {
+        const bounds = conquestsCard.getBounds();
+        if (!bounds.width || !bounds.height) return null;
+        const normalizedX = (global.x - bounds.x) / bounds.width;
+        const normalizedY = (global.y - bounds.y) / bounds.height;
 
-      conquestsCard.on("pointertap", (event) => {
-        const local = event.getLocalPosition(conquestsCard);
-        const targetIndex = getConquestTarget(local);
+        // Use the visible screen-space columns. This deliberately ignores the
+        // internal UV warp: the right-hand card must always resolve to Archive
+        // wherever the monitor or its corner controls are positioned.
+        if (normalizedY < 0.05 || normalizedY > 0.96) return null;
+        if (normalizedX >= 0.02 && normalizedX <= 0.34) return 2;
+        if (normalizedX >= 0.36 && normalizedX <= 0.66) return null;
+        if (normalizedX >= 0.68 && normalizedX <= 0.99) return -1;
+        return null;
+      };
+
+      let conquestSelectionLocked = false;
+      const getConquestTargetFromClient = (clientX, clientY) => {
+        if (!conquestsCard.visible || cardShader.uniforms.uAlpha < 0.5) {
+          return null;
+        }
+        const canvasRect = app.view.getBoundingClientRect();
+        if (!canvasRect.width || !canvasRect.height) return null;
+        const rendererPoint = {
+          x:
+            ((clientX - canvasRect.left) / canvasRect.width) *
+            app.screen.width,
+          y:
+            ((clientY - canvasRect.top) / canvasRect.height) *
+            app.screen.height,
+        };
+        return getConquestTargetFromGlobal(rendererPoint);
+      };
+
+      const handleConquestPointerMove = (event) => {
+        const target = getConquestTargetFromClient(
+          event.clientX,
+          event.clientY,
+        );
+        updateHoverRow(target);
+        app.view.style.cursor =
+          target === 2 || target === -1 ? "pointer" : "default";
+      };
+
+      const handleConquestPointerLeave = () => {
+        updateHoverRow(null);
+        app.view.style.cursor = "default";
+      };
+
+      const handleConquestPointerUp = (event) => {
+        if (event.button !== 0) return;
+        if (conquestSelectionLocked) return;
+        const targetIndex = getConquestTargetFromClient(
+          event.clientX,
+          event.clientY,
+        );
         if (targetIndex === null || targetIndex === 1) return;
+        event.preventDefault();
+        event.stopPropagation();
+        conquestSelectionLocked = true;
         window.dispatchEvent(
           new CustomEvent("pixi-conquest-select", {
             detail: { index: targetIndex },
           }),
         );
-      });
+        window.setTimeout(() => {
+          conquestSelectionLocked = false;
+        }, 500);
+      };
+
+      app.view.addEventListener("pointermove", handleConquestPointerMove);
+      app.view.addEventListener("pointerleave", handleConquestPointerLeave);
+      app.view.addEventListener("pointerup", handleConquestPointerUp, true);
 
       pixiContainer.addChild(conquestsCard);
 

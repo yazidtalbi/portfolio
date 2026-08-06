@@ -1636,7 +1636,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   Explore <span aria-hidden="true">→</span>
                 </span>
               </span>
-              <img src="/projects/menu/vf.png" alt="" className="min-h-0 flex-1 w-full object-cover object-center" />
+              <img src="/projects/menu/scarf.png" alt="" className="min-h-0 flex-1 w-full object-cover object-center" />
             </button>
 
             <div className="grid grid-cols-2 gap-3 max-[380px]:flex max-[380px]:snap-x max-[380px]:snap-mandatory max-[380px]:overflow-x-auto max-[380px]:pb-2">
@@ -1645,7 +1645,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-black/60">Next conquest</span>
                   <span className="mt-2 font-serif text-[25px] font-semibold leading-none">AFUS</span>
                 </span>
-                <img src="/projects/menu/afus.png" alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
+                <img src="/projects/menu/knit.png" alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
               </div>
 
               <button
@@ -1662,7 +1662,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     The Archive <span className="text-[16px] text-black" aria-hidden="true">→</span>
                   </span>
                 </span>
-                <img src="/projects/menu/archive.png" alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
+                <img src="/projects/menu/statue.png" alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
               </button>
             </div>
           </div>
@@ -2273,7 +2273,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     aria-label="View the VisitFootball case study"
                   >
                     <img
-                      src="/projects/menu/vf.png"
+                      src="/projects/menu/scarf.png"
                       alt=""
                       className={`absolute inset-0 h-full w-full object-cover object-[center_22%] transition-all duration-500 ease-out group-hover:scale-[1.035] ${
                         hoveredProjectIndex === null || hoveredProjectIndex === 2
@@ -2303,7 +2303,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     onMouseLeave={() => setHoveredProjectIndex(null)}
                   >
                     <img
-                      src="/projects/menu/afus.png"
+                      src="/projects/menu/knit.png"
                       alt=""
                       className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
                         hoveredProjectIndex === 1
@@ -2331,7 +2331,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     aria-label="Browse selected work in the archive"
                   >
                     <img
-                      src="/projects/menu/archive.png"
+                      src="/projects/menu/statue.png"
                       alt=""
                       className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
                         hoveredProjectIndex === -1

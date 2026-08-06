@@ -28,6 +28,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       .font-arabic-ui {
         font-family: "Noto Sans Arabic", sans-serif !important;
       }
+      .editorial-sans-copy {
+        font-family: "Instrument Sans", sans-serif !important;
+        font-size: clamp(18px, 1.45vw, 26px) !important;
+        font-weight: 400 !important;
+        line-height: 1.4 !important;
+        letter-spacing: -0.025em !important;
+      }
+      .editorial-sans-copy--compact {
+        font-family: "Instrument Sans", sans-serif !important;
+        font-size: clamp(16px, 1.05vw, 19px) !important;
+        font-weight: 400 !important;
+        line-height: 1.4 !important;
+        letter-spacing: -0.02em !important;
+      }
       /* Subtle noise texture to match the premium paper-like background in the reference */
       .bg-noise {
         background-color: #f6f5f0;
@@ -339,11 +353,153 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           transition-delay: 0ms !important;
         }
       }
+
+      .mobile-experience-notice {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding:
+          max(28px, env(safe-area-inset-top))
+          24px
+          max(28px, env(safe-area-inset-bottom));
+        color: #f5f0e5;
+        background:
+          linear-gradient(rgba(19, 16, 14, 0.24), rgba(19, 16, 14, 0.72)),
+          url("/assets/brother/curtain.png") center / cover,
+          #65130f;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 0.45s ease,
+          visibility 0s linear 0s;
+      }
+
+      .mobile-experience-notice.is-dismissed {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.45s ease,
+          visibility 0s linear 0.45s;
+      }
+
+      .mobile-experience-notice__mark {
+        width: 94px;
+        filter: invert(1);
+      }
+
+      .mobile-experience-notice__content {
+        max-width: 430px;
+      }
+
+      .mobile-experience-notice__eyebrow {
+        margin: 0 0 18px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        opacity: 0.68;
+      }
+
+      .mobile-experience-notice h1 {
+        margin: 0;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(52px, 15vw, 76px);
+        font-weight: 500;
+        letter-spacing: -0.045em;
+        line-height: 0.9;
+      }
+
+      .mobile-experience-notice__copy {
+        max-width: 340px;
+        margin: 24px 0 0;
+        font-size: 15px;
+        line-height: 1.55;
+        opacity: 0.78;
+      }
+
+      .mobile-experience-notice__proceed {
+        display: flex;
+        min-height: 58px;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 24px;
+        color: #17120f;
+        background: #f5f0e5;
+        font: 700 12px/1 "Instrument Sans", sans-serif;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-experience-notice {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body
     class="site-is-loading bg-noise text-gray-900 selection:bg-black selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden"
   >
+    <aside
+      id="mobile-experience-notice"
+      class="mobile-experience-notice"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mobile-experience-title"
+    >
+      <img
+        src="/assets/yzd6.svg"
+        alt="Yazid Talbi"
+        class="mobile-experience-notice__mark"
+      />
+      <div class="mobile-experience-notice__content">
+        <p class="mobile-experience-notice__eyebrow">A note before entering</p>
+        <h1 id="mobile-experience-title">
+          The optimal experience is on desktop.
+        </h1>
+        <p class="mobile-experience-notice__copy">
+          This portfolio is designed as a cinematic desktop experience. You
+          can still explore its mobile adaptation.
+        </p>
+      </div>
+      <button
+        id="mobile-experience-proceed"
+        class="mobile-experience-notice__proceed"
+        type="button"
+      >
+        <span>Proceed</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </aside>
+
+    <script is:inline>
+      (() => {
+        const notice = document.getElementById("mobile-experience-notice");
+        const proceed = document.getElementById("mobile-experience-proceed");
+        if (!notice || !proceed || window.innerWidth >= 1024) return;
+
+        try {
+          if (sessionStorage.getItem("mobile-experience-acknowledged") === "1") {
+            notice.classList.add("is-dismissed");
+          }
+        } catch {}
+
+        proceed.addEventListener("click", () => {
+          try {
+            sessionStorage.setItem("mobile-experience-acknowledged", "1");
+          } catch {}
+          notice.classList.add("is-dismissed");
+        });
+      })();
+    </script>
+
     <div
       id="site-loader"
       class="site-loader"
@@ -807,14 +963,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
           The Artisan Pact
         </h2>
-        <p class="text-[17px] text-[#4a4a4a] max-w-2xl mx-auto leading-relaxed">
+        <p class="editorial-sans-copy text-[#4a4a4a] max-w-3xl mx-auto">
           Product design practice shaped by clarity, depth, and long-term
           thinking.
         </p>
       </div>
 
       {/* Bento Grid */}
-      <div class="w-full px-4 md:px-12 lg:px-24 xl:px-32 mx-auto">
+      <div class="mx-auto w-full px-3 md:px-6 lg:px-10 xl:px-12">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1">
           {/* Row 1, Col 1: The Counsel */}
           <div
@@ -825,10 +981,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             >
               The Counsel
             </h3>
-            <div class="text-[15px] text-white/90 mt-2 font-medium">
+            <div class="editorial-sans-copy--compact mt-2 text-white/90">
               Strategic direction
             </div>
-            <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
+            <div class="editorial-sans-copy--compact mt-auto pr-4 text-white/80">
               I help identify what matters, what should be simplified, and where
               the product should go—before time is spent designing the wrong
               solution.
@@ -859,10 +1015,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             >
               The Fine Hand
             </h3>
-            <div class="text-[15px] text-white/90 mt-2 font-medium">
+            <div class="editorial-sans-copy--compact mt-2 text-white/90">
               Distinguished craft
             </div>
-            <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
+            <div class="editorial-sans-copy--compact mt-auto pr-4 text-white/80">
               Thoughtful hierarchy, precise details, and a distinctive visual
               identity give the product credibility and make it memorable.
             </div>
@@ -877,10 +1033,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             >
               The Living System
             </h3>
-            <div class="text-[15px] text-white/90 mt-2 font-medium">
+            <div class="editorial-sans-copy--compact mt-2 text-white/90">
               Systems built to last
             </div>
-            <div class="mt-auto text-[14px] text-white/80 leading-relaxed pr-4">
+            <div class="editorial-sans-copy--compact mt-auto pr-4 text-white/80">
               I design reusable patterns, responsive behaviours, connected
               flows, and thoughtful states—not isolated screens that become
               difficult to scale.
@@ -896,11 +1052,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             >
               The Steady Accord
             </h3>
-            <div class="text-[15px] text-[#1F1A16]/90 mt-2 font-medium">
+            <div class="editorial-sans-copy--compact mt-2 text-[#1F1A16]/90">
               A dependable partnership
             </div>
             <div
-              class="mt-auto text-[14px] text-[#1F1A16]/80 leading-relaxed pr-4"
+              class="editorial-sans-copy--compact mt-auto pr-4 text-[#1F1A16]/80"
             >
               Clear communication, structured decisions, and close collaboration
               keep the work focused, transparent, and moving forward.
@@ -977,7 +1133,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
           <div class="max-w-xl relative mt-4">
             <p
-              class="text-white/90 text-[15px] md:text-[17px] font-normal leading-relaxed mb-8 pr-8"
+              class="editorial-sans-copy mb-8 pr-8 text-white/90"
             >
               Combining strategic thinking, UX craft and AI experimentation,
               with the right tools carefully selected for each project to create
@@ -1113,9 +1269,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div class="mx-auto flex w-full max-w-none flex-col gap-16 md:max-w-[85%] md:gap-24">
         {/* Title - Stairs Style Centered */}
         <div
-          class="w-full flex justify-center font-serif text-[60px] md:text-[100px] lg:text-[130px] xl:text-[160px] leading-[0.95] tracking-tighter text-[#1A1A1A] py-12 md:py-24 lg:py-32"
+          class="relative flex w-full justify-center overflow-visible py-20 font-serif text-[60px] leading-[0.95] tracking-tighter text-[#1A1A1A] md:py-28 md:text-[100px] lg:py-36 lg:text-[130px] xl:text-[160px]"
         >
-          <div class="flex flex-col items-start w-fit">
+          <div class="relative z-10 flex w-fit flex-col items-start">
             <div>The design</div>
             <div class="ml-[1.5em]">thinking</div>
             <div class="ml-[3em]">philosophy.</div>
@@ -1127,7 +1283,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="w-full flex flex-col md:flex-row items-start justify-between gap-12 lg:gap-24 mb-4"
         >
           <div
-            class="w-full md:w-[50%] font-sans text-[18px] md:text-[22px] lg:text-[26px] leading-[1.4] tracking-tight text-gray-800 text-left"
+            class="editorial-sans-copy w-full text-left text-gray-800 md:w-[50%]"
           >
             True mastery requires patience, observation, and an unwavering
             commitment to the craft. By deeply studying the foundations of the
@@ -1190,7 +1346,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                   </span>
                 </summary>
                 <div
-                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                  class="editorial-sans-copy pt-6 pl-12 text-left text-gray-600 md:pl-16"
                 >
                   Setting aside assumptions is the only way to gain genuine
                   insight into users and their deepest needs. By immersing
@@ -1234,7 +1390,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                   </span>
                 </summary>
                 <div
-                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                  class="editorial-sans-copy pt-6 pl-12 text-left text-gray-600 md:pl-16"
                 >
                   To cut through the noise, I distill complex research into a
                   razor-sharp core problem statement. This meticulous phase
@@ -1278,7 +1434,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                   </span>
                 </summary>
                 <div
-                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                  class="editorial-sans-copy pt-6 pl-12 text-left text-gray-600 md:pl-16"
                 >
                   Pushing past obvious conventions allows me to generate
                   radical, out-of-the-box ideas. Through unconstrained
@@ -1322,7 +1478,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                   </span>
                 </summary>
                 <div
-                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                  class="editorial-sans-copy pt-6 pl-12 text-left text-gray-600 md:pl-16"
                 >
                   Abstract ideas hold no weight until they are transformed into
                   tangible, high-fidelity artifacts. By building rapid,
@@ -1366,7 +1522,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                   </span>
                 </summary>
                 <div
-                  class="text-gray-600 font-sans text-[16px] md:text-[18px] lg:text-[20px] leading-[1.5] tracking-tight pt-6 pl-12 md:pl-16 text-left"
+                  class="editorial-sans-copy pt-6 pl-12 text-left text-gray-600 md:pl-16"
                 >
                   Real-world scenarios are the ultimate proving ground for any
                   design. Leveraging tight feedback loops, I continuously
@@ -1451,7 +1607,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                 United<br />we thrive
               </h3>
               <p
-                class="mt-5 max-w-md pr-4 text-[15px] leading-relaxed text-[#1A1A1A]/55 md:mt-7 md:text-[17px]"
+                class="editorial-sans-copy mt-5 max-w-xl pr-4 text-[#1A1A1A]/55 md:mt-7"
               >
                 Let’s craft a distinctive product experience that works
                 beautifully and drives meaningful growth.
