@@ -40,20 +40,6 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       .artisan-profile-scroll::-webkit-scrollbar {
         display: none;
       }
-      /* Lenis Scroll Base */
-      html.lenis {
-        height: auto;
-      }
-      .lenis.lenis-smooth {
-        scroll-behavior: auto;
-      }
-      .lenis.lenis-smooth [data-lenis-prevent] {
-        overscroll-behavior: contain;
-      }
-      .lenis.lenis-stopped {
-        overflow: hidden;
-      }
-
       /* Custom sleek scrollbar for project content container (matching Image 2 RPG style) */
       #project-scroll-modal::-webkit-scrollbar {
         width: 6px;
@@ -83,6 +69,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       body.mobile-project-menu-open {
         overflow: hidden;
       }
+      body.opening-scene-scroll-locked {
+        overflow: hidden;
+      }
       @keyframes mobile-artisan-float {
         0%, 100% { transform: translate3d(-50%, 0, 0) rotate(-0.6deg); }
         50% { transform: translate3d(-50%, -8px, 0) rotate(0.6deg); }
@@ -91,6 +80,19 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         animation: mobile-artisan-float 5s ease-in-out infinite;
         transform-origin: 50% 80%;
         will-change: transform;
+      }
+      @keyframes mobile-swipe-arrows {
+        0%, 100% { opacity: 0.3; transform: scale(0.88); }
+        50% { opacity: 1; transform: scale(1); }
+      }
+      .mobile-swipe-cue__arrows {
+        animation: mobile-swipe-arrows 1.8s ease-in-out infinite;
+        transform-origin: 50% 50%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mobile-swipe-cue__arrows {
+          animation: none;
+        }
       }
       body.site-is-loading #main-nav,
       body.site-is-loading #opening-scene-loader-frame ~ * {
@@ -485,7 +487,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     >
       {/* Far left: Logo */}
       <div class="nav-reveal-item flex w-auto lg:w-[150px] shrink-0 justify-start items-center">
-        <a href="#" class="flex items-center">
+        <a id="nav-logo-link" href="#video-section" class="flex items-center">
           <img
             id="nav-logo"
             src="/assets/yzd6.svg"
@@ -499,28 +501,36 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div
         class="nav-reveal-item hidden lg:flex min-w-0 flex-1 justify-evenly items-center text-[12px] font-bold tracking-widest uppercase"
       >
-        <a href="#" class="opacity-50 hover:opacity-100 transition-opacity"
-          >The Artisan</a
-        >
         <a
-          href="#exhibition-section"
-          class="opacity-100 relative transition-opacity"
+          href="#video-section"
+          data-nav-key="conquests"
+          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity"
         >
           The Conquests
           <div
-            class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#D4AF37] rounded-full"
+            data-nav-dot
+            class="absolute hidden -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#D4AF37] rounded-full"
           >
           </div>
         </a>
-        <a
-          href="#fikra-section"
-          class="opacity-50 hover:opacity-100 transition-opacity">The Craft</a
-        >
+        <a href="#video-section" data-nav-key="artisan" class="nav-section-link relative opacity-50 transition-opacity">
+          The Artisan
+          <span data-nav-dot class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"></span>
+        </a>
         <a
           href="#creative-class-section"
-          class="opacity-50 hover:opacity-100 transition-opacity"
-          >The Philosophy</a
-        >
+          data-nav-key="craft"
+          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity">
+          The Craft
+          <span data-nav-dot class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"></span>
+        </a>
+        <a
+          href="#exhibition-section"
+          data-nav-key="philosophy"
+          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity">
+          The Philosophy
+          <span data-nav-dot class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"></span>
+        </a>
       </div>
 
       {/* Far right: CTA */}
@@ -533,25 +543,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           <span class="lg:hidden">Start a project</span>
           <span class="hidden lg:inline">Let's thrive together</span>
         </a>
-        <button
-          id="mobile-menu-trigger"
-          type="button"
-          class="lg:hidden grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/60 bg-black/20 text-white backdrop-blur-md transition-colors"
-          aria-label="Open project menu"
-          aria-controls="mobile-project-menu"
-          aria-expanded="false"
-        >
-          <span class="flex w-4 flex-col gap-[5px]" aria-hidden="true">
-            <span class="block h-px w-4 bg-current"></span>
-            <span class="block h-px w-4 bg-current"></span>
-          </span>
-        </button>
       </div>
     </nav>
 
     <script>
       const nav = document.getElementById("main-nav");
       const logo = document.getElementById("nav-logo");
+      const logoLink = document.getElementById("nav-logo-link");
       const btn = document.getElementById("nav-btn");
       const mobileMenuTrigger = document.getElementById("mobile-menu-trigger");
       const fikraSection = document.getElementById("fikra-section");
@@ -561,6 +559,98 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       );
       const contactSection = document.getElementById("contact");
       const footerSection = document.getElementById("footer-section");
+      const videoSection = document.getElementById("video-section");
+      const creativeClassSection = document.getElementById("creative-class-section");
+      const navSectionLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>(".nav-section-link"),
+      );
+      let openingSceneState = "opening";
+
+      const setActiveNavItem = (key) => {
+        navSectionLinks.forEach((link) => {
+          const isActive = link.dataset.navKey === key;
+          link.classList.toggle("opacity-100", isActive);
+          link.classList.toggle("opacity-50", !isActive);
+          link.querySelector("[data-nav-dot]")?.classList.toggle("hidden", !isActive);
+        });
+      };
+
+      navSectionLinks.forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const target = document.querySelector(link.getAttribute("href") || "");
+          if (!(target instanceof HTMLElement)) return;
+          event.preventDefault();
+
+          const navKey = link.dataset.navKey;
+          const navigate = () => {
+            const targetTop = target.getBoundingClientRect().top + window.scrollY;
+            const isSceneDestination =
+              navKey === "conquests" || navKey === "artisan";
+            const sceneNavigator = (window as any).navigateFromOpeningScene;
+
+            if (navKey === "artisan" && typeof sceneNavigator === "function") {
+              sceneNavigator(0, true, () => {
+                (window as any).openMeetArtisan?.();
+                setActiveNavItem("artisan");
+              });
+            } else if (
+              typeof sceneNavigator === "function" &&
+              (window.scrollY <= 2 || isSceneDestination)
+            ) {
+              sceneNavigator(targetTop, isSceneDestination);
+            } else {
+              window.scrollTo({ top: targetTop, behavior: "smooth" });
+            }
+
+            history.replaceState(null, "", link.getAttribute("href") || location.pathname);
+            setActiveNavItem(navKey);
+          };
+
+          // Leaving Meet the Artisan must restore the Conquests composition
+          // before the document moves to another section.
+          if (
+            navKey !== "artisan" &&
+            (window as any).isArtisanDetailActive &&
+            typeof (window as any).closeMeetArtisan === "function"
+          ) {
+            (window as any).closeMeetArtisan(navigate);
+          } else {
+            navigate();
+          }
+        });
+      });
+
+      logoLink?.addEventListener("click", (event) => {
+        event.preventDefault();
+        const returnToOpening = () => {
+          (window as any).navigateToOpeningScene?.();
+          history.replaceState(null, "", "#video-section");
+          openingSceneState = "opening";
+          setActiveNavItem(undefined);
+        };
+
+        if (
+          (window as any).isArtisanDetailActive &&
+          typeof (window as any).closeMeetArtisan === "function"
+        ) {
+          (window as any).closeMeetArtisan(returnToOpening);
+        } else {
+          returnToOpening();
+        }
+      });
+
+      window.addEventListener("opening-scene-state", ((event: CustomEvent) => {
+        openingSceneState = event.detail?.scene || openingSceneState;
+        if (window.scrollY <= 2) {
+          setActiveNavItem(
+            openingSceneState === "artisan"
+              ? "artisan"
+              : openingSceneState === "conquests"
+                ? "conquests"
+                : undefined,
+          );
+        }
+      }) as EventListener);
 
       const updateNavTheme = (isLightBackground) => {
         if (!nav) return;
@@ -667,6 +757,29 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             }
 
             updateNavTheme(isLightBackground);
+
+            const viewportProbe = Math.min(window.innerHeight * 0.34, 280);
+            const visibleSections = [
+              { key: "philosophy", section: exhibitionSection },
+              { key: "craft", section: creativeClassSection },
+              { key: "artisan", section: fikraSection },
+            ];
+            const activeSection = visibleSections.find(({ section }) => {
+              if (!section) return false;
+              const rect = section.getBoundingClientRect();
+              return rect.top <= viewportProbe && rect.bottom > viewportProbe;
+            });
+            if (activeSection) {
+              setActiveNavItem(activeSection.key);
+            } else if (videoSection?.getBoundingClientRect().bottom > viewportProbe) {
+              setActiveNavItem(
+                openingSceneState === "artisan"
+                  ? "artisan"
+                  : openingSceneState === "conquests"
+                    ? "conquests"
+                    : undefined,
+              );
+            }
             ticking = false;
           });
           ticking = true;
@@ -676,7 +789,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </script>
 
     {/* Video/Avatar Section */}
-    <section class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]">
+    <section id="video-section" class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]">
       <VideoSection client:visible>
         <BrotherAvatar />
       </VideoSection>
@@ -818,7 +931,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             <img
               src="/assets/bird-hd.png"
               alt="Pigeon Carrier"
-              class="pointer-events-none absolute right-[-4%] top-1 z-0 h-auto w-[58%] object-contain object-right-top md:hidden"
+              class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover md:hidden"
+              style="object-position: -180% center;"
             />
 
             <h3
@@ -839,7 +953,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* Creative Class Banner Section */}
     <section
       id="creative-class-section"
-      class="relative w-full min-h-[70vh] bg-[#1769C2] flex flex-col md:block md:flex-row md:items-center overflow-hidden border-t border-gray-200"
+      class="relative w-full min-h-[70vh] bg-[#1769C2] flex flex-col overflow-hidden border-t border-gray-200 md:min-h-[90vh] md:block"
     >
       {/* Paint Overlay */}
       <div
@@ -849,11 +963,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
 
       <div
-        class="w-full px-5 md:pl-16 md:pr-8 flex flex-col md:flex-row relative z-20"
+        class="relative z-20 flex w-full flex-col px-[22px] md:min-h-[90vh] md:flex-row md:items-center md:pl-16 md:pr-8"
       >
         {/* Left Content */}
         <div
-          class="relative w-full md:w-[55%] lg:w-[60%] px-0 py-14 md:p-14 flex flex-col justify-center"
+          class="relative flex w-full flex-col justify-center px-0 pb-[38px] pt-[54px] md:w-[55%] md:p-14 lg:w-[60%]"
         >
           <h2
             class="text-white font-serif font-medium text-[52px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-8 md:mb-12 relative z-10"
@@ -902,11 +1016,22 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
       {/* Mobile artwork follows the copy at full width instead of sitting
           behind it as an absolute desktop composition. */}
-      <div class="relative z-20 mt-auto w-full md:hidden">
+      <div
+        class="craft-scene relative z-20 mt-auto h-[58svh] w-full overflow-hidden bg-[#176bc1] md:hidden"
+      >
+        <div
+          class="absolute bottom-0 left-1/2 w-[120%] max-w-none -translate-x-1/2 border-t border-white/35"
+        >
+          <img
+            src="/assets/knife2.png"
+            alt="Creative tools and Moroccan craft objects"
+            class="block h-auto w-full"
+          />
+        </div>
         <img
-          src="/assets/knife2.png"
-          alt="Creative tools and craft"
-          class="block h-auto w-full object-cover object-center"
+          src="/assets/brother/pick.png"
+          alt="A hand arranging the creative tableau"
+          class="pointer-events-none absolute left-[40%] top-[-8%] z-10 h-auto w-[115%] max-w-none"
         />
       </div>
 
@@ -983,9 +1108,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     {/* The Exhibition Section */}
     <section
       id="exhibition-section"
-      class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-4 md:px-12 py-16 md:py-24 overflow-hidden"
+      class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-5 md:px-12 py-16 md:py-24 overflow-hidden"
     >
-      <div class="w-full max-w-[85%] mx-auto flex flex-col gap-16 md:gap-24">
+      <div class="mx-auto flex w-full max-w-none flex-col gap-16 md:max-w-[85%] md:gap-24">
         {/* Title - Stairs Style Centered */}
         <div
           class="w-full flex justify-center font-serif text-[60px] md:text-[100px] lg:text-[130px] xl:text-[160px] leading-[0.95] tracking-tighter text-[#1A1A1A] py-12 md:py-24 lg:py-32"
@@ -1018,11 +1143,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="w-full flex flex-col md:flex-row items-end justify-between gap-12 lg:gap-24"
         >
           {/* Left Image */}
-          <div class="w-full md:w-[45%] flex justify-center md:justify-start">
+          <div class="flex w-full justify-start md:w-[45%]">
             <img
               src="/assets/work.png"
               alt="Illustration"
-              class="w-full max-w-[450px] h-auto object-contain"
+              class="h-auto w-1/2 max-w-[450px] object-contain md:w-full"
             />
           </div>
 
@@ -1311,7 +1436,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     >
       {/* Left Form Container */}
       <div
-        class="w-full md:w-[55%] flex flex-col justify-center items-start px-5 pt-12 pb-16 md:py-16 md:pl-16 md:pr-0 lg:pl-24 xl:pl-40 relative z-20"
+        class="w-full md:w-[55%] flex flex-col justify-center items-start px-5 pt-12 pb-0 md:py-16 md:pl-16 md:pr-0 lg:pl-24 xl:pl-40 relative z-20"
       >
         <div class="w-full max-w-lg flex flex-col relative">
           {/* Main Form Content */}
@@ -1319,20 +1444,18 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             id="contact-content"
             class="w-full flex flex-col transition-opacity duration-700 ease-in-out opacity-100"
           >
-            <div class="mb-10 flex w-full items-center justify-between gap-3 md:mb-12 md:block">
+            <div class="mb-10 w-full md:mb-12">
               <h3
                 class="text-[54px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.86] md:leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter"
               >
                 United<br />we thrive
               </h3>
-
-              <div class="relative h-[142px] w-[35%] shrink-0 overflow-hidden rounded-t-full border border-[#1A1A1A]/20 bg-[#dfb559] md:hidden">
-                <img
-                  src="/assets/bird-hd.png"
-                  alt="Pigeon carrying a message"
-                  class="absolute bottom-[-4%] left-1/2 w-[240%] max-w-none -translate-x-[48%]"
-                />
-              </div>
+              <p
+                class="mt-5 max-w-md pr-4 text-[15px] leading-relaxed text-[#1A1A1A]/55 md:mt-7 md:text-[17px]"
+              >
+                Let’s craft a distinctive product experience that works
+                beautifully and drives meaningful growth.
+              </p>
             </div>
             <form
               id="contact-form"
@@ -1385,6 +1508,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                 >
               </div>
             </form>
+
+            <div class="-mx-5 mt-10 w-[calc(100%+2.5rem)] overflow-hidden md:hidden">
+              <img
+                src="/assets/bird-hd.png"
+                alt="Pigeon carrying a message"
+                class="block h-auto w-full"
+              />
+            </div>
           </div>
 
           {/* Success State */}
@@ -1589,29 +1720,5 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       </div>
     </footer>
 
-    <script>
-      import Lenis from "lenis";
-
-      document.addEventListener("DOMContentLoaded", function () {
-        // Lenis Smooth Scroll
-        const lenis = new Lenis({
-          duration: 1.2,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          orientation: "vertical",
-          gestureOrientation: "vertical",
-          smoothWheel: true,
-          wheelMultiplier: 1,
-          touchMultiplier: 2,
-        });
-
-        function raf(time) {
-          lenis.raf(time);
-          requestAnimationFrame(raf);
-        }
-
-        window.lenis = lenis;
-        requestAnimationFrame(raf);
-      });
-    </script>
   </body>
 </html>

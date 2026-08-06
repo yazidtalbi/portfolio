@@ -340,20 +340,6 @@ const projects = [
         transform: translateY(-50%);
       }
 
-      /* Lenis Scroll Base */
-      html.lenis {
-        height: auto;
-      }
-      .lenis.lenis-smooth {
-        scroll-behavior: auto;
-      }
-      .lenis.lenis-smooth [data-lenis-prevent] {
-        overscroll-behavior: contain;
-      }
-      .lenis.lenis-stopped {
-        overflow: hidden;
-      }
-
       /* Hide scrollbars globally */
       html, body {
         scrollbar-width: none; /* Firefox */
@@ -632,34 +618,21 @@ const projects = [
 
         <script>
           import { animate, inView } from 'framer-motion';
-          import Lenis from 'lenis';
 
           document.addEventListener("DOMContentLoaded", function () {
-            // Lenis Smooth Scroll
-            const lenis = new Lenis({
-              duration: 1.2,
-              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-              orientation: 'vertical',
-              gestureOrientation: 'vertical',
-              smoothWheel: true,
-              wheelMultiplier: 1,
-              touchMultiplier: 2,
-            });
-
-            function raf(time) {
-              lenis.raf(time);
-              requestAnimationFrame(raf);
-            }
-
-            requestAnimationFrame(raf);
-
             // Custom Scrollbar Logic
             const scrollbar = document.getElementById('scrollbar-container');
             const thumb = document.getElementById('scrollbar-thumb');
             let scrollTimeout;
 
-            lenis.on('scroll', ({ scroll, limit, progress }) => {
+            const updateCustomScrollbar = () => {
               if (!scrollbar || !thumb) return;
+              const scroll = window.scrollY;
+              const limit = Math.max(
+                1,
+                document.documentElement.scrollHeight - window.innerHeight,
+              );
+              const progress = Math.min(1, scroll / limit);
               
               // Show scrollbar
               scrollbar.style.opacity = '1';
@@ -681,7 +654,11 @@ const projects = [
               scrollTimeout = setTimeout(() => {
                 scrollbar.style.opacity = '0';
               }, 1500);
+            };
+            window.addEventListener('scroll', updateCustomScrollbar, {
+              passive: true,
             });
+            updateCustomScrollbar();
 
             // Project Reveal Animation
             const projects = document.querySelectorAll('.project-row');
