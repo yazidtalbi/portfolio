@@ -270,8 +270,7 @@ export default function RenaissanceScroll({
     >
       <div className="renaissance-scroll__sticky">
         <div className="renaissance-scroll__ambient" aria-hidden="true">
-          <img
-            src={joinPath(assetBase, 'scene-original.webp')}
+          <img loading="lazy" decoding="async" src={joinPath(assetBase, 'scene-original.webp')}
             width={1448}
             height={1086}
             alt=""
@@ -291,16 +290,14 @@ export default function RenaissanceScroll({
           />
 
           <div ref={headRef} className="renaissance-scroll__moving-layer" aria-hidden="true">
-            <img
-              className="renaissance-scroll__layer"
+            <img loading="lazy" decoding="async" className="renaissance-scroll__layer"
               src={joinPath(assetBase, 'head.png')}
               width={1448}
               height={1086}
               alt=""
               decoding="async"
             />
-            <img
-              ref={eyelidRef}
+            <img loading="lazy" decoding="async" ref={eyelidRef}
               className="renaissance-scroll__layer renaissance-scroll__eyelid"
               src={joinPath(assetBase, 'eye-closed.png')}
               width={1448}
@@ -323,8 +320,7 @@ export default function RenaissanceScroll({
           </svg>
 
           <div ref={handRef} className="renaissance-scroll__moving-layer" aria-hidden="true">
-            <img
-              className="renaissance-scroll__layer"
+            <img loading="lazy" decoding="async" className="renaissance-scroll__layer"
               src={joinPath(assetBase, 'hand.png')}
               width={1448}
               height={1086}

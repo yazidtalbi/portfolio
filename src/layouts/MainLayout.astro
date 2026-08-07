@@ -86,8 +86,7 @@ import Exemple from "../components/Profile.astro";
           class="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4"
         >
           <div class="flex h-16 shrink-0 items-center">
-            <img
-              class="h-8 w-auto"
+            <img loading="lazy" decoding="async" class="h-8 w-auto"
               src="https://tailwindui.com/plus/img/logos/mark.svg?color=indigo&shade=600"
               alt="Your Company"
             />
@@ -104,8 +103,7 @@ import Exemple from "../components/Profile.astro";
       class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-6 pb-4"
     >
       <div class="flex shrink-0 items-center pt-12">
-        <img
-          class=" w-auto rounded-full"
+        <img loading="lazy" decoding="async" class=" w-auto rounded-full"
           src="https://placehold.co/220x220/png"
           alt="Your Company"
         />
@@ -133,7 +131,7 @@ import Exemple from "../components/Profile.astro";
   <span class="text-3xl font-bold">100%</span>
  <div> <div class="flex  ">
   {Array(5).fill().map(() => (
-    <img src="../star.svg" alt="Star" class="w-6 h-6" />
+    <img loading="lazy" decoding="async" src="../star.svg" alt="Star" class="w-6 h-6" />
   ))}
 </div><div class="text-lg instrument-serif-regular-italic ">Client Satisfaction</div>
  </div> 

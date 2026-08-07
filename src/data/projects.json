@@ -6,9 +6,9 @@
     "services": "Brand Identity, Mobile App Design, UI/UX Design, Design System",
     "description": "Afus is a digital platform dedicated to connecting Morocco's most talented artisans with the world, celebrating traditional craftsmanship through a modern, soul-infused interface.",
     "images": [
-      "/projects/afus/2.jpg",
-      "/projects/afus/3.jpg",
-      "/projects/afus/4.jpg"
+      "/projects/afus/2.webp",
+      "/projects/afus/3.webp",
+      "/projects/afus/4.webp"
     ],
     "numeral": "١",
     "shortCategory": "Marketplace · Product design",
@@ -31,9 +31,9 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/afus/2.jpg",
-          "/projects/afus/3.jpg",
-          "/projects/afus/4.jpg"
+          "/projects/afus/2.webp",
+          "/projects/afus/3.webp",
+          "/projects/afus/4.webp"
         ]
       }
     ]
@@ -45,10 +45,10 @@
     "services": "Brand Identity, UI/UX Design, Wireframes, User Flows",
     "description": "Onseek is a platform where users request items, get tailored proposals from sellers, and quickly find what they need—no negotiations, just simple, quality connections.",
     "images": [
-      "/projects/onseek/1.jpg",
-      "/projects/onseek/2.jpg",
-      "/projects/onseek/3.jpg",
-      "/projects/onseek/4.jpg",
+      "/projects/onseek/1.webp",
+      "/projects/onseek/2.webp",
+      "/projects/onseek/3.webp",
+      "/projects/onseek/4.webp",
       "/projects/onseek/5.webp"
     ],
     "numeral": "٢",
@@ -72,10 +72,10 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/onseek/1.jpg",
-          "/projects/onseek/2.jpg",
-          "/projects/onseek/3.jpg",
-          "/projects/onseek/4.jpg",
+          "/projects/onseek/1.webp",
+          "/projects/onseek/2.webp",
+          "/projects/onseek/3.webp",
+          "/projects/onseek/4.webp",
           "/projects/onseek/5.webp"
         ]
       }
@@ -88,14 +88,14 @@
     "services": "Redesign, Web Design, Wireframes, Dashboard Design, Design System, Social Media Assets",
     "description": "VisitFootball's platform was redesigned to connect a global network of football fans with exclusive experiences across Europe. Key Points: - Connect a global network of football fans - Offer exclusive experiences across Europe - Streamline the purchase flow for tickets and events",
     "images": [
-      "/projects/vf/1.jpg",
-      "/projects/vf/2.jpg",
-      "/projects/vf/3.jpg",
-      "/projects/vf/4.jpg",
-      "/projects/vf/5.jpg",
-      "/projects/vf/6.jpg",
+      "/projects/vf/1.webp",
+      "/projects/vf/2.webp",
+      "/projects/vf/3.webp",
+      "/projects/vf/4.webp",
+      "/projects/vf/5.webp",
+      "/projects/vf/6.webp",
       "/projects/vf/7.webp",
-      "/projects/vf/8.jpg"
+      "/projects/vf/8.webp"
     ],
     "numeral": "٣",
     "shortCategory": "Product redesign · Design system",
@@ -114,8 +114,8 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/vf/1.jpg",
-          "/projects/vf/2.jpg"
+          "/projects/vf/1.webp",
+          "/projects/vf/2.webp"
         ]
       },
       {
@@ -130,8 +130,8 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/vf/3.jpg",
-          "/projects/vf/4.jpg"
+          "/projects/vf/3.webp",
+          "/projects/vf/4.webp"
         ]
       },
       {
@@ -142,8 +142,8 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/vf/5.jpg",
-          "/projects/vf/6.jpg"
+          "/projects/vf/5.webp",
+          "/projects/vf/6.webp"
         ]
       },
       {
@@ -155,7 +155,7 @@
         "type": "image_grid",
         "images": [
           "/projects/vf/7.webp",
-          "/projects/vf/8.jpg"
+          "/projects/vf/8.webp"
         ]
       }
     ]
@@ -168,9 +168,9 @@
     "description": "Zemium is a specialized SAP recruitment firm connecting businesses worldwide with top SAP talent for seamless digital transformation.",
     "images": [
       "/projects/zemium/1.webp",
-      "/projects/zemium/2.jpg",
-      "/projects/zemium/3.jpg",
-      "/projects/zemium/4.jpg"
+      "/projects/zemium/2.webp",
+      "/projects/zemium/3.webp",
+      "/projects/zemium/4.webp"
     ],
     "numeral": "٤",
     "shortCategory": "Brand · Digital experience",
@@ -191,9 +191,9 @@
         "type": "image_grid",
         "images": [
           "/projects/zemium/1.webp",
-          "/projects/zemium/2.jpg",
-          "/projects/zemium/3.jpg",
-          "/projects/zemium/4.jpg"
+          "/projects/zemium/2.webp",
+          "/projects/zemium/3.webp",
+          "/projects/zemium/4.webp"
         ]
       }
     ]
@@ -205,9 +205,9 @@
     "services": "Branding, Landing Page Design",
     "description": "PVEnergy was a Belgian provider specializing in solar panels and green energy solutions.",
     "images": [
-      "/projects/pvenergy/1.png",
-      "/projects/pvenergy/2.png",
-      "/projects/pvenergy/3.png"
+      "/projects/pvenergy/1.webp",
+      "/projects/pvenergy/2.webp",
+      "/projects/pvenergy/3.webp"
     ],
     "numeral": "٥",
     "shortCategory": "B2B platform · Web design",
@@ -227,9 +227,9 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/pvenergy/1.png",
-          "/projects/pvenergy/2.png",
-          "/projects/pvenergy/3.png"
+          "/projects/pvenergy/1.webp",
+          "/projects/pvenergy/2.webp",
+          "/projects/pvenergy/3.webp"
         ]
       }
     ]
@@ -241,9 +241,9 @@
     "services": "Branding, Social Media Assets",
     "description": "Selenitis is a Moroccan luxury brand crafting lampshades and pendant lights, inspired by the serene mineral purity of selenite.",
     "images": [
-      "/projects/selenitis/1.jpg",
-      "/projects/selenitis/2.jpg",
-      "/projects/selenitis/3.jpg"
+      "/projects/selenitis/1.webp",
+      "/projects/selenitis/2.webp",
+      "/projects/selenitis/3.webp"
     ],
     "numeral": "٦",
     "shortCategory": "Brand · E-commerce",
@@ -263,9 +263,9 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/selenitis/1.jpg",
-          "/projects/selenitis/2.jpg",
-          "/projects/selenitis/3.jpg"
+          "/projects/selenitis/1.webp",
+          "/projects/selenitis/2.webp",
+          "/projects/selenitis/3.webp"
         ]
       }
     ]
@@ -277,11 +277,11 @@
     "services": "Web Design, UX Strategy, Brand Identity",
     "description": "Allied Home is a leader in sustainable home textiles, focused on developing innovative fabrics and fills for the modern home.",
     "images": [
-      "/projects/allied/1.jpg",
-      "/projects/allied/2a.jpg",
-      "/projects/allied/3.jpg",
-      "/projects/allied/4.jpg",
-      "/projects/allied/X.jpg"
+      "/projects/allied/1.webp",
+      "/projects/allied/2a.webp",
+      "/projects/allied/3.webp",
+      "/projects/allied/4.webp",
+      "/projects/allied/X.webp"
     ],
     "numeral": "٢",
     "content": [
@@ -298,11 +298,11 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/allied/1.jpg",
-          "/projects/allied/2a.jpg",
-          "/projects/allied/3.jpg",
-          "/projects/allied/4.jpg",
-          "/projects/allied/X.jpg"
+          "/projects/allied/1.webp",
+          "/projects/allied/2a.webp",
+          "/projects/allied/3.webp",
+          "/projects/allied/4.webp",
+          "/projects/allied/X.webp"
         ]
       }
     ]
@@ -314,9 +314,9 @@
     "services": "Digital Experience, UI/UX Design, Virtual Tour",
     "description": "A sophisticated digital experience for Le Casablanca Hotel, featuring an immersive virtual tour and reservation system for its refined dining venues.",
     "images": [
-      "/projects/casablanca/1.jpg",
-      "/projects/casablanca/2.jpg",
-      "/projects/casablanca/3.jpg"
+      "/projects/casablanca/1.webp",
+      "/projects/casablanca/2.webp",
+      "/projects/casablanca/3.webp"
     ],
     "numeral": "٣",
     "content": [
@@ -333,9 +333,9 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/casablanca/1.jpg",
-          "/projects/casablanca/2.jpg",
-          "/projects/casablanca/3.jpg"
+          "/projects/casablanca/1.webp",
+          "/projects/casablanca/2.webp",
+          "/projects/casablanca/3.webp"
         ]
       }
     ]
@@ -347,9 +347,9 @@
     "services": "Branding, Landing Page Design",
     "description": "Festival International du Folklore Traditionnel 2024 was a project and promote the celebration of diverse cultural heritage through vibrant traditional performances.",
     "images": [
-      "/projects/folklore/1.png",
-      "/projects/folklore/2.png",
-      "/projects/folklore/3.png"
+      "/projects/folklore/1.webp",
+      "/projects/folklore/2.webp",
+      "/projects/folklore/3.webp"
     ],
     "numeral": "٤",
     "content": [
@@ -366,9 +366,9 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/folklore/1.png",
-          "/projects/folklore/2.png",
-          "/projects/folklore/3.png"
+          "/projects/folklore/1.webp",
+          "/projects/folklore/2.webp",
+          "/projects/folklore/3.webp"
         ]
       }
     ]
@@ -380,10 +380,10 @@
     "services": "Social Media Assets, Flyer Design",
     "description": "Knockout is a volleyball tournament that benefits Bonei Olam Florida to fund treatments for local Florida couples struggling with infertility.",
     "images": [
-      "/projects/knockout/2.jpg",
-      "/projects/knockout/3.jpg",
-      "/projects/knockout/4.jpg",
-      "/projects/knockout/knockout-social.jpg"
+      "/projects/knockout/2.webp",
+      "/projects/knockout/3.webp",
+      "/projects/knockout/4.webp",
+      "/projects/knockout/knockout-social.webp"
     ],
     "numeral": "٥",
     "content": [
@@ -400,10 +400,10 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/knockout/2.jpg",
-          "/projects/knockout/3.jpg",
-          "/projects/knockout/4.jpg",
-          "/projects/knockout/knockout-social.jpg"
+          "/projects/knockout/2.webp",
+          "/projects/knockout/3.webp",
+          "/projects/knockout/4.webp",
+          "/projects/knockout/knockout-social.webp"
         ]
       }
     ]
@@ -415,8 +415,8 @@
     "services": "Studio Branding, Web Design, Portfolio Design",
     "description": "The Masterpiece is a London-based product design studio dedicated to crafting high-end digital experiences and avant-garde design solutions. --- To create a smooth, continuous breathing animation with these parts, you need a standard rig with bones for the limbs and a custom vertex mesh for the torso deformation. Since PixiJS offers the best combination of performance and low-level control, here is how you would set it up. You would need to export your specific body part images as assets and update the asset URLs in the code below. The PixiJS \"Puppet Tool\" Mesh Implementation ```javascript import * as PIXI from 'pixi.js'; // Setup Canvas and Application const app = new PIXI.Application({ width: 800, height: 600, backgroundColor: 0x000000 }); document.body.appendChild(app.view); // 1. Load your actual asset URLs here const assets = { head: 'head.jpg', body: 'body.jpg', hand: 'hand.png' // your provided right hand }; app.loader.add(Object.values(assets)).load(setup); function setup(loader, resources) { const container = new PIXI.Container(); app.stage.addChild(container); // ========================================== // 2. The Body (Mesh Deformation / Breathing) // ========================================== const bodyTexture = resources[assets.body].texture; // Create a 2D mesh by defining a grid of vertices // The more subdivisions (e.g., 20x20), the smoother the breathing. const plane = new PIXI.SimplePlane(bodyTexture, 10, 10); const bodyVertices = plane.geometry.getBuffer('aVertexPosition'); // Save initial vertex positions as a baseline const initialVertices = new Float32Array(bodyVertices.data); container.addChild(plane); plane.position.set(200, 150); // ========================================== // 3. The Organs (Bones/Containers) // ========================================== // Attach fixed objects (head and hand) to the body \"rig\" // Head (Left Profile) const head = new PIXI.Sprite(resources[assets.head].texture); head.anchor.set(0.5, 1); // Anchor at the neck base head.position.set(plane.x + plane.width / 2, plane.y + 20); container.addChild(head); // Hand (Right hand with stylus) const hand = new PIXI.Sprite(resources[assets.hand].texture); hand.anchor.set(0.5); // Center the hand hand.scale.set(0.6);  // Scale to fit the scene hand.position.set(plane.x + plane.width, plane.y + (plane.height / 2)); container.addChild(hand); // ========================================== // 4. The Animation Loop (Breathing Logic) // ========================================== let time = 0; const breatheSpeed = 0.02; // How fast he breathes const breatheIntensity = 15; // How much the chest expands app.ticker.add((delta) => { time += delta * breatheSpeed; // Use a Sine wave to create a smooth expansion/contraction cycle const expansion = Math.sin(time) * breatheIntensity; // Loop through the body mesh vertices for (let i = 0; i < bodyVertices.data.length; i += 2) { // Check if the vertex is on the left edge (static) or right/center (expands) // Initial u values go from 0 (left) to 1 (right) const initialX = initialVertices[i]; // We only want to move the \"chest\" (right-side/center vertices) if (initialX > (plane.texture.width / 3)) { // Shift vertices rightward based on expansion value bodyVertices.data[i] = initialX + expansion; } } // IMPORTANT: Tell the GPU the vertices have been updated bodyVertices.update(); // Optional: Make the hand drift slightly with the breath hand.x = plane.x + plane.width + (expansion * 0.5); }); } ```",
     "images": [
-      "/projects/masterpiece/1.jpg",
-      "/projects/masterpiece/2.jpg"
+      "/projects/masterpiece/1.webp",
+      "/projects/masterpiece/2.webp"
     ],
     "numeral": "٦",
     "content": [
@@ -433,8 +433,8 @@
       {
         "type": "image_grid",
         "images": [
-          "/projects/masterpiece/1.jpg",
-          "/projects/masterpiece/2.jpg"
+          "/projects/masterpiece/1.webp",
+          "/projects/masterpiece/2.webp"
         ]
       }
     ]

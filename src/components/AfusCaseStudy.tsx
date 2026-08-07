@@ -27,7 +27,7 @@ function MediaSlot({ number, title, note, image, tall = false }: { number: numbe
     <figure>
       <div className={`relative grid overflow-hidden border border-[#251c20]/10 bg-[#eadfd8] ${tall ? 'min-h-[600px]' : 'min-h-[360px]'}`}>
         {image ? (
-          <img src={image} alt={title} className="h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={image} alt={title} className="h-full w-full object-cover" />
         ) : (
           <>
             <div className="absolute inset-0 opacity-[.08]" style={{ backgroundImage: 'linear-gradient(currentColor 1px, transparent 1px),linear-gradient(90deg,currentColor 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
@@ -49,7 +49,7 @@ function QuoteBanner({ children }: { children: React.ReactNode }) {
     <div className="mt-12 flex w-full items-start gap-5 border border-[#d7c9d9] bg-[#eee5f0] p-5 shadow-sm md:mt-16 md:gap-8 md:p-8">
       <div className="relative shrink-0">
         <div className="h-16 w-16 overflow-hidden bg-[#6f3f8f] md:h-20 md:w-20">
-          <img src="/assets/read.png" alt="Yazid Talbi" className="h-full w-full object-cover object-top" />
+          <img loading="lazy" decoding="async" src="/assets/read.webp" alt="Yazid Talbi" className="h-full w-full object-cover object-top" />
         </div>
         <span className="absolute left-full top-1/2 h-0 w-0 -translate-y-1/2 border-y-[7px] border-l-[10px] border-y-transparent border-l-[#6f3f8f]" />
       </div>
@@ -145,7 +145,7 @@ export default function AfusCaseStudy() {
                 ['Avito', '/logos/avito.svg', 'High traffic and strong familiarity support fast discovery. Its broad, transactional structure leaves little space for the story and value of handmade work.'],
                 ['Facebook Marketplace', '/logos/facebook-marketplace.svg', 'Social familiarity makes the service accessible. Presentation, trust signals and seller tools vary widely between listings.'],
                 ['Instagram', '/logos/instagram.svg', 'Established makers gain strong reach through visual content. New artisans face the added demands of audience development, frequent publishing and DM-based sales.'],
-              ].map(([name, logo, text], index) => <article key={name} className="bg-[#eadfd8] p-8"><div className="flex h-14 items-center justify-between"><img src={logo} alt={`${name} logo`} className={`${name === 'Avito' ? 'h-11 w-auto' : 'h-14 w-14'}`} /><span className="text-sm opacity-45">{easternDigits(index + 1)}</span></div><h3 className="mt-8 font-serif text-3xl font-semibold">{name}</h3><p className="mt-4 text-base leading-relaxed">{text}</p></article>)}
+              ].map(([name, logo, text], index) => <article key={name} className="bg-[#eadfd8] p-8"><div className="flex h-14 items-center justify-between"><img loading="lazy" decoding="async" src={logo} alt={`${name} logo`} className={`${name === 'Avito' ? 'h-11 w-auto' : 'h-14 w-14'}`} /><span className="text-sm opacity-45">{easternDigits(index + 1)}</span></div><h3 className="mt-8 font-serif text-3xl font-semibold">{name}</h3><p className="mt-4 text-base leading-relaxed">{text}</p></article>)}
             </div>
             <QuoteBanner>The opportunity centred on credible participation: clear value, accessible tools and a level of effort that respected the artisan’s time.</QuoteBanner>
             <div className="mt-14 grid gap-6 md:grid-cols-2">
@@ -188,7 +188,7 @@ export default function AfusCaseStudy() {
                   {['Would artisans understand the value immediately?', 'Could the platform earn trust before it had inventory?', 'Which audience should be recruited first?', 'What message turns curiosity into registration?'].map((item) => <li key={item} className="flex gap-4 border-t border-black/15 pt-4"><span className="text-[#6f3f8f]">◆</span>{item}</li>)}
                 </ul>
               </div>
-              <MediaSlot number={3} title="Pre-launch landing page" image="/projects/afus/2.jpg" note="Existing Afus campaign artwork; replace with a full landing-page capture when ready." />
+              <MediaSlot number={3} title="Pre-launch landing page" image="/projects/afus/2.webp" note="Existing Afus campaign artwork; replace with a full landing-page capture when ready." />
             </div>
             <p className="mt-10 max-w-3xl text-lg leading-relaxed">This phase established a durable product principle: explain the benefit before requesting effort. Registration served as one milestone toward a visible shop, a published first product and a credible path to buyers.</p>
             <QuoteBanner>Product ownership requires a clear reason to exist and a solution capable of delivering on that promise.</QuoteBanner>
@@ -199,8 +199,8 @@ export default function AfusCaseStudy() {
           <div className="mx-auto max-w-6xl">
             <SectionIntro eyebrow="٥ / The Marketplace" title="A storefront broad enough for every craft." text="The marketplace uses an editorial presentation to elevate handmade objects and familiar commerce patterns to support an audience accustomed to Moroccan classifieds and social platforms." />
             <div className="mt-14 grid gap-6 md:grid-cols-2">
-              <MediaSlot number={4} title="Marketplace home and category discovery" image="/projects/afus/3.jpg" />
-              <MediaSlot number={5} title="Product detail and maker story" image="/projects/afus/4.jpg" />
+              <MediaSlot number={4} title="Marketplace home and category discovery" image="/projects/afus/3.webp" />
+              <MediaSlot number={5} title="Product detail and maker story" image="/projects/afus/4.webp" />
             </div>
             <div className="mt-12 grid gap-8 text-lg leading-relaxed md:grid-cols-2 md:gap-14">
               <p>Product discovery balanced categories, craft techniques and maker identity. Photography held the central role. Clear pricing, location and fulfilment information reduced the uncertainty common to purchases through DMs.</p>
@@ -240,7 +240,7 @@ export default function AfusCaseStudy() {
           <div className="mx-auto max-w-6xl">
             <SectionIntro eyebrow="٧ / The Identity" title="Modern commerce, shaped by cultural memory." text="Purple and warm beige introduced creativity, distinction and contemporary energy. Rounded, Arabic-influenced borders added a subtle traditional rhythm while preserving a contemporary product identity." />
             <div className="mt-14 grid gap-6 md:grid-cols-[1.2fr_.8fr]">
-              <MediaSlot number={9} title="Afus visual language" image="/projects/afus/2.jpg" />
+              <MediaSlot number={9} title="Afus visual language" image="/projects/afus/2.webp" />
               <div className="grid gap-6">
                 <div className="grid min-h-44 place-items-end bg-[#6f3f8f] p-6 text-white"><span className="w-full text-sm">Afus Purple · Creativity & distinction</span></div>
                 <div className="grid min-h-44 place-items-end rounded-[4rem_4rem_0_0] bg-[#eadfd8] p-6"><span className="w-full text-sm">Warm Beige · Material & tactility</span></div>
@@ -297,7 +297,6 @@ export default function AfusCaseStudy() {
             <p className="max-w-5xl font-serif text-[clamp(3.5rem,8vw,8rem)] font-medium leading-[.84] tracking-[-.04em]">Every craft<br />deserves a stage.</p>
             <a href="https://afus.ma" target="_blank" rel="noreferrer" className="mt-12 inline-flex rounded-full bg-[#251c20] px-8 py-4 font-semibold text-white">Visit afus.ma ↗</a>
           </div>
-          <a href="/#exhibition-section" className="-mx-6 flex items-center justify-between bg-[#251c20] px-6 py-6 text-white md:-mx-12 md:px-12 xl:w-[calc(100%+26rem)]"><span>Return to the Conquests</span><span>←</span></a>
         </section>
       </div>
     </div>

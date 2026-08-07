@@ -27,15 +27,37 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
 
     <main>
       <section class="archive-opening">
-        <p class="eyebrow">Experiments · Products · Identities</p>
-        <h1>The<br /><em>Archive</em></h1>
-        <div class="opening-copy">
-          <p>
-            A wider collection of digital products, brand systems, and visual
-            explorations—each shaped around a different problem, audience, and
-            ambition.
-          </p>
-          <span>{archiveProjects.length.toString().padStart(2, "0")} selected projects</span>
+        <div class="archive-banner-card-wrapper">
+          <div class="archive-banner-card">
+            <div class="card-inner-gold-border"></div>
+            <div class="card-inner-dark-border"></div>
+            <svg class="card-construction-lines" viewBox="0 0 320 500" fill="none">
+              <circle cx="160" cy="230" r="125" stroke="#c8a24c" stroke-width="1" />
+              <line x1="0" y1="230" x2="320" y2="230" stroke="#c8a24c" stroke-width="1" />
+              <line x1="160" y1="0" x2="160" y2="500" stroke="#c8a24c" stroke-width="1" />
+              <line x1="30" y1="120" x2="290" y2="340" stroke="#c8a24c" stroke-width="0.5" stroke-dasharray="3 3" />
+              <line x1="290" y1="120" x2="30" y2="340" stroke="#c8a24c" stroke-width="0.5" stroke-dasharray="3 3" />
+            </svg>
+            <div class="card-image-wrapper">
+              <img loading="lazy" decoding="async" src="/projects/menu/new/philosophy-renaissance-transparent.webp"
+                alt="The Archive statue"
+                class="card-statue-img"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="archive-opening-content">
+          <p class="eyebrow">Experiments · Products · Identities</p>
+          <h1>The<br /><em>Archive</em></h1>
+          <div class="opening-copy">
+            <p>
+              A wider collection of digital products, brand systems, and visual
+              explorations—each shaped around a different problem, audience, and
+              ambition.
+            </p>
+            <span>{archiveProjects.length.toString().padStart(2, "0")} selected projects</span>
+          </div>
         </div>
       </section>
 
@@ -66,8 +88,9 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
               <div class="project-info">
                 <p class="project-description">{project.description}</p>
                 <div class="project-services">
-                  <span>Capabilities</span>
-                  <p>{project.services}</p>
+                  {project.services.split(',').map((service) => (
+                    <span class="service-pill">{service.trim()}</span>
+                  ))}
                 </div>
               </div>
 
@@ -156,12 +179,83 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
   }
 
   .archive-opening {
+    position: relative;
     min-height: 92vh;
-    padding: clamp(120px, 14vw, 190px) max(5vw, 24px) 60px;
+    padding: clamp(120px, 12vw, 170px) max(5vw, 24px) clamp(140px, 18vw, 240px);
     color: white;
     background:
       linear-gradient(135deg, rgba(13, 22, 39, 0.92), rgba(31, 26, 22, 0.74)),
-      url("/projects/allied/1.jpg") center / cover;
+      url("/projects/allied/1.webp") center / cover;
+  }
+
+  .archive-opening-content {
+    max-width: clamp(540px, 54vw, 850px);
+  }
+
+  .archive-banner-card-wrapper {
+    position: absolute;
+    top: 0;
+    right: max(5vw, 24px);
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .archive-banner-card {
+    position: relative;
+    width: clamp(160px, 16vw, 240px);
+    height: clamp(270px, 26vw, 390px);
+    background: #8e1b1b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 16px 40px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px));
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+
+  .card-inner-gold-border {
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    border: 1px solid rgba(200, 162, 76, 0.45);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 50px), 50% calc(100% - 4px), 0 calc(100% - 50px));
+  }
+
+  .card-inner-dark-border {
+    position: absolute;
+    inset: 2px;
+    pointer-events: none;
+    border: 1px solid #5a1010;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px));
+  }
+
+  .card-construction-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.25;
+  }
+
+  .card-image-wrapper {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+  }
+
+  .card-statue-img {
+    width: 100%;
+    max-height: clamp(210px, 22vw, 295px);
+    object-fit: contain;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4));
   }
 
   .eyebrow,
@@ -216,11 +310,12 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
   }
 
   .project-list {
-    padding: 0 max(5vw, 24px);
+    width: 100%;
+    padding: 0;
   }
 
   .archive-project {
-    padding: clamp(70px, 9vw, 130px) 0;
+    padding: clamp(70px, 9vw, 130px) max(5vw, 24px);
     border-bottom: 1px solid var(--line);
   }
 
@@ -289,15 +384,23 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
     font-weight: 500;
   }
 
-  .project-services > span {
-    display: block;
-    margin-bottom: 10px;
-    color: var(--rust);
+  .project-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
   }
 
-  .project-services p {
-    color: rgba(33, 29, 25, 0.65);
-    font-size: 13px;
+  .service-pill {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid rgba(33, 29, 25, 0.25);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
   }
 
   .project-gallery {

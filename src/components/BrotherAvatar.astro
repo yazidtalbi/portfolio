@@ -140,22 +140,29 @@
     app.view.style.objectFit = "cover";
 
     const assetUrls = {
-      sky: "/assets/brother/sky.png",
-      desk: "/assets/brother/ionicdesk.png",
-      curtain: "/assets/brother/curtain.png",
-      pc: "/assets/brother/pc.png",
-      plan: "/assets/brother/plan.png",
-      head: "/assets/brother/head.png",
-      blink: "/assets/brother/blink.png",
-      body: "/assets/brother/body.png",
-      hand: "/assets/brother/hand.png",
-      projectAfus: "/projects/menu/knit.png",
-      projectOnseek: "/projects/onseek/1.jpg",
-      projectVisitfootball: "/projects/menu/scarf.png",
+      sky: "/assets/brother/sky.webp",
+      desk: "/assets/brother/ionicdesk.webp",
+      curtain: "/assets/brother/curtain.webp",
+      pc: "/assets/brother/pc.webp",
+      plan: "/assets/brother/plan.webp",
+      head: "/assets/brother/head.webp",
+      blink: "/assets/brother/blink.webp",
+      body: "/assets/brother/body.webp",
+      hand: "/assets/brother/hand.webp",
+      meetYears: "/projects/artisan/meet/years.webp",
+      meetWork: "/projects/artisan/meet/work.webp",
+      meetUicraft: "/projects/artisan/meet/uicraft.webp",
+      meetAvailable: "/projects/artisan/meet/available.webp",
+      menuAfus: "/projects/menu/new/afus-renaissance-transparent.webp",
+      menuVisitFootball: "/projects/menu/new/visitfootball-renaissance-transparent.webp",
+      menuPhilosophy: "/projects/menu/new/philosophy-renaissance-transparent.webp",
+      projectAfus: "/projects/menu/knit.webp",
+      projectOnseek: "/projects/onseek/1.webp",
+      projectVisitfootball: "/projects/menu/scarf.webp",
       projectZemium: "/projects/zemium/1.webp",
-      projectPve: "/projects/pvenergy/1.png",
-      projectSelenitis: "/projects/selenitis/1.jpg",
-      projectArchive: "/projects/menu/statue.png",
+      projectPve: "/projects/pvenergy/1.webp",
+      projectSelenitis: "/projects/selenitis/1.webp",
+      projectArchive: "/projects/menu/statue.webp",
     };
 
     try {
@@ -236,7 +243,7 @@
       conquestsBackdropTitle.position.set(-650, -560);
       conquestsBackdropTitle.alpha = 0;
 
-      const conquestsTitleMain = new PIXI.Text("The Conquests", {
+      const conquestsTitleMain = new PIXI.Text("Conquests", {
         fill: 0xf2e3c6,
         fontFamily: "Cormorant Garamond, serif",
         fontSize: 390,
@@ -268,85 +275,96 @@
 
       const accentInk = 0x17150f;
       const accentGold = 0xb59043;
-      const portraitY = 40;
-      const portraitWidth = 270;
-      const portraitHeight = 440;
+      const portraitY = 0;
+      const portraitWidth = 210;
+      const portraitHeight = 470;
 
-      const addPortraitImage = (
+      const card0X = 90;
+      const card0Center = card0X + portraitWidth / 2; // 195
+      const card1X = 345;
+      const card1Center = card1X + portraitWidth / 2; // 450
+      const card2X = 600;
+      const card2Center = card2X + portraitWidth / 2; // 705
+
+      const flagIndent = 40;
+
+      const card0Group = new PIXI.Container();
+      const card1Group = new PIXI.Container();
+      const card2Group = new PIXI.Container();
+      cardSurface.addChild(card0Group);
+      cardSurface.addChild(card1Group);
+      cardSurface.addChild(card2Group);
+
+      const addFlagCard = (
         texture,
         x,
         y,
         width,
         height,
-        { footerFade = true } = {},
+        bgColor = 0x8e1b1b,
+        bgAlpha = 1,
+        borderColor = 0x5a1010,
+        scaleMultiplier = 1.0,
+        parentContainer = cardSurface,
       ) => {
-        const image = new PIXI.Sprite(texture);
-        image.anchor.set(0.5);
-        image.position.set(x + width / 2, y + height / 2);
-        image.scale.set(Math.max(width / texture.width, height / texture.height));
-        const cut = 12;
-        const panelShape = [
-          x + cut, y,
-          x + width - cut, y,
-          x + width, y + cut,
-          x + width, y + height - cut,
-          x + width - cut, y + height,
-          x + cut, y + height,
-          x, y + height - cut,
-          x, y + cut,
+        const flagPolygon = [
+          x, y,
+          x + width, y,
+          x + width, y + height - flagIndent,
+          x + width / 2, y + height,
+          x, y + height - flagIndent,
         ];
-        const mask = new PIXI.Graphics();
-        mask.beginFill(0xffffff);
-        mask.drawPolygon(panelShape);
-        mask.endFill();
-        image.mask = mask;
-        cardSurface.addChild(image);
-        cardSurface.addChild(mask);
+
+        const flagBg = new PIXI.Graphics();
+        flagBg.beginFill(bgColor, bgAlpha);
+        flagBg.drawPolygon(flagPolygon);
+        flagBg.endFill();
+        parentContainer.addChild(flagBg);
 
         const frame = new PIXI.Graphics();
-        frame.lineStyle(2, accentInk, 0.82);
-        frame.drawPolygon([...panelShape, panelShape[0], panelShape[1]]);
-        frame.lineStyle(1, accentGold, 0.55);
-        frame.drawRect(x + 8, y + 8, width - 16, height - 16);
-        cardSurface.addChild(frame);
+        frame.lineStyle(2, borderColor, 0.9 * bgAlpha);
+        frame.drawPolygon(flagPolygon);
+        
+        const inset = 7;
+        const insetPolygon = [
+          x + inset, y + inset,
+          x + width - inset, y + inset,
+          x + width - inset, y + height - flagIndent - inset * 0.5,
+          x + width / 2, y + height - inset * 1.5,
+          x + inset, y + height - flagIndent - inset * 0.5,
+        ];
+        frame.lineStyle(1, accentGold, 0.45 * bgAlpha);
+        frame.drawPolygon(insetPolygon);
+        parentContainer.addChild(frame);
 
-        const gradientShade = new PIXI.Graphics();
-        const gradientSteps = 18;
-        const headerHeight = 104;
-        const footerHeight = 96;
-        for (let step = 0; step < gradientSteps; step += 1) {
-          const progress = step / (gradientSteps - 1);
-          const headerAlpha = 0.92 * Math.pow(1 - progress, 1.55);
-          const footerAlpha = 0.74 * Math.pow(progress, 1.45);
-          gradientShade.beginFill(0xf7f4ed, headerAlpha);
-          gradientShade.drawRect(
-            x + 1,
-            y + (headerHeight / gradientSteps) * step,
-            width - 2,
-            headerHeight / gradientSteps + 1,
-          );
-          gradientShade.endFill();
-          if (footerFade) {
-            gradientShade.beginFill(0x17150f, footerAlpha);
-            gradientShade.drawRect(
-              x + 1,
-              y + height - footerHeight + (footerHeight / gradientSteps) * step,
-              width - 2,
-              footerHeight / gradientSteps + 1,
-            );
-            gradientShade.endFill();
-          }
+        const image = new PIXI.Sprite(texture);
+        image.anchor.set(0.5);
+        image.position.set(x + width / 2, y + height / 2 - 5);
+
+        if (texture && texture.width > 0 && texture.height > 0) {
+          const maxW = width * 1.25 * scaleMultiplier;
+          const maxH = (height - 120) * scaleMultiplier;
+          const scale = Math.min(maxW / texture.width, maxH / texture.height);
+          image.scale.set(scale);
         }
-        cardSurface.addChild(gradientShade);
+
+        image.alpha = bgAlpha;
+
+        parentContainer.addChild(image);
         return image;
       };
 
-      const visitfootballCardImage = addPortraitImage(
-        resources.projectVisitfootball || PIXI.Texture.WHITE,
-        27,
+      const visitfootballCardImage = addFlagCard(
+        resources.menuVisitFootball || PIXI.Texture.WHITE,
+        card0X,
         portraitY,
         portraitWidth,
         portraitHeight,
+        0x0052cc,
+        1,
+        0x003ba8,
+        0.78,
+        card0Group,
       );
 
       const featureEyebrow = new PIXI.Text("PRIMARY CASE STUDY", {
@@ -357,19 +375,19 @@
         letterSpacing: 2,
       });
       featureEyebrow.anchor.set(0.5, 0);
-      featureEyebrow.position.set(162, 54);
-      cardSurface.addChild(featureEyebrow);
+      featureEyebrow.position.set(card0Center, 38);
+      card0Group.addChild(featureEyebrow);
 
       const featureTitle = new PIXI.Text("VisitFootball", {
-        fill: 0x17150f,
+        fill: 0xffffff,
         fontFamily: "Cormorant Garamond, serif",
         fontSize: 38,
         fontWeight: "600",
         letterSpacing: -1,
       });
       featureTitle.anchor.set(0.5, 0);
-      featureTitle.position.set(162, 73);
-      cardSurface.addChild(featureTitle);
+      featureTitle.position.set(card0Center, 57);
+      card0Group.addChild(featureTitle);
 
       const footerLabelStyle = {
         fill: 0xffffff,
@@ -381,60 +399,72 @@
 
       const featureCta = new PIXI.Text("VIEW CASE STUDY", footerLabelStyle);
       featureCta.anchor.set(0.5);
-      featureCta.position.set(162, 466);
-      cardSurface.addChild(featureCta);
+      featureCta.position.set(card0Center, 380);
+      card0Group.addChild(featureCta);
 
-      const afusCardImage = addPortraitImage(
-        resources.projectAfus || PIXI.Texture.WHITE,
-        315,
+      const afusCardImage = addFlagCard(
+        resources.menuAfus || PIXI.Texture.WHITE,
+        card1X,
         portraitY,
         portraitWidth,
         portraitHeight,
+        0xc69401,
+        0.45,
+        0x8c6200,
+        0.78,
+        card1Group,
       );
 
-      const afusEyebrow = new PIXI.Text("COMING SOON", footerLabelStyle);
+      const afusEyebrow = new PIXI.Text("COMING SOON", {
+        ...footerLabelStyle,
+        fill: 0xf4efe4,
+      });
       afusEyebrow.anchor.set(0.5);
-      afusEyebrow.position.set(450, 466);
+      afusEyebrow.position.set(card1Center, 380);
       afusEyebrow.alpha = 0.45;
-      cardSurface.addChild(afusEyebrow);
+      card1Group.addChild(afusEyebrow);
 
       const afusTitle = new PIXI.Text("Afus", {
-        fill: 0x17150f,
+        fill: 0xffffff,
         fontFamily: "Cormorant Garamond, serif",
         fontSize: 38,
         fontWeight: "600",
       });
       afusTitle.anchor.set(0.5, 0);
-      afusTitle.position.set(450, 60);
+      afusTitle.position.set(card1Center, 48);
       afusTitle.alpha = 0.45;
-      cardSurface.addChild(afusTitle);
+      card1Group.addChild(afusTitle);
 
-      const archiveCardImage = addPortraitImage(
-        resources.projectArchive || PIXI.Texture.WHITE,
-        603,
+      const archiveCardImage = addFlagCard(
+        resources.menuPhilosophy || PIXI.Texture.WHITE,
+        card2X,
         portraitY,
         portraitWidth,
         portraitHeight,
-        { footerFade: false },
+        0x8e1b1b,
+        1,
+        0x5a1010,
+        1.0,
+        card2Group,
       );
 
       const archiveEyebrow = new PIXI.Text("SELECTED WORK", {
         ...footerLabelStyle,
-        fill: accentInk,
+        fill: accentGold,
       });
       archiveEyebrow.anchor.set(0.5);
-      archiveEyebrow.position.set(738, 466);
-      cardSurface.addChild(archiveEyebrow);
+      archiveEyebrow.position.set(card2Center, 380);
+      card2Group.addChild(archiveEyebrow);
 
       const archiveTitle = new PIXI.Text("The Archive", {
-        fill: 0x17150f,
+        fill: 0xffffff,
         fontFamily: "Cormorant Garamond, serif",
         fontSize: 36,
         fontWeight: "600",
       });
       archiveTitle.anchor.set(0.5, 0);
-      archiveTitle.position.set(738, 60);
-      cardSurface.addChild(archiveTitle);
+      archiveTitle.position.set(card2Center, 48);
+      card2Group.addChild(archiveTitle);
 
       const constructionLines = new PIXI.Graphics();
       constructionLines.lineStyle(1, accentGold, 0.18);
@@ -443,12 +473,9 @@
       constructionLines.lineTo(900, 260);
       cardSurface.addChild(constructionLines);
 
-      const hoverBgGraphic = new PIXI.Graphics();
-      cardSurface.addChild(hoverBgGraphic);
-
       const projectImageStates = [
         { index: 2, sprite: visitfootballCardImage, amount: 1, fixedAlpha: 1 },
-        { index: 1, sprite: afusCardImage, amount: 0, fixedAlpha: 0.38 },
+        { index: 1, sprite: afusCardImage, amount: 0, fixedAlpha: 0.45 },
         { index: -1, sprite: archiveCardImage, amount: 1, fixedAlpha: 1 },
       ];
       let projectColorAnimationFrame = null;
@@ -472,17 +499,7 @@
 
           projectImageStates.forEach((item, index) => {
             item.amount = starts[index] + (targets[index] - starts[index]) * eased;
-            if (item.index === 2) {
-              item.sprite.filters = [];
-            } else {
-              const colorFilter = new PIXI.filters.ColorMatrixFilter();
-              if (item.index === -1) {
-                colorFilter.sepia(false);
-              } else {
-                colorFilter.saturate(-1, false);
-              }
-              item.sprite.filters = [colorFilter];
-            }
+            item.sprite.filters = [];
             item.sprite.alpha = item.fixedAlpha;
           });
           app.renderer.render(cardSurface, { renderTexture: cardTexture });
@@ -498,6 +515,52 @@
         projectColorAnimationFrame = requestAnimationFrame(renderColorFrame);
       };
 
+      const cardGroups = [
+        { index: 2, group: card0Group, startAlpha: 1.0, targetAlpha: 1.0 },
+        { index: 1, group: card1Group, startAlpha: 1.0, targetAlpha: 1.0 },
+        { index: -1, group: card2Group, startAlpha: 1.0, targetAlpha: 1.0 },
+      ];
+      let hoverOpacityAnimationFrame = null;
+
+      const applyCardHoverOpacity = (hoveredIndex, immediate = false) => {
+        if (hoverOpacityAnimationFrame) {
+          cancelAnimationFrame(hoverOpacityAnimationFrame);
+          hoverOpacityAnimationFrame = null;
+        }
+
+        const startedAt = performance.now();
+        const duration = immediate ? 0 : 250;
+
+        cardGroups.forEach((item) => {
+          item.startAlpha = item.group.alpha;
+          if (hoveredIndex === null) {
+            item.targetAlpha = 1.0;
+          } else {
+            item.targetAlpha = item.index === hoveredIndex ? 1.0 : 0.2;
+          }
+        });
+
+        const renderHoverOpacityFrame = (now) => {
+          const raw = duration === 0 ? 1 : Math.min(1, (now - startedAt) / duration);
+          const eased = 1 - Math.pow(1 - raw, 3);
+
+          cardGroups.forEach((item) => {
+            item.group.alpha =
+              item.startAlpha + (item.targetAlpha - item.startAlpha) * eased;
+          });
+          app.renderer.render(cardSurface, { renderTexture: cardTexture });
+
+          if (raw < 1) {
+            hoverOpacityAnimationFrame =
+              requestAnimationFrame(renderHoverOpacityFrame);
+          } else {
+            hoverOpacityAnimationFrame = null;
+          }
+        };
+
+        hoverOpacityAnimationFrame = requestAnimationFrame(renderHoverOpacityFrame);
+      };
+
       const cardTexture = PIXI.RenderTexture.create({
         width: cardWidth,
         height: cardHeight,
@@ -511,17 +574,7 @@
         if (currentCardHoverIndex === index) return;
         currentCardHoverIndex = index;
         applyProjectColorState(index ?? 2);
-        hoverBgGraphic.clear();
-        if (index === 2) {
-          hoverBgGraphic.beginFill(0xffffff, 0.12);
-          hoverBgGraphic.drawRect(27, portraitY, portraitWidth, portraitHeight);
-          hoverBgGraphic.endFill();
-        } else if (index === -1) {
-          hoverBgGraphic.beginFill(0xffffff, 0.18);
-          hoverBgGraphic.drawRect(603, portraitY, portraitWidth, portraitHeight);
-          hoverBgGraphic.endFill();
-        }
-        app.renderer.render(cardSurface, { renderTexture: cardTexture });
+        applyCardHoverOpacity(index);
       };
 
       // A perspective-correct quad. A regular SimplePlane interpolates UVs
@@ -576,21 +629,27 @@
           varying vec3 vProjectiveUv;
           uniform sampler2D uSampler;
           uniform float uAlpha;
+          uniform float uDarkness;
 
           void main(void) {
             vec2 uv = vProjectiveUv.xy / vProjectiveUv.z;
-            gl_FragColor = texture2D(uSampler, uv) * uAlpha;
+            vec4 tex = texture2D(uSampler, uv);
+            gl_FragColor = vec4(tex.rgb * uDarkness, tex.a) * uAlpha;
           }
         `,
         {
           uSampler: cardTexture,
           uAlpha: 0,
+          uDarkness: 1.0,
         },
       );
 
       const conquestsCard = new PIXI.Mesh(cardGeometry, cardShader);
       conquestsCard.visible = false;
       conquestsCard.eventMode = "none";
+      const conquestsCardBlurFilter = new PIXI.BlurFilter();
+      conquestsCardBlurFilter.blur = 0;
+      conquestsCard.filters = [conquestsCardBlurFilter];
 
       const cardVertices = cardGeometry.getBuffer("aVertexPosition");
       const cardProjectiveQ = cardGeometry.getBuffer("aProjectiveQ");
@@ -609,6 +668,10 @@
       const conquestsTitleTransform = { x: 0, y: 0, scale: 1 };
       let conquestsAvatarScale = 1;
       let conquestsCardExpandProgress = 0;
+      let conquestsCardOpacity = 0;
+      let currentConquestActive = 0;
+      let targetArtisanHoverProgress = 0;
+      let currentArtisanHoverProgress = 0;
 
       const cross2d = (ax, ay, bx, by) => ax * by - ay * bx;
 
@@ -652,7 +715,11 @@
       };
 
       const updateCardVertices = () => {
-        const perspectiveAmount = 1 - conquestsCardExpandProgress;
+        const isMobileScreen = window.innerWidth < 1024;
+        const mobilePan = window.avatarController?.mobileViewportPan ?? 0;
+        const isMobileConquests = isMobileScreen && Math.abs(mobilePan) > 100;
+        const perspectiveAmount = isMobileConquests ? 0 : 1 - conquestsCardExpandProgress;
+
         cardVertices.data[0] =
           baseCardVertices[0] + cardCornerOffsets.tl.x * perspectiveAmount;
         cardVertices.data[1] =
@@ -698,7 +765,11 @@
               (a.x - c.x) * (y - c.y)) /
             denominator;
           const wc = 1 - wa - wb;
-          const epsilon = -0.0001;
+          // Only accept points inside the two triangles used by the mesh.
+          // A generous negative tolerance makes barycentric coordinates
+          // extrapolate far beyond the visible card and turns unrelated canvas
+          // clicks into project selections.
+          const epsilon = -0.05;
           if (wa < epsilon || wb < epsilon || wc < epsilon) return null;
 
           const projectiveWeight = wa * a.q + wb * b.q + wc * c.q;
@@ -715,8 +786,6 @@
           };
         };
 
-        // The mesh indices are [TL, TR, BL] and [TR, BR, BL]. Matching those
-        // exact triangles keeps pointer UVs identical to the rendered card.
         return (
           sampleTriangle(vertices[0], vertices[1], vertices[2]) ||
           sampleTriangle(vertices[1], vertices[3], vertices[2]) || {
@@ -731,31 +800,29 @@
         const cardX = unwarped.x;
         const cardY = unwarped.y;
 
-        const insideCard = (x, height = portraitHeight) =>
-          cardX >= x &&
-          cardX <= x + portraitWidth &&
-          cardY >= portraitY &&
-          cardY <= portraitY + height;
+        const isInsideCard = (x, leftTol = 0, rightTol = 0) => {
+          const localY = cardY - portraitY;
+          if (localY < 0 || localY > portraitHeight) return false;
 
-        if (insideCard(27)) return 2;
-        if (insideCard(315)) return null;
-        if (insideCard(603)) return -1;
-        return null;
-      };
+          const minX = x - leftTol;
+          const maxX = x + portraitWidth + rightTol;
 
-      const getConquestTargetFromGlobal = (global) => {
-        const bounds = conquestsCard.getBounds();
-        if (!bounds.width || !bounds.height) return null;
-        const normalizedX = (global.x - bounds.x) / bounds.width;
-        const normalizedY = (global.y - bounds.y) / bounds.height;
+          if (localY <= portraitHeight - flagIndent) {
+            return cardX >= minX && cardX <= maxX;
+          }
 
-        // Use the visible screen-space columns. This deliberately ignores the
-        // internal UV warp: the right-hand card must always resolve to Archive
-        // wherever the monitor or its corner controls are positioned.
-        if (normalizedY < 0.05 || normalizedY > 0.96) return null;
-        if (normalizedX >= 0.02 && normalizedX <= 0.34) return 2;
-        if (normalizedX >= 0.36 && normalizedX <= 0.66) return null;
-        if (normalizedX >= 0.68 && normalizedX <= 0.99) return -1;
+          const tipProgress =
+            (localY - (portraitHeight - flagIndent)) / flagIndent;
+          const inset = (portraitWidth / 2) * tipProgress;
+          return (
+            cardX >= minX + inset &&
+            cardX <= maxX - inset
+          );
+        };
+
+        if (isInsideCard(card0X, 35, 15)) return 2;
+        if (isInsideCard(card1X, 15, 15)) return 1;
+        if (isInsideCard(card2X, 15, 35)) return -1;
         return null;
       };
 
@@ -766,15 +833,14 @@
         }
         const canvasRect = app.view.getBoundingClientRect();
         if (!canvasRect.width || !canvasRect.height) return null;
-        const rendererPoint = {
-          x:
-            ((clientX - canvasRect.left) / canvasRect.width) *
-            app.screen.width,
-          y:
-            ((clientY - canvasRect.top) / canvasRect.height) *
-            app.screen.height,
-        };
-        return getConquestTargetFromGlobal(rendererPoint);
+
+        const screenPoint = new PIXI.Point(
+          ((clientX - canvasRect.left) / canvasRect.width) * app.screen.width,
+          ((clientY - canvasRect.top) / canvasRect.height) * app.screen.height,
+        );
+
+        const localPoint = conquestsCard.toLocal(screenPoint);
+        return getConquestTarget(localPoint);
       };
 
       const handleConquestPointerMove = (event) => {
@@ -1124,6 +1190,9 @@
         mobileViewportPan: 0,
         mobileArtisanFocus: 0,
         conquestsCompositionProgress: 0,
+        setArtisanHovered: function (hovered) {
+          targetArtisanHoverProgress = hovered ? 1 : 0;
+        },
         updateDiveProgress: function (progress) {
           this.diveProgress = Math.max(0, Math.min(1, progress));
         },
@@ -1177,9 +1246,8 @@
           parallaxFactor = Math.max(0, Math.min(1, factor));
         },
         updateConquestsCardOpacity: function (opacity) {
-          const nextOpacity = Math.max(0, Math.min(1, opacity));
-          cardShader.uniforms.uAlpha = nextOpacity;
-          conquestsCard.visible = nextOpacity > 0.001;
+          conquestsCardOpacity = Math.max(0, Math.min(1, Number(opacity) || 0));
+          conquestsCard.visible = conquestsCardOpacity > 0.001;
         },
         updateConquestsCompositionProgress: function (progress) {
           this.conquestsCompositionProgress = Math.max(
@@ -1766,6 +1834,10 @@
           avatarContainer.x + bodyBaseX * avatarScale,
           avatarContainer.y + (bodyBaseY - 70) * avatarScale,
         );
+        currentArtisanHoverProgress +=
+          (targetArtisanHoverProgress - currentArtisanHoverProgress) * Math.min(1, delta * 0.08);
+
+        const activeCharDarkness = currentConquestActive * (1 - currentArtisanHoverProgress);
         diveBlurFilter.blur = p * 20 + q * 20;
 
         // Apply environment parallax globally
@@ -1845,8 +1917,26 @@
           pc.texture.width * currentConfig.pcScale * monitorScale;
         const scaledPcH =
           pc.texture.height * currentConfig.pcScale * monitorScale;
+
+        // Keep monitor glued to left edge of screen on Scene 2 (Conquests)
+        const canvasAspect = 2560 / 1440;
+        const windowAspect = window.innerWidth / window.innerHeight;
+        const visibleWidthCanvas =
+          windowAspect < canvasAspect ? 1440 * windowAspect : 2560;
+        const currentFinalScale =
+          Math.max(2560 / 1100, 1440 / 800) * (currentConfig.scale || 1);
+        const screenLeftInContainer =
+          -visibleWidthCanvas / (2 * currentFinalScale);
+
+        const leftMargin = 50; // Margin from left edge to position monitor on Scene 2
+        const focalXGlued = screenLeftInContainer + leftMargin + scaledPcW / 2;
+
+        const effectiveFocalX =
+          currentFocalX * (1 - conquestsOffsetProgress) +
+          focalXGlued * conquestsOffsetProgress;
+
         pc.position.set(
-          currentFocalX - scaledPcW / 2,
+          effectiveFocalX - scaledPcW / 2,
           currentFocalY - scaledPcH / 2,
         );
 
@@ -1864,7 +1954,7 @@
         const titleMonitorW = pc.texture.width * titleMonitorScale;
         const titleMonitorH = pc.texture.height * titleMonitorScale;
         conquestsBackdropTitle.position.set(
-          pcBaseX +
+          effectiveFocalX +
             250 -
             titleMonitorW / 2 -
             80 * titleMonitorScale +
@@ -1924,6 +2014,12 @@
           normalCardScaleY + (targetCardScaleY - normalCardScaleY) * expand,
         );
 
+        const screenHoverDarkness = 1 - currentArtisanHoverProgress * 0.75;
+        const screenHoverBlur = 0;
+        cardShader.uniforms.uAlpha = conquestsCardOpacity;
+        cardShader.uniforms.uDarkness = screenHoverDarkness;
+        conquestsCardBlurFilter.blur = screenHoverBlur;
+
         const pcAlphaFromP = p > 0.8 ? Math.max(0, 1 - (p - 0.8) * 5) : 1;
         const pcAlphaFromExpand = Math.max(0, 1 - expand);
         pc.alpha = Math.min(pcAlphaFromP, pcAlphaFromExpand);
@@ -1932,7 +2028,7 @@
         const deskStartX = deskBaseX + deskPx;
         const deskStartY = deskBaseY + deskPy;
         desk.position.set(
-          currentFocalX + (deskStartX - focalX) * monitorScale,
+          effectiveFocalX + (deskStartX - focalX) * monitorScale,
           currentFocalY + (deskStartY - focalY) * monitorScale,
         );
 
@@ -1974,6 +2070,28 @@
         } else {
           plan.alpha = 1;
         }
+
+        // Darken character and plan ONLY when viewing the Conquests 3-card monitor board.
+        // On "THE ARTISAN" screen, intro scene, or detail views, targetConquestActive is 0, smoothly restoring 100% brightness.
+        const targetConquestActive =
+          conquestsProgress *
+          Math.max(0, 1 - conquestsCardExpandProgress) *
+          Math.max(0, 1 - q * 1.5) *
+          (conquestsCard.visible ? 1 : 0);
+
+        currentConquestActive +=
+          (targetConquestActive - currentConquestActive) * Math.min(1, delta * 0.08);
+
+        const charBrightness = Math.round(255 - activeCharDarkness * 47);
+        const charTint = (charBrightness << 16) | (charBrightness << 8) | charBrightness;
+        plane.tint = charTint;
+        head.tint = charTint;
+        hand.tint = charTint;
+
+        // Keep plan darkened as requested by user
+        const planBrightness = Math.round(255 - currentConquestActive * 170);
+        const planTint = (planBrightness << 16) | (planBrightness << 8) | planBrightness;
+        plan.tint = planTint;
 
         // Apply body parallax globally
         // The plane draws from the top-left, so we offset by half the scaled dimensions to make config.bodyX/Y the exact center

@@ -74,7 +74,7 @@ function QuoteBanner({ children, long = false, full = false, plain = false }: { 
     <div className={`mt-12 flex w-full items-start gap-5 border border-[#d8d0bc] bg-[#ebe7dc] p-5 shadow-sm md:mt-16 md:gap-8 md:p-8 ${full ? 'max-w-none' : 'max-w-[860px]'}`}>
       <div className="relative shrink-0">
         <div className="h-16 w-16 overflow-hidden bg-[#d98f5e] md:h-20 md:w-20">
-          <img src="/assets/read.png" alt="Yazid Talbi" className="h-full w-full object-cover object-top" />
+          <img loading="lazy" decoding="async" src="/assets/read.webp" alt="Yazid Talbi" className="h-full w-full object-cover object-top" />
         </div>
         <span className="absolute left-full top-1/2 h-0 w-0 -translate-y-1/2 border-y-[7px] border-l-[10px] border-y-transparent border-l-[#d98f5e]" />
       </div>
@@ -184,10 +184,10 @@ export default function VisitFootballCaseStudy() {
   ];
   const quoteSteps = ['Match details', 'Flight', 'Hotel', 'Contact information'];
   const quoteImages = [
-    '/projects/artisan/vf/quote/MATCH%20DETAILS.png',
-    '/projects/artisan/vf/quote/flight.png',
-    '/projects/artisan/vf/quote/hotel.png',
-    '/projects/artisan/vf/quote/contact%20info.png',
+    '/projects/artisan/vf/quote/MATCH%20DETAILS.webp',
+    '/projects/artisan/vf/quote/flight.webp',
+    '/projects/artisan/vf/quote/hotel.webp',
+    '/projects/artisan/vf/quote/contact%20info.webp',
   ];
   const agentViews = [
     { name: 'Matches', src: '/projects/artisan/vf/strapi%20agent/Group%201109%20(2).png' },
@@ -298,9 +298,9 @@ export default function VisitFootballCaseStudy() {
           </QuoteBanner>
           <div className="relative mt-16 overflow-hidden md:mt-24">
             <div className="h-[430px] overflow-hidden border border-black/10 md:h-[520px]">
-              <img src="/projects/artisan/vf/Image placeholder Original website.jpg" alt="Original VisitFootball homepage" className="h-full w-full object-cover object-top saturate-[.28] sepia-[.32]" />
+              <img loading="lazy" decoding="async" src="/projects/artisan/vf/Image placeholder Original website.webp" alt="Original VisitFootball homepage" className="h-full w-full object-cover object-top saturate-[.28] sepia-[.32]" />
             </div>
-            <button onClick={() => setFullscreenImage({ number: 1, title: 'Original website, complete page', src: '/projects/artisan/vf/Image placeholder Original website.jpg' })} className="absolute bottom-5 right-5 rounded-full border border-white/20 bg-black/65 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black">View complete page ↗</button>
+            <button onClick={() => setFullscreenImage({ number: 1, title: 'Original website, complete page', src: '/projects/artisan/vf/Image placeholder Original website.webp' })} className="absolute bottom-5 right-5 rounded-full border border-white/20 bg-black/65 px-4 py-2 text-xs text-white backdrop-blur transition hover:bg-black">View complete page ↗</button>
           </div>
           <p className="mt-8 max-w-3xl text-base leading-relaxed text-[#111820] md:text-lg">The legacy experience gave competing messages and actions almost equal visual weight, making it difficult to understand what mattered first. Patterns shifted between pages, while the restrained visual language did little to communicate the emotion of travelling for a match. Ticket purchasing, travel planning and support also felt like separate journeys rather than parts of one service. On mobile, those problems compounded: dense content, inconsistent cues and long pages made the experience especially difficult to scan.</p>
           <div ref={timelineRef} className="relative z-20 -mx-6 mt-14 w-[calc(100%+3rem)] overflow-hidden bg-[#e8e3d6] px-6 py-14 md:-mx-12 md:mt-20 md:w-[calc(100%+6rem)] md:px-12 md:py-20 xl:w-[calc(100%+26rem)]">
@@ -346,11 +346,11 @@ export default function VisitFootballCaseStudy() {
           <SectionIntro eyebrow="٤ / The Direction" title="Two homepage directions." text="I explored two approaches to balance football emotion with purchasing clarity. One prioritised product discovery and credibility; the other used a campaign-led hero and stronger commercial entry points." />
           <div className="mt-14 grid gap-6 md:grid-cols-2">
             <div>
-              <img src="/projects/artisan/vf/Direction A - discovery-led.jpg" alt="VisitFootball homepage direction A, discovery-led" className="block h-auto w-full border border-black/10" />
+              <img loading="lazy" decoding="async" src="/projects/artisan/vf/Direction A - discovery-led.webp" alt="VisitFootball homepage direction A, discovery-led" className="block h-auto w-full border border-black/10" />
               <div className="mt-4 flex flex-wrap gap-2">{['Search prominence', 'Trust signals', 'Match density'].map((item) => <span key={item} className="border border-black/10 px-3 py-1.5 text-xs text-[#111820]/60">{item}</span>)}</div>
             </div>
             <div>
-              <img src="/projects/artisan/vf/Direction B - campaign-led.jpg" alt="VisitFootball homepage direction B, campaign-led" className="block h-auto w-full border border-black/10" />
+              <img loading="lazy" decoding="async" src="/projects/artisan/vf/Direction B - campaign-led.webp" alt="VisitFootball homepage direction B, campaign-led" className="block h-auto w-full border border-black/10" />
               <div className="mt-4 flex flex-wrap gap-2">{['Emotional imagery', 'Commercial entry', 'Mobile hierarchy'].map((item) => <span key={item} className="border border-black/10 px-3 py-1.5 text-xs text-[#111820]/60">{item}</span>)}</div>
             </div>
           </div>
@@ -374,7 +374,7 @@ export default function VisitFootballCaseStudy() {
               </div>
               <figure>
                 <div className="overflow-hidden border border-black/10 bg-[#3c3c3c]">
-                  <img src="/projects/artisan/vf/components2.png" alt="Interactive VisitFootball banner and search component prototype in Figma" className="block h-auto w-full" />
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/components2.webp" alt="Interactive VisitFootball banner and search component prototype in Figma" className="block h-auto w-full" />
                 </div>
                 <figcaption className="mt-3 text-sm text-[#111820]/55">Connected component states made the intended interaction visible before development.</figcaption>
               </figure>
@@ -382,13 +382,13 @@ export default function VisitFootballCaseStudy() {
             <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
               <figure>
                 <div className="overflow-hidden border border-black/10 bg-[#3c3c3c]">
-                  <img src="/projects/artisan/vf/components.png" alt="Responsive VisitFootball navigation and footer component variants in Figma" className="block h-auto w-full" />
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/components.webp" alt="Responsive VisitFootball navigation and footer component variants in Figma" className="block h-auto w-full" />
                 </div>
                 <figcaption className="mt-3 text-sm text-[#111820]/55">Navigation and footer variants across desktop and mobile.</figcaption>
               </figure>
               <figure>
                 <div className="overflow-hidden border border-black/10 bg-[#3c3c3c]">
-                  <img src="/projects/artisan/vf/designsystem.png" alt="VisitFootball brand colours and Tailwind-aligned colour classes in Figma" className="block h-auto w-full" />
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/designsystem.webp" alt="VisitFootball brand colours and Tailwind-aligned colour classes in Figma" className="block h-auto w-full" />
                 </div>
                 <figcaption className="mt-3 text-sm text-[#111820]/55">Brand tokens extended with implementation-ready colour classes.</figcaption>
               </figure>
@@ -404,11 +404,11 @@ export default function VisitFootballCaseStudy() {
           <SectionIntro eyebrow="٥ / The System" title="Making discover clubs and matches clearer." text="I began with a paper sketch to establish the relationship between competition selection, club navigation and available fixtures before translating the structure into the final interface." />
           <div className="mt-14 grid gap-8 md:grid-cols-2">
             <figure>
-              <img src="/projects/artisan/vf/Paper%20navigation%20sketch.jpg" alt="Paper sketch exploring competition, club and match navigation" className="block h-auto w-full border border-black/10" />
+              <img loading="lazy" decoding="async" src="/projects/artisan/vf/Paper%20navigation%20sketch.webp" alt="Paper sketch exploring competition, club and match navigation" className="block h-auto w-full border border-black/10" />
               <figcaption className="mt-3 text-base text-[#111820]">Paper navigation sketch</figcaption>
             </figure>
             <figure>
-              <img src="/projects/artisan/vf/Final%20club%20navigation.jpg" alt="Final VisitFootball club and match navigation interface" className="block h-auto w-full border border-black/10" />
+              <img loading="lazy" decoding="async" src="/projects/artisan/vf/Final%20club%20navigation.webp" alt="Final VisitFootball club and match navigation interface" className="block h-auto w-full border border-black/10" />
               <figcaption className="mt-3 text-base text-[#111820]">Final club navigation</figcaption>
             </figure>
           </div>
@@ -437,8 +437,7 @@ export default function VisitFootballCaseStudy() {
             </div>
             <div className="bg-[#e8e3d6]">
               <div className="flex h-[calc(100svh-12rem)] min-h-[420px] items-center justify-center">
-                <img
-                  src={ticketView === 'before' ? '/projects/artisan/vf/ticket%20selection%20experience/before.jpg' : '/projects/artisan/vf/ticket%20selection%20experience/after.jpg'}
+                <img loading="lazy" decoding="async" src={ticketView === 'before' ? '/projects/artisan/vf/ticket%20selection%20experience/before.webp' : '/projects/artisan/vf/ticket%20selection%20experience/after.webp'}
                   alt={ticketView === 'before' ? 'Legacy ticket selection experience' : 'Redesigned ticket selection experience'}
                   className="block h-full w-full object-contain"
                 />
@@ -478,13 +477,13 @@ export default function VisitFootballCaseStudy() {
             <figure>
               <figcaption className="mb-4 font-serif text-2xl font-semibold text-[#111820]">Traveller details and persistent summary</figcaption>
               <div className="aspect-[16/10] overflow-hidden bg-[#e8e3d6]">
-                <img src={desktopFlowImages[0]} alt="Desktop checkout crop showing traveller details and the persistent order summary" className="block h-auto w-full" />
+                <img loading="lazy" decoding="async" src={desktopFlowImages[0]} alt="Desktop checkout crop showing traveller details and the persistent order summary" className="block h-auto w-full" />
               </div>
             </figure>
             <figure>
               <figcaption className="mb-4 font-serif text-2xl font-semibold text-[#111820]">Payment methods and order context</figcaption>
               <div className="aspect-[16/10] overflow-hidden bg-[#e8e3d6]">
-                <img src={desktopFlowImages[1]} alt="Desktop checkout crop showing payment methods and the persistent order summary" className="block h-auto w-full" />
+                <img loading="lazy" decoding="async" src={desktopFlowImages[1]} alt="Desktop checkout crop showing payment methods and the persistent order summary" className="block h-auto w-full" />
               </div>
             </figure>
           </div>
@@ -500,8 +499,7 @@ export default function VisitFootballCaseStudy() {
                 <figure key={screen.name}>
                   <p className="mb-3 text-base font-medium text-[#111820]">{screen.name}</p>
                   <div className="flex h-[680px] items-start justify-center border border-black/10 bg-[#e8e3d6] p-4">
-                    <img
-                      src={screen.src}
+                    <img loading="lazy" decoding="async" src={screen.src}
                       alt={`Mobile checkout: ${screen.name}`}
                       className={`block h-full w-[85%] object-top ${screen.name === 'Payment' ? 'object-contain' : 'object-cover'}`}
                     />
@@ -521,7 +519,7 @@ export default function VisitFootballCaseStudy() {
             <div className="max-w-4xl">
               <p className="mb-3 text-base font-medium text-[#111820]">Establishing the structure</p>
               <div className="overflow-hidden border border-black/10 bg-[#f7f6f2]">
-                <img src="/projects/artisan/vf/VIP/low%20fidelity.png" alt="Low-fidelity desktop exploration for VIP football packages" className="block h-auto w-full grayscale" />
+                <img loading="lazy" decoding="async" src="/projects/artisan/vf/VIP/low%20fidelity.webp" alt="Low-fidelity desktop exploration for VIP football packages" className="block h-auto w-full grayscale" />
               </div>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#111820] md:text-lg">The low-fidelity pass established how hospitality, travel services and package detail could coexist before visual hierarchy and football imagery were introduced.</p>
             </div>
@@ -530,22 +528,22 @@ export default function VisitFootballCaseStudy() {
               <p className="mb-3 text-base font-medium text-[#111820]">Final responsive experience</p>
               <div className="relative hidden min-h-[720px] overflow-hidden border border-black/10 bg-[#e8e3d6] p-8 md:block">
                 <div className="absolute bottom-8 left-8 top-8 w-[79%] overflow-hidden border border-black/10 bg-white">
-                  <img src="/projects/artisan/vf/VIP/desktop.png" alt="Final desktop VIP football packages experience" className="h-full w-full object-cover object-top" />
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/VIP/desktop.webp" alt="Final desktop VIP football packages experience" className="h-full w-full object-cover object-top" />
                 </div>
                 <div className="absolute bottom-0 right-[4%] top-24 w-[24%] overflow-hidden border border-black/10 bg-white shadow-[0_30px_65px_rgba(0,0,0,.25)]">
-                  <img src="/projects/artisan/vf/VIP/mobile.png" alt="Final mobile VIP football packages experience" className="h-full w-full object-cover object-top" />
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/VIP/mobile.webp" alt="Final mobile VIP football packages experience" className="h-full w-full object-cover object-top" />
                 </div>
-                <button onClick={() => setFullscreenImage({ number: 6, title: 'VIP packages, final desktop', src: '/projects/artisan/vf/VIP/desktop.png' })} className="absolute bottom-12 left-12 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View desktop ↗</button>
-                <button onClick={() => setFullscreenImage({ number: 7, title: 'VIP packages, final mobile', src: '/projects/artisan/vf/VIP/mobile.png' })} className="absolute bottom-5 right-[5%] rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View mobile ↗</button>
+                <button onClick={() => setFullscreenImage({ number: 6, title: 'VIP packages, final desktop', src: '/projects/artisan/vf/VIP/desktop.webp' })} className="absolute bottom-12 left-12 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View desktop ↗</button>
+                <button onClick={() => setFullscreenImage({ number: 7, title: 'VIP packages, final mobile', src: '/projects/artisan/vf/VIP/mobile.webp' })} className="absolute bottom-5 right-[5%] rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View mobile ↗</button>
               </div>
               <div className="space-y-5 md:hidden">
                 <div className="relative h-[430px] overflow-hidden border border-black/10 bg-white">
-                  <img src="/projects/artisan/vf/VIP/desktop.png" alt="Final desktop VIP football packages experience" className="h-full w-full object-cover object-top" />
-                  <button onClick={() => setFullscreenImage({ number: 6, title: 'VIP packages, final desktop', src: '/projects/artisan/vf/VIP/desktop.png' })} className="absolute bottom-4 right-4 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View desktop ↗</button>
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/VIP/desktop.webp" alt="Final desktop VIP football packages experience" className="h-full w-full object-cover object-top" />
+                  <button onClick={() => setFullscreenImage({ number: 6, title: 'VIP packages, final desktop', src: '/projects/artisan/vf/VIP/desktop.webp' })} className="absolute bottom-4 right-4 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View desktop ↗</button>
                 </div>
                 <div className="relative mx-auto h-[560px] w-[72%] overflow-hidden border border-black/10 bg-white">
-                  <img src="/projects/artisan/vf/VIP/mobile.png" alt="Final mobile VIP football packages experience" className="h-full w-full object-cover object-top" />
-                  <button onClick={() => setFullscreenImage({ number: 7, title: 'VIP packages, final mobile', src: '/projects/artisan/vf/VIP/mobile.png' })} className="absolute bottom-4 right-4 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View mobile ↗</button>
+                  <img loading="lazy" decoding="async" src="/projects/artisan/vf/VIP/mobile.webp" alt="Final mobile VIP football packages experience" className="h-full w-full object-cover object-top" />
+                  <button onClick={() => setFullscreenImage({ number: 7, title: 'VIP packages, final mobile', src: '/projects/artisan/vf/VIP/mobile.webp' })} className="absolute bottom-4 right-4 rounded-full bg-[#111820] px-4 py-2 text-xs text-white">View mobile ↗</button>
                 </div>
               </div>
             </div>
@@ -561,8 +559,7 @@ export default function VisitFootballCaseStudy() {
               <div ref={quoteDemoRef} className="mt-10">
                 <div className="grid gap-2 sm:grid-cols-4">{quoteSteps.map((step, index) => <button key={step} onClick={() => { setQuoteStep(index); setQuoteAutoplay(false); }} className={`min-h-[104px] border px-4 py-4 text-left text-base font-medium leading-snug transition ${quoteStep === index ? 'border-[#111820] bg-[#111820] text-white' : 'border-black/30 text-[#111820]'}`}><span className="mb-4 block text-lg">{easternDigits(index + 1)}</span>{step}</button>)}</div>
                 <div className="mt-3 flex min-h-[440px] items-start justify-center border border-black/10 bg-[#e8e3d6] p-5 md:min-h-[560px] md:p-8">
-                  <img
-                    src={quoteImages[quoteStep]}
+                  <img loading="lazy" decoding="async" src={quoteImages[quoteStep]}
                     alt={`Quote request flow: ${quoteSteps[quoteStep]}`}
                     className="block h-auto max-h-[680px] max-w-full object-contain"
                   />
@@ -581,7 +578,7 @@ export default function VisitFootballCaseStudy() {
             <span className="inline-flex rounded-full border border-[#111820]/30 px-4 py-2 text-sm font-medium text-[#111820]">Strapi UI design system</span>
           </div>
           <div className="mt-14 overflow-hidden border border-black/10 bg-[#f7f6f2] p-4 md:p-8">
-            <img src="/projects/artisan/vf/strapi1.png" alt="Strapi quote requests overview" className="block h-auto w-full" />
+            <img loading="lazy" decoding="async" src="/projects/artisan/vf/strapi1.webp" alt="Strapi quote requests overview" className="block h-auto w-full" />
           </div>
           <Narrative>
             <p>Each request became a working case for an agent. The overview showed its status, ownership, selected matches and number of travellers. Inside the request, the agent could use the customer’s original choices as a starting point, then construct an offer across four parts: matches, flights, accommodation and optional extras. This kept the customer request and the commercial response connected instead of forcing the team to rebuild the context across separate tools.</p>
@@ -614,8 +611,7 @@ export default function VisitFootballCaseStudy() {
                   ))}
               </div>
               <div className="flex min-h-[360px] items-start justify-center border border-black/10 bg-[#f7f6f2] p-4 md:min-h-[520px] md:p-8">
-                  <img
-                    src={agentViews[agentView].src}
+                  <img loading="lazy" decoding="async" src={agentViews[agentView].src}
                     alt={`Strapi agent ${agentViews[agentView].name.toLowerCase()} quote component`}
                     className="block h-auto max-h-[760px] max-w-full object-contain md:max-h-[900px]"
                   />
@@ -663,15 +659,11 @@ export default function VisitFootballCaseStudy() {
                   </div>
                 </div>
                 <div data-parallax-content className="pointer-events-none absolute -bottom-7 -top-7 right-0 z-10 flex w-full items-end justify-end overflow-hidden will-change-transform md:w-[65%]">
-                  <img src="/assets/bird-hd.png" alt="Pigeon Carrier" className="h-auto w-full max-w-[645px] translate-x-[5%] object-cover object-right-bottom xl:max-w-[815px]" />
+                  <img loading="lazy" decoding="async" src="/assets/bird-hd.webp" alt="Pigeon Carrier" className="h-auto w-full max-w-[645px] translate-x-[5%] object-cover object-right-bottom xl:max-w-[815px]" />
                 </div>
             </div>
           </div>
-          <a href="/#exhibition-section" className="group relative z-30 -mx-6 flex w-[calc(100%+3rem)] items-center justify-between bg-[#111820] px-6 py-5 text-[#f5f0e5] transition-colors hover:bg-black md:-mx-12 md:w-[calc(100%+6rem)] md:px-12 md:py-6 xl:w-[calc(100%+26rem)]">
-            <span className="text-base font-semibold md:text-lg">Return to the Conquests</span>
-            <span className="text-2xl transition-transform group-hover:-translate-x-2" aria-hidden="true">←</span>
-          </a>
-      </section>
+       </section>
 
       </div>
 
@@ -680,7 +672,7 @@ export default function VisitFootballCaseStudy() {
           <button onClick={() => setFullscreenImage(null)} className="absolute right-6 top-6 z-10 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111820]">Close ×</button>
           <div className="h-full overflow-y-auto pt-16">
             {fullscreenImage.src ? (
-              <img src={fullscreenImage.src} alt={fullscreenImage.title} className="mx-auto block h-auto w-full max-w-6xl" />
+              <img loading="lazy" decoding="async" src={fullscreenImage.src} alt={fullscreenImage.title} className="mx-auto block h-auto w-full max-w-6xl" />
             ) : (
               <Placeholder number={fullscreenImage.number} title={fullscreenImage.title} tone="light" className="mx-auto min-h-[1200px] max-w-6xl" />
             )}
@@ -692,7 +684,7 @@ export default function VisitFootballCaseStudy() {
         @keyframes vfFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
         @keyframes vfArrow { 0%,100% { transform: translateX(0) } 50% { transform: translateX(8px) } }
         @keyframes vfContactStrip { from { background-position-x: 0 } to { background-position-x: 400px } }
-        .vf-contact-strip { background-image: url('/assets/strip.png'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0 center; animation: vfContactStrip 18s linear infinite; }
+        .vf-contact-strip { background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0 center; animation: vfContactStrip 18s linear infinite; }
         .vf-case input[type="range"] { appearance: none; -webkit-appearance: none; }
         @media (prefers-reduced-motion: reduce) { .vf-case * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
       `}</style>
