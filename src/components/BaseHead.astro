@@ -7,48 +7,91 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: "website" | "article";
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const siteURL = Astro.site ?? new URL(Astro.url.origin);
+const canonicalURL = new URL(Astro.url.pathname, siteURL);
 
-const { title, description, image = "/blog-placeholder-1.webp" } = Astro.props;
+const {
+  title,
+  description,
+  image = "/og-yazid-talbi.jpg",
+  imageAlt = "Yazid Talbi working in a Renaissance-inspired product design studio",
+  noindex = false,
+  type = "website",
+  structuredData,
+} = Astro.props;
+
+const socialImageURL = new URL(image, siteURL);
+const robots = noindex
+  ? "noindex, nofollow"
+  : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+const defaultStructuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Yazid Talbi — Product Designer",
+    url: siteURL.href,
+    inLanguage: "en",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Yazid Talbi",
+    url: siteURL.href,
+    image: new URL("/vfvfvf.webp", siteURL).href,
+    jobTitle: "Product and UI/UX Designer",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Meknes",
+      addressCountry: "MA",
+    },
+    knowsAbout: [
+      "Product design",
+      "UI/UX design",
+      "Design systems",
+      "Product strategy",
+      "Prototyping",
+    ],
+  },
+];
+const jsonLd = JSON.stringify(structuredData ?? defaultStructuredData).replace(
+  /</g,
+  "\\u003c",
+);
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-character-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#A33B28" />
+<meta name="color-scheme" content="light" />
+<meta name="author" content="Yazid Talbi" />
+<meta name="robots" content={robots} />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Font preloads -->
-<link
-  rel="preload"
-  href="/fonts/atkinson-regular.woff"
-  as="font"
-  type="font/woff"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/atkinson-bold.woff"
-  as="font"
-  type="font/woff"
-  crossorigin
-/>
-
+<!-- Fonts load asynchronously so third-party CSS never blocks first paint. -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-  href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap"
   rel="stylesheet"
-/>
-
-<link href="https://fonts.cdnfonts.com/css/helvetica-neue-5" rel="stylesheet" />
-
-<link
+  media="print"
+  onload="this.media='all'"
+  href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500&display=swap"
+ />
+<noscript>
+  <link
   rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
-/>
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Arabic:wght@400;500&display=swap"
+  />
+</noscript>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
@@ -59,23 +102,25 @@ const { title, description, image = "/blog-placeholder-1.webp" } = Astro.props;
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<!-- <meta property="og:image" content={new URL(image, Astro.url)} /> -->
-<meta
-  property="og:image"
-  content="https://opengraph.b-cdn.net/production/images/27e2631b-9eb0-4e32-918b-2d02246c7f53.jpg?token=XFqwoPlft4DlqoLI-hc8Ln6jVtgzlEzD7UZK3Nyr10c&height=600&width=960&expires=33266046955"
-/>
+<meta property="og:site_name" content="Yazid Talbi — Product Designer" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:image" content={socialImageURL} />
+<meta property="og:image:secure_url" content={socialImageURL} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<!-- <meta property="twitter:image" content={new URL(image, Astro.url)} /> -->
-<meta
-  name="twitter:image"
-  content="https://opengraph.b-cdn.net/production/images/27e2631b-9eb0-4e32-918b-2d02246c7f53.jpg?token=XFqwoPlft4DlqoLI-hc8Ln6jVtgzlEzD7UZK3Nyr10c&height=600&width=960&expires=33266046955"
-/>
+<meta name="twitter:image" content={socialImageURL} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+<script type="application/ld+json" set:html={jsonLd} />

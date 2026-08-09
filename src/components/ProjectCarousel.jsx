@@ -1,6 +1,5 @@
 import React, { useCallback, useRef, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
-import AutoHeight from 'embla-carousel-auto-height'
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 

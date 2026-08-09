@@ -6,6 +6,15 @@ import sitemap from "@astrojs/sitemap";
 
 import vercel from "@astrojs/vercel/serverless";
 
+const excludedSitemapPaths = new Set([
+  "/about/",
+  "/avatar/",
+  "/brother/",
+  "/index2/",
+  "/index_backup/",
+  "/rss.xml",
+]);
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://yazidtalbi.com",
@@ -13,5 +22,18 @@ export default defineConfig({
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),
-  integrations: [tailwind(), react(), mdx(), sitemap()],
+  integrations: [
+    // global.css already includes Tailwind's base, components, and utilities.
+    // Disabling the integration's automatic base stylesheet prevents the
+    // framework CSS from being emitted twice on every route.
+    tailwind({ applyBaseStyles: false }),
+    react(),
+    mdx(),
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return !pathname.startsWith("/blog/") && !excludedSitemapPaths.has(pathname);
+      },
+    }),
+  ],
 });

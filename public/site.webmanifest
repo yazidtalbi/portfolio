@@ -1,0 +1,23 @@
+{
+  "name": "Yazid Talbi — Product Designer",
+  "short_name": "Yazid Talbi",
+  "description": "Independent product and UI/UX designer in Morocco.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#A33B28",
+  "theme_color": "#A33B28",
+  "icons": [
+    {
+      "src": "/favicon-character.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

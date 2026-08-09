@@ -9,11 +9,21 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 <html lang="en">
   <head>
     <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="image"
+      href="/vfvfvf-mobile.webp"
+      type="image/webp"
+      media="(max-width: 1023px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/vfvfvf.webp"
+      type="image/webp"
+      media="(min-width: 1024px)"
+      fetchpriority="high"
     />
     <style is:global>
       body {
@@ -136,6 +146,15 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       body:not(.site-is-loading) #opening-scene-loader-frame {
         transform: scale(1);
       }
+      .opening-scene-poster-layer {
+        opacity: 1;
+        transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @media (min-width: 1024px) {
+        body.avatar-scene-ready .opening-scene-poster-layer {
+          opacity: 0;
+        }
+      }
       .scene-identity-logo {
         opacity: 0;
         clip-path: inset(0 52% 0 52%);
@@ -192,11 +211,100 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         transition-delay: 0.4s;
       }
       .site-loader {
-        --loader-art-width: min(410px, 36vw);
-        --loader-art-height: calc(var(--loader-art-width) / 1.42);
         position: fixed;
         inset: 0;
         z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        padding: clamp(24px, 3vw, 48px);
+        color: #f7f0df;
+        background-color: #8d1e15;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+        clip-path: inset(0 0 0 0);
+        will-change: clip-path, opacity;
+        transition:
+          clip-path 1.15s cubic-bezier(0.76, 0, 0.24, 1),
+          opacity 0.3s ease 0.9s,
+          visibility 0s linear 1.2s;
+      }
+      .site-loader__header,
+      .site-loader__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        font: 700 10px/1 Arial, Helvetica, sans-serif;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .site-loader__header span:last-child,
+      .site-loader__status {
+        opacity: 0.68;
+      }
+      .site-loader__count {
+        display: flex;
+        align-items: flex-end;
+        align-self: center;
+        font-family: "Amiri", Georgia, serif;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        letter-spacing: -0.085em;
+        line-height: 0.72;
+        transform: translateX(-0.025em);
+      }
+      .site-loader__value {
+        font-size: clamp(120px, 29vw, 430px);
+      }
+      .site-loader__symbol {
+        margin: 0 0 0.055em 0.06em;
+        color: #e9b63f;
+        font-size: clamp(36px, 8vw, 118px);
+        letter-spacing: -0.04em;
+      }
+      .site-loader__footer {
+        align-items: flex-end;
+      }
+      .site-loader__status {
+        margin: 0;
+        max-width: min(52vw, 440px);
+        text-align: right;
+      }
+      .site-loader__track {
+        position: relative;
+        width: min(42vw, 620px);
+        height: 2px;
+        overflow: hidden;
+        background: rgba(247, 240, 223, 0.22);
+      }
+      .site-loader__progress {
+        position: absolute;
+        inset: 0;
+        background: #e9b63f;
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        will-change: transform;
+      }
+      .site-loader.is-complete .site-loader__count {
+        transform: translateX(-0.025em) scale(1.025);
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .site-loader.is-unveiling {
+        pointer-events: none;
+        clip-path: inset(0 0 100% 0);
+        opacity: 0.98;
+      }
+      .site-loader.is-finished {
+        visibility: hidden;
+      }
+
+      .site-prelude {
+        --prelude-art-width: min(410px, 36vw);
+        --prelude-art-height: calc(var(--prelude-art-width) / 1.42);
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
         display: grid;
         place-items: center;
         overflow: hidden;
@@ -204,7 +312,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         background: transparent;
         transition: visibility 0s linear 1.4s;
       }
-      .site-loader__veil {
+      .site-prelude__veil {
         position: absolute;
         background-color: #f3f1ec;
         background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
@@ -215,34 +323,34 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           left 1.35s cubic-bezier(0.76, 0, 0.24, 1),
           opacity 0.3s ease;
       }
-      .site-loader__veil--top {
-        inset: 0 0 calc(50% + var(--loader-art-height) / 2);
+      .site-prelude__veil--top {
+        inset: 0 0 calc(50% + var(--prelude-art-height) / 2);
       }
-      .site-loader__veil--bottom {
-        inset: calc(50% + var(--loader-art-height) / 2) 0 0;
+      .site-prelude__veil--bottom {
+        inset: calc(50% + var(--prelude-art-height) / 2) 0 0;
       }
-      .site-loader__veil--left {
-        top: calc(50% - var(--loader-art-height) / 2);
-        right: calc(50% + var(--loader-art-width) / 2);
-        bottom: calc(50% - var(--loader-art-height) / 2);
+      .site-prelude__veil--left {
+        top: calc(50% - var(--prelude-art-height) / 2);
+        right: calc(50% + var(--prelude-art-width) / 2);
+        bottom: calc(50% - var(--prelude-art-height) / 2);
         left: 0;
       }
-      .site-loader__veil--right {
-        top: calc(50% - var(--loader-art-height) / 2);
+      .site-prelude__veil--right {
+        top: calc(50% - var(--prelude-art-height) / 2);
         right: 0;
-        bottom: calc(50% - var(--loader-art-height) / 2);
-        left: calc(50% + var(--loader-art-width) / 2);
+        bottom: calc(50% - var(--prelude-art-height) / 2);
+        left: calc(50% + var(--prelude-art-width) / 2);
       }
-      .site-loader__veil--center {
+      .site-prelude__veil--center {
         left: 50%;
         top: 50%;
-        width: var(--loader-art-width);
-        height: var(--loader-art-height);
+        width: var(--prelude-art-width);
+        height: var(--prelude-art-height);
         transform: translate(-50%, -50%);
         clip-path: inset(0 0 0 0);
         transition: clip-path 1.15s cubic-bezier(0.76, 0, 0.24, 1);
       }
-      .site-loader__composition {
+      .site-prelude__composition {
         position: relative;
         display: flex;
         align-items: center;
@@ -250,11 +358,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         width: min(920px, 92vw);
         height: min(440px, 55vh);
       }
-      .site-loader__name {
+      .site-prelude__name {
         position: absolute;
         z-index: 2;
         margin: 0;
         white-space: nowrap;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(64px, 8vw, 116px);
+        font-weight: 600;
         line-height: 0.85;
         color: #302f2d;
         opacity: 0;
@@ -263,26 +374,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           opacity 0.7s ease,
           transform 1.25s cubic-bezier(0.76, 0, 0.24, 1);
       }
-      .site-loader__name--first {
+      .site-prelude__name--first {
         right: calc(50% + 18px);
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(64px, 8vw, 116px);
-        font-weight: 600;
         transform: translateX(0);
       }
-      .site-loader__name--last {
+      .site-prelude__name--last {
         left: calc(50% + 18px);
-        font-family: "Cormorant Garamond", serif;
-        font-size: clamp(64px, 8vw, 116px);
-        font-weight: 600;
         letter-spacing: -0.035em;
         transform: translateX(0);
       }
-      .site-loader__art {
+      .site-prelude__art {
         position: relative;
         z-index: 3;
-        width: var(--loader-art-width);
-        aspect-ratio: 1.42;
+        width: var(--prelude-art-width);
+        height: var(--prelude-art-height);
         overflow: hidden;
         opacity: 0;
         clip-path: inset(50% 50% 50% 50%);
@@ -292,74 +397,89 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           clip-path 1.15s cubic-bezier(0.76, 0, 0.24, 1),
           transform 1.15s cubic-bezier(0.76, 0, 0.24, 1);
       }
-      .site-loader.is-visible .site-loader__name {
+      .site-prelude.is-visible .site-prelude__name {
         opacity: 1;
       }
-      .site-loader.is-expanded .site-loader__name--first {
+      .site-prelude.is-expanded .site-prelude__name--first {
         transform: translateX(clamp(-250px, -20vw, -160px));
       }
-      .site-loader.is-expanded .site-loader__name--last {
+      .site-prelude.is-expanded .site-prelude__name--last {
         transform: translateX(clamp(160px, 20vw, 250px));
       }
-      .site-loader.is-scene-ready .site-loader__art {
+      .site-prelude.is-scene-ready .site-prelude__art {
         opacity: 1;
         clip-path: inset(0 0 0 0);
         transform: scale(1);
       }
-      .site-loader.is-scene-ready .site-loader__veil--center {
+      .site-prelude.is-scene-ready .site-prelude__veil--center {
         clip-path: inset(50% 50% 50% 50%);
       }
-      .site-loader.is-unveiling .site-loader__veil--top {
+      .site-prelude.is-unveiling .site-prelude__veil--top {
         bottom: 100%;
       }
-      .site-loader.is-unveiling .site-loader__veil--right {
+      .site-prelude.is-unveiling .site-prelude__veil--right {
         top: 0;
         bottom: 0;
         left: 100%;
       }
-      .site-loader.is-unveiling .site-loader__veil--bottom {
+      .site-prelude.is-unveiling .site-prelude__veil--bottom {
         top: 100%;
       }
-      .site-loader.is-unveiling .site-loader__veil--left {
+      .site-prelude.is-unveiling .site-prelude__veil--left {
         top: 0;
         right: 100%;
         bottom: 0;
       }
-      .site-loader.is-unveiling .site-loader__name {
+      .site-prelude.is-unveiling .site-prelude__name {
         opacity: 0;
         transition-duration: 0.3s;
       }
-      .site-loader.is-unveiling {
+      .site-prelude.is-unveiling {
         pointer-events: none;
       }
-      .site-loader.is-finished {
+      .site-prelude.is-finished {
         visibility: hidden;
       }
 
       @media (max-width: 700px) {
         .site-loader {
-          --loader-art-width: min(64vw, 300px);
+          padding: max(22px, env(safe-area-inset-top)) 20px
+            max(22px, env(safe-area-inset-bottom));
         }
-        .site-loader__composition {
+        .site-loader__header span:last-child {
+          display: none;
+        }
+        .site-loader__track {
+          width: 38vw;
+        }
+        .site-loader__status {
+          max-width: 48vw;
+        }
+        .site-prelude {
+          --prelude-art-width: min(64vw, 300px);
+        }
+        .site-prelude__composition {
           height: 420px;
         }
-        .site-loader__name--first {
+        .site-prelude__name--first {
           right: calc(50% + 12px);
         }
-        .site-loader__name--last {
+        .site-prelude__name--last {
           left: calc(50% + 12px);
         }
-        .site-loader.is-expanded .site-loader__name--first {
+        .site-prelude.is-expanded .site-prelude__name--first {
           transform: translate(-18vw, -140px);
         }
-        .site-loader.is-expanded .site-loader__name--last {
+        .site-prelude.is-expanded .site-prelude__name--last {
           transform: translate(18vw, 140px);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
         .site-loader,
-        .site-loader * {
+        .site-loader *,
+        .site-prelude,
+        .site-prelude * {
           transition-duration: 0.01ms !important;
           transition-delay: 0ms !important;
         }
@@ -375,10 +495,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         padding: max(28px, env(safe-area-inset-top)) 24px
           max(28px, env(safe-area-inset-bottom));
         color: #f5f0e5;
+        font-family: Arial, Helvetica, sans-serif;
         background:
-          linear-gradient(rgba(19, 16, 14, 0.24), rgba(19, 16, 14, 0.72)),
-          url("/assets/brother/curtain.webp") center / cover,
-          #65130f;
+          radial-gradient(circle at 18% 12%, rgba(227, 83, 50, 0.42), transparent 42%),
+          radial-gradient(circle at 86% 78%, rgba(117, 14, 10, 0.72), transparent 46%),
+          linear-gradient(145deg, #8d1e15 0%, #5f100c 52%, #310706 100%);
         opacity: 1;
         visibility: visible;
         transition:
@@ -414,9 +535,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         opacity: 0.68;
       }
 
-      .mobile-experience-notice h1 {
+      .mobile-experience-notice h2 {
         margin: 0;
-        font-family: "Cormorant Garamond", serif;
+        font-family: Georgia, "Times New Roman", serif;
         font-size: clamp(52px, 15vw, 76px);
         font-weight: 500;
         letter-spacing: -0.045em;
@@ -443,8 +564,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         color: #17120f;
         background: #f5f0e5;
         font:
-          700 12px/1 "Instrument Sans",
-          sans-serif;
+          700 12px/1 Arial,
+          Helvetica, sans-serif;
         letter-spacing: 0.15em;
         text-transform: uppercase;
       }
@@ -459,6 +580,12 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
   <body
     class="site-is-loading bg-noise text-gray-900 selection:bg-black selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden"
   >
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10000] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-black focus:shadow-xl"
+    >
+      Skip to main content
+    </a>
     <aside
       id="mobile-experience-notice"
       class="mobile-experience-notice"
@@ -467,17 +594,19 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       aria-labelledby="mobile-experience-title"
     >
       <img
-        loading="lazy"
+        loading="eager"
         decoding="async"
         src="/assets/yzd6.svg"
         alt="Yazid Talbi"
+        width="1606"
+        height="574"
         class="mobile-experience-notice__mark"
       />
       <div class="mobile-experience-notice__content">
         <p class="mobile-experience-notice__eyebrow">A note before entering</p>
-        <h1 id="mobile-experience-title">
+        <h2 id="mobile-experience-title">
           The optimal experience is on desktop.
-        </h1>
+        </h2>
         <p class="mobile-experience-notice__copy">
           This portfolio is designed as a cinematic desktop experience. You can
           still explore its mobile adaptation.
@@ -529,21 +658,41 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       })();
     </script>
 
+    <div id="site-prelude" class="site-prelude" aria-hidden="true">
+      <span class="site-prelude__veil site-prelude__veil--top"></span>
+      <span class="site-prelude__veil site-prelude__veil--right"></span>
+      <span class="site-prelude__veil site-prelude__veil--bottom"></span>
+      <span class="site-prelude__veil site-prelude__veil--left"></span>
+      <span class="site-prelude__veil site-prelude__veil--center"></span>
+      <div class="site-prelude__composition">
+        <p class="site-prelude__name site-prelude__name--first">Yazid</p>
+        <div class="site-prelude__art"></div>
+        <p class="site-prelude__name site-prelude__name--last">Talbi</p>
+      </div>
+    </div>
+
     <div
       id="site-loader"
       class="site-loader"
       role="status"
+      aria-live="polite"
       aria-label="Loading Yazid Talbi's portfolio"
     >
-      <span class="site-loader__veil site-loader__veil--top"></span>
-      <span class="site-loader__veil site-loader__veil--right"></span>
-      <span class="site-loader__veil site-loader__veil--bottom"></span>
-      <span class="site-loader__veil site-loader__veil--left"></span>
-      <span class="site-loader__veil site-loader__veil--center"></span>
-      <div class="site-loader__composition">
-        <p class="site-loader__name site-loader__name--first">Yazid</p>
-        <div class="site-loader__art" aria-hidden="true"></div>
-        <p class="site-loader__name site-loader__name--last">Talbi</p>
+      <div class="site-loader__header" aria-hidden="true">
+        <span>Yazid Talbi</span>
+        <span>Product designer · Morocco</span>
+      </div>
+      <div class="site-loader__count" lang="ar" dir="ltr" aria-hidden="true">
+        <span id="site-loader-value" class="site-loader__value">٠</span>
+        <span class="site-loader__symbol">٪</span>
+      </div>
+      <div class="site-loader__footer">
+        <div class="site-loader__track" aria-hidden="true">
+          <span id="site-loader-progress" class="site-loader__progress"></span>
+        </div>
+        <p id="site-loader-status" class="site-loader__status">
+          Preparing the atelier
+        </p>
       </div>
     </div>
 
@@ -551,25 +700,44 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       (() => {
         const loader = document.getElementById("site-loader");
         if (!loader) return;
+        const prelude = document.getElementById("site-prelude");
+        const valueElement = document.getElementById("site-loader-value");
+        const progressElement = document.getElementById(
+          "site-loader-progress",
+        );
+        const statusElement = document.getElementById("site-loader-status");
+        let loaderStarted = false;
+        const arabicIndicDigits = "٠١٢٣٤٥٦٧٨٩";
+        const formatArabicIndicNumber = (value) =>
+          String(value).replace(
+            /\d/g,
+            (digit) => arabicIndicDigits[Number(digit)],
+          );
 
         const runLoader = () => {
+          if (loaderStarted) return;
+          loaderStarted = true;
+
           const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
           ).matches;
+          const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
           const startedAt = performance.now();
-          const minimumDuration = reducedMotion ? 150 : 3200;
+          const minimumDuration = reducedMotion ? 100 : 1200;
 
           const syncScenePreviewScale = () => {
             const previewWidth =
               window.innerWidth <= 700
                 ? Math.min(window.innerWidth * 0.64, 300)
                 : Math.min(window.innerWidth * 0.36, 410);
-            // Match the live viewport exactly so the scaled scene fills the
-            // preview without letterbox strips.
             const previewScale = previewWidth / window.innerWidth;
             const previewHeight = window.innerHeight * previewScale;
-            loader.style.setProperty(
-              "--loader-art-height",
+            prelude?.style.setProperty(
+              "--prelude-art-width",
+              `${previewWidth}px`,
+            );
+            prelude?.style.setProperty(
+              "--prelude-art-height",
               `${previewHeight}px`,
             );
             document.documentElement.style.setProperty(
@@ -582,90 +750,242 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             passive: true,
           });
 
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => loader.classList.add("is-visible"));
-          });
-
-          let namesReady = reducedMotion;
-          let sceneReady = Boolean(window.avatarController);
-          let pageReady = document.readyState === "complete";
-          let sceneRevealStartedAt = 0;
-          let dismissScheduled = false;
-
-          const revealScene = () => {
-            if (!namesReady || !sceneReady || sceneRevealStartedAt) return;
-            sceneRevealStartedAt = performance.now();
-            loader.classList.add("is-scene-ready");
-            document.body.classList.add("loader-scene-ready");
-            maybeDismiss();
-          };
-
-          window.setTimeout(
-            () => {
-              namesReady = true;
-              loader.classList.add("is-expanded");
-              revealScene();
-            },
-            reducedMotion ? 0 : 900,
+          let targetProgress = Math.max(
+            0,
+            Math.min(1, Number(window.avatarLoadProgress) || 0),
           );
+          let displayedProgress = 0;
+          let ready = isDesktop ? Boolean(window.avatarController) : false;
+          let fallbackMode = false;
+          let finishing = false;
+          let lastFrameAt = startedAt;
+          let frameRequest = 0;
 
-          const onSceneReady = () => {
-            sceneReady = true;
-            revealScene();
+          const setStatus = (message) => {
+            if (!message || !statusElement) return;
+            statusElement.textContent = message;
           };
-          window.addEventListener("avatar-controller-ready", onSceneReady, {
+
+          const onLoadProgress = (event) => {
+            const progress = Number(event.detail?.progress);
+            if (Number.isFinite(progress)) {
+              targetProgress = Math.max(
+                targetProgress,
+                Math.min(0.99, progress),
+              );
+            }
+            setStatus(event.detail?.phase);
+          };
+
+          const markReady = () => {
+            if (ready) return;
+            ready = true;
+            targetProgress = 1;
+            if (isDesktop && window.avatarController) {
+              document.body.classList.add("avatar-scene-ready");
+            }
+            setStatus("Finalizing experience");
+          };
+
+          const usePosterFallback = () => {
+            if (ready) return;
+            fallbackMode = true;
+            ready = true;
+            targetProgress = 1;
+            setStatus("Opening portfolio");
+          };
+
+          window.addEventListener("avatar-load-progress", onLoadProgress);
+          window.addEventListener("avatar-controller-ready", markReady, {
             once: true,
           });
-          // Avoid trapping the visitor if WebGL cannot initialize.
-          window.setTimeout(onSceneReady, 7000);
+          window.addEventListener("avatar-load-error", usePosterFallback, {
+            once: true,
+          });
 
-          const dismiss = () => {
-            if (dismissScheduled) return;
-            dismissScheduled = true;
-            const now = performance.now();
-            const revealDuration = reducedMotion ? 0 : 1150;
-            const earliestDismissal = Math.max(
-              startedAt + minimumDuration,
-              sceneRevealStartedAt + revealDuration,
-            );
-            const remaining = Math.max(0, earliestDismissal - now);
-            window.setTimeout(() => {
-              document.body.classList.add("site-loader-expanding");
-              loader.classList.add("is-unveiling");
-              window.setTimeout(
-                () => {
-                  loader.classList.add("is-finished");
-                  document.body.classList.remove(
-                    "site-is-loading",
-                    "site-loader-expanding",
-                    "loader-scene-ready",
-                  );
-                  document.body.classList.add("scene-intro-ready");
-                  window.dispatchEvent(new CustomEvent("site-loader-complete"));
-                  window.removeEventListener("resize", syncScenePreviewScale);
-                  loader.remove();
-                },
-                reducedMotion ? 20 : 1400,
+          if (ready && isDesktop) {
+            document.body.classList.add("avatar-scene-ready");
+            targetProgress = 1;
+          }
+
+          const watchScenePoster = () => {
+            const poster = document.getElementById("opening-scene-poster");
+            if (!(poster instanceof HTMLImageElement)) return;
+            const onPosterReady = () => {
+              targetProgress = Math.max(targetProgress, isDesktop ? 0.12 : 1);
+              if (!isDesktop) markReady();
+            };
+            if (poster.complete && poster.naturalWidth > 0) onPosterReady();
+            else poster.addEventListener("load", onPosterReady, { once: true });
+          };
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", watchScenePoster, {
+              once: true,
+            });
+          } else {
+            watchScenePoster();
+          }
+
+          // On a severely constrained connection the poster is a safe,
+          // intentional fallback. Never leave the visitor trapped in a loader.
+          window.setTimeout(usePosterFallback, 90000);
+
+          const finishLoader = () => {
+            if (finishing) return;
+            finishing = true;
+
+            // When WebGL is genuinely ready, remove the safety poster while
+            // it is still fully covered by the loader. In fallback mode the
+            // poster deliberately stays in place.
+            if (isDesktop && !fallbackMode && window.avatarController) {
+              const posterLayer = document.querySelector(
+                ".opening-scene-poster-layer",
               );
-            }, remaining);
+              if (posterLayer instanceof HTMLElement) {
+                posterLayer.style.display = "none";
+              }
+            }
+
+            if (valueElement) {
+              valueElement.textContent = formatArabicIndicNumber(100);
+            }
+            if (progressElement) progressElement.style.transform = "scaleX(1)";
+            loader.setAttribute("aria-label", "Portfolio ready");
+            loader.classList.add("is-complete");
+            setStatus(fallbackMode ? "Opening portfolio" : "Experience ready");
+
+            window.setTimeout(
+              () => {
+                loader.classList.add("is-unveiling");
+
+                window.setTimeout(
+                  () => {
+                    loader.classList.add("is-finished");
+                    window.removeEventListener(
+                      "avatar-load-progress",
+                      onLoadProgress,
+                    );
+                    window.cancelAnimationFrame(frameRequest);
+                    loader.remove();
+
+                    const finishPrelude = () => {
+                      document.body.classList.add("site-loader-expanding");
+                      prelude?.classList.add("is-unveiling");
+
+                      window.setTimeout(
+                        () => {
+                          prelude?.classList.add("is-finished");
+                          document.body.classList.remove(
+                            "site-is-loading",
+                            "site-loader-expanding",
+                          );
+                          window.removeEventListener(
+                            "resize",
+                            syncScenePreviewScale,
+                          );
+                          prelude?.remove();
+
+                          // Give the browser one clean frame with the nav and
+                          // scene identity in their hidden starting states.
+                          window.requestAnimationFrame(() => {
+                            window.requestAnimationFrame(() => {
+                              document.body.classList.add(
+                                "scene-intro-ready",
+                              );
+                              window.dispatchEvent(
+                                new CustomEvent("site-loader-complete"),
+                              );
+                            });
+                          });
+                        },
+                        reducedMotion ? 20 : 1400,
+                      );
+                    };
+
+                    if (!prelude) {
+                      finishPrelude();
+                      return;
+                    }
+
+                    window.requestAnimationFrame(() => {
+                      window.requestAnimationFrame(() => {
+                        prelude.classList.add("is-visible");
+                        window.setTimeout(
+                          () => {
+                            prelude.classList.add("is-expanded");
+                            window.setTimeout(
+                              () => {
+                                prelude.classList.add("is-scene-ready");
+                                window.setTimeout(
+                                  finishPrelude,
+                                  reducedMotion ? 0 : 1250,
+                                );
+                              },
+                              reducedMotion ? 0 : 700,
+                            );
+                          },
+                          reducedMotion ? 0 : 650,
+                        );
+                      });
+                    });
+                  },
+                  reducedMotion ? 20 : 1200,
+                );
+              },
+              reducedMotion ? 0 : 420,
+            );
           };
 
-          function maybeDismiss() {
-            if (pageReady && sceneRevealStartedAt) dismiss();
-          }
-
-          if (!pageReady) {
-            window.addEventListener(
-              "load",
-              () => {
-                pageReady = true;
-                maybeDismiss();
-              },
-              { once: true },
+          const animateProgress = (now) => {
+            const elapsed = now - startedAt;
+            const frameDelta = Math.min(100, now - lastFrameAt);
+            lastFrameAt = now;
+            const passiveCeiling = isDesktop ? 0.22 : 0.72;
+            const passiveDuration = isDesktop ? 45000 : 6000;
+            const passiveProgress = Math.min(
+              passiveCeiling,
+              0.025 + (elapsed / passiveDuration) * passiveCeiling,
             );
-          } else {
-            maybeDismiss();
-          }
+            const visualTarget = ready
+              ? 1
+              : Math.min(0.96, Math.max(targetProgress, passiveProgress));
+            const smoothing = reducedMotion
+              ? 1
+              : Math.min(1, frameDelta / (ready ? 260 : 520));
+            displayedProgress +=
+              (visualTarget - displayedProgress) * smoothing;
+
+            if (ready && 1 - displayedProgress < 0.002) {
+              displayedProgress = 1;
+            }
+
+            const percentage = Math.min(
+              100,
+              Math.max(0, Math.round(displayedProgress * 100)),
+            );
+            if (valueElement) {
+              valueElement.textContent = formatArabicIndicNumber(percentage);
+            }
+            if (progressElement) {
+              progressElement.style.transform = `scaleX(${displayedProgress})`;
+            }
+            loader.setAttribute(
+              "aria-label",
+              `Loading Yazid Talbi's portfolio: ${percentage}%`,
+            );
+
+            if (
+              ready &&
+              displayedProgress === 1 &&
+              elapsed >= minimumDuration
+            ) {
+              finishLoader();
+              return;
+            }
+            frameRequest = window.requestAnimationFrame(animateProgress);
+          };
+
+          frameRequest = window.requestAnimationFrame(animateProgress);
         };
 
         if (window.mobileExperiencePending) {
@@ -689,11 +1009,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       >
         <a id="nav-logo-link" href="#video-section" class="flex items-center">
           <img
-            loading="lazy"
+            loading="eager"
             decoding="async"
             id="nav-logo"
             src="/assets/yzd6.svg"
             alt="YZD Logo"
+            width="1606"
+            height="574"
             class="h-6 w-auto filter invert transition-all duration-300"
           />
         </a>
@@ -1049,11 +1371,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       );
     </script>
 
+    <main id="main-content" class="m-0 w-full max-w-none p-0">
     {/* Video/Avatar Section */}
     <section
       id="video-section"
       class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]"
     >
+      <h1 class="sr-only">Yazid Talbi — Product and UI/UX Designer in Morocco</h1>
       <VideoSection client:visible>
         <BrotherAvatar />
       </VideoSection>
@@ -1109,29 +1433,31 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
           {/* Row 1, Col 3: Mosaic */}
           <div class="aspect-square rounded-none overflow-hidden relative">
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/assets/mozaic.webp"
-              alt="Classical Art"
-              class="absolute inset-0 w-full h-full object-cover"
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/assets/mozaic.webp"
+            alt="Classical Art"
+            width="1008"
+            height="1008"
+            class="absolute inset-0 w-full h-full object-cover"
             />
           </div>
 
           {/* Row 1, Col 4: The Fine Hand */}
           <div
-            class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col"
+            class="aspect-square bg-[#78ABE8] rounded-none p-6 md:p-8 flex flex-col text-[#172033]"
           >
             <h3
-              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-white"
+              class="font-serif font-semibold text-[24px] md:text-[28px] leading-tight text-[#172033]"
             >
               The Fine Hand
             </h3>
-            <div class="editorial-sans-copy--compact mt-2 text-white/90">
+            <div class="editorial-sans-copy--compact mt-2 text-[#172033]">
               Distinguished craft
             </div>
             <div
-              class="editorial-sans-copy--compact mt-auto pr-4 text-white/80"
+              class="editorial-sans-copy--compact mt-auto pr-4 text-[#172033]"
             >
               Thoughtful hierarchy, precise details, and a distinctive visual
               identity give the product credibility and make it memorable.
@@ -1198,6 +1524,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                 decoding="async"
                 src="/assets/bird-hd.webp"
                 alt="Pigeon Carrier"
+                width="722"
+                height="628"
                 class="absolute w-[90%] md:w-[85%] h-auto max-h-[95%] bottom-0 right-[-5%] object-contain object-right-bottom transform group-hover:scale-105 transition-transform duration-700 ease-out origin-bottom-right"
               />
             </div>
@@ -1207,6 +1535,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               decoding="async"
               src="/assets/bird-hd.webp"
               alt="Pigeon Carrier"
+              width="722"
+              height="628"
               class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover md:hidden"
               style="object-position: -180% center;"
             />
@@ -1328,6 +1658,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             decoding="async"
             src="/assets/knife2.webp"
             alt="Creative tools and Moroccan craft objects"
+            width="2666"
+            height="1661"
             class="block h-auto w-full"
           />
         </div>
@@ -1336,6 +1668,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           decoding="async"
           src="/assets/brother/pick.webp"
           alt="A hand arranging the creative tableau"
+          width="1982"
+          height="1254"
           class="hidden pointer-events-none absolute left-[35%] top-[2%] z-10 h-auto w-[115%] max-w-none"
         />
       </div>
@@ -1351,6 +1685,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           decoding="async"
           src="/assets/knife2.webp"
           alt="Creative Standard"
+          width="2666"
+          height="1661"
           class="w-full h-full object-cover object-right"
         />
       </div>
@@ -1366,6 +1702,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           decoding="async"
           src="/assets/brother/pick.webp"
           alt="Animated Pick"
+          width="1982"
+          height="1254"
           class="w-full h-auto drop-shadow-2xl"
         />
       </div>
@@ -1460,6 +1798,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               decoding="async"
               src="/assets/work.webp"
               alt="Illustration"
+              width="758"
+              height="506"
               class="h-auto w-1/2 max-w-[450px] object-contain md:w-full"
             />
           </div>
@@ -1830,6 +2170,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                 decoding="async"
                 src="/assets/bird-hd.webp"
                 alt="Pigeon carrying a message"
+                width="722"
+                height="628"
                 class="block h-auto w-full"
               />
             </div>
@@ -1914,6 +2256,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           decoding="async"
           src="/assets/bird-hd.webp"
           alt="Pigeon Carrier"
+          width="722"
+          height="628"
           class="w-full max-w-[645px] xl:max-w-[815px] h-auto object-cover object-right-bottom translate-x-[5%]"
         />
       </div>
@@ -1931,6 +2275,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       >
       </div>
     </div>
+    </main>
 
     {/* Footer Section */}
     <footer
@@ -1979,28 +2324,28 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           <li>
             <a
               href="#video-section"
-              class="font-medium hover:text-black transition-colors"
+              class="inline-flex min-h-6 items-center font-medium hover:text-black transition-colors"
               >Conquests</a
             >
           </li>
           <li>
             <a
               href="#fikra-section"
-              class="font-medium hover:text-black transition-colors"
+              class="inline-flex min-h-6 items-center font-medium hover:text-black transition-colors"
               >The Craft</a
             >
           </li>
           <li>
             <a
               href="#creative-class-section"
-              class="font-medium hover:text-black transition-colors"
+              class="inline-flex min-h-6 items-center font-medium hover:text-black transition-colors"
               >The Philosophy</a
             >
           </li>
           <li>
             <a
               href="#contact"
-              class="font-medium hover:text-black transition-colors"
+              class="inline-flex min-h-6 items-center font-medium hover:text-black transition-colors"
               >Request Partnership</a
             >
           </li>
@@ -2022,6 +2367,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           decoding="async"
           src="/assets/footer2.webp"
           alt="Footer Scene"
+          width="2808"
+          height="1767"
           class="w-[60%] h-auto object-contain relative z-10"
         />
 

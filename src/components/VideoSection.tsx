@@ -1,13 +1,10 @@
-import { useRef, useState, useEffect, useMemo, useTransition } from 'react';
+import { lazy, Suspense, useRef, useState, useEffect, useMemo, useTransition } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ChevronDown, Mouse, Pointer } from 'lucide-react';
 import projectsData from '../data/projects.json';
 import CardWarpTool from './CardWarpTool';
-import VisitFootballCaseStudy from './VisitFootballCaseStudy';
-
-gsap.registerPlugin(ScrollTrigger);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +12,8 @@ const CONQUESTS_PARALLAX_PAN = 0.45;
 const CARD_PERSPECTIVE_TRANSFORM =
   'matrix3d(2.55717361,0.05358082,0,0.00035934,0.11459554,1.79705301,0,-0.00011427,0,0,1,0,-143.59375,-238.359375,0,1)';
 const PIXI_CARD_SETTINGS_KEY = 'pixiConquestsCardSettings_v1';
+const ENABLE_SCENE_TOOLS = import.meta.env.DEV;
+const VisitFootballCaseStudy = lazy(() => import('./VisitFootballCaseStudy'));
 
 const LazyVideo = ({ src, className }: { src: string, className?: string }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -65,11 +64,26 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const artisanDetailRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
   const [mobileScene, setMobileScene] = useState<-1 | 0 | 1>(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileArtisanOpen, setMobileArtisanOpen] = useState(false);
+  const [isManifestoOpen, setIsManifestoOpen] = useState(false);
+
+  useEffect(() => {
+    if (isManifestoOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isManifestoOpen]);
 
   const isArtisanDetailOpenRef = useRef(false);
   const closeArtisanDetailRef = useRef<() => void>(() => { });
 
   const setMobileMenuVisible = (open: boolean) => {
+    setMobileMenuOpen(open);
     const menu = mobileMenuRef.current;
     if (!menu) return;
     gsap.to(menu, {
@@ -92,6 +106,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   }, []);
 
   const setMobileArtisanVisible = (open: boolean) => {
+    setMobileArtisanOpen(open);
     const profile = mobileArtisanRef.current;
     if (!profile) return;
     if (open) setMobileMenuVisible(false);
@@ -1470,8 +1485,10 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               className={`absolute inset-x-0 bottom-[11vh] flex flex-col items-center px-5 text-center text-white transition-all duration-500 ${mobileScene === 0 ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
                 }`}
             >
-              <img loading="lazy" decoding="async" src="/assets/yzd6.svg"
+              <img loading="eager" decoding="async" src="/assets/yzd6.svg"
                 alt="Yazid Talbi"
+                width="1606"
+                height="574"
                 className="w-[78vw] max-w-[360px] object-contain"
                 style={{ filter: 'invert(1)' }}
               />
@@ -1533,7 +1550,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                         key={item.value}
                         className="flex min-h-[145px] flex-col items-center justify-center border border-[#76583c]/25 bg-white/30 p-4 text-center rounded-none shadow-sm"
                       >
-                        <img loading="lazy" decoding="async" src={item.image} alt="" className="mb-2 h-12 w-12 object-contain" />
+                        <img loading="lazy" decoding="async" src={mobileScene === 1 ? item.image : undefined} alt="" className="mb-2 h-12 w-12 object-contain" />
                         <span className="font-serif text-xl sm:text-2xl font-semibold leading-none text-[#172033]">{item.value}</span>
                         <span className="mt-2 font-sans text-[9px] font-bold uppercase tracking-[0.17em] text-[#76583c]">{item.label}</span>
                       </div>
@@ -1626,7 +1643,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                           <span className="mt-1 block font-serif text-base sm:text-2xl font-bold leading-tight tracking-tight text-white">VisitFootball</span>
                         </div>
                         <div className="my-auto flex items-center justify-center p-1">
-                          <img loading="lazy" decoding="async" src="/projects/menu/new/visitfootball-renaissance-transparent.webp" alt="VisitFootball artwork" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
+                          <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileScene === -1 ? "/projects/menu/new/visitfootball-renaissance-transparent.webp" : undefined} alt="VisitFootball artwork" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
                         </div>
                         <div className="pb-8 text-[8px] font-bold uppercase tracking-widest text-white/90">
                           VIEW CASE STUDY
@@ -1645,7 +1662,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                           <span className="block font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#4a3910]">Afus</span>
                         </div>
                         <div className="my-auto flex items-center justify-center p-1">
-                          <img loading="lazy" decoding="async" src="/projects/menu/new/afus-renaissance-transparent.webp" alt="Afus artwork" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
+                          <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileScene === -1 ? "/projects/menu/new/afus-renaissance-transparent.webp" : undefined} alt="Afus artwork" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
                         </div>
                         <div className="pb-8 text-[8px] font-bold uppercase tracking-widest text-[#4a3910]/70">
                           COMING SOON
@@ -1666,7 +1683,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                           <span className="block font-serif text-base sm:text-2xl font-bold tracking-tight text-white">The Archive</span>
                         </div>
                         <div className="my-auto flex items-center justify-center p-1">
-                          <img loading="lazy" decoding="async" src="/projects/menu/new/philosophy-renaissance-transparent.webp" alt="The Archive statue" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
+                          <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileScene === -1 ? "/projects/menu/new/philosophy-renaissance-transparent.webp" : undefined} alt="The Archive statue" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
                         </div>
                         <div className="pb-8 text-[8px] font-bold uppercase tracking-widest text-[#c8a24c]">
                           SELECTED WORK
@@ -1677,9 +1694,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
                   {/* Serif Description Block Beneath */}
                   <div className="relative z-10 flex w-full flex-col gap-1.5 p-2 sm:p-3 text-center text-[#17150f] mt-6">
-                    <h3 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#17150f]">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#17150f]">
                       The Conquests
-                    </h3>
+                    </h2>
                     <p className="font-sans text-sm sm:text-base font-normal leading-relaxed text-[#17150f]/80">
                       A curated collection of digital products, case studies, and brand identity systems. Tap any ribbon above to explore.
                     </p>
@@ -1695,10 +1712,16 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     key={position}
                     type="button"
                     onClick={() => setMobileScene(position)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${mobileScene === position ? 'w-7 bg-white' : 'w-1.5 bg-white/45'
-                      }`}
+                    className="flex h-7 w-7 items-center justify-center rounded-full"
                     aria-label={position === -1 ? 'The Conquests' : position === 0 ? 'Opening scene' : 'Meet the Artisan'}
-                  />
+                    aria-current={mobileScene === position ? 'true' : undefined}
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-all duration-300 ${mobileScene === position ? 'w-7 bg-white' : 'w-1.5 bg-white/45'
+                        }`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -1754,15 +1777,16 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                 </p>
               </div>
 
-              <blockquote
-                className="mt-8 font-serif text-[23px] italic leading-snug text-[#76583c]"
-                style={{ borderLeft: 'none', padding: 0, marginLeft: 0, marginRight: 0 }}
-              >
-                “Art is the elimination of the unnecessary.”
-                <cite className="mt-2 block font-serif text-[13px] font-normal text-[#172033]/50">
-                  — Pablo Picasso <span className="mx-1 opacity-50">·</span> favorite quote
-                </cite>
-              </blockquote>
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsManifestoOpen(true)}
+                  className="group inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#76583c] hover:text-[#172033] transition-colors duration-300 cursor-pointer"
+                >
+                  <span>Read the Manifesto</span>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#76583c]/40 text-xs transition-transform duration-300 group-hover:scale-110">↗</span>
+                </button>
+              </div>
             </div>
 
             <a
@@ -1856,7 +1880,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   Explore <span aria-hidden="true">→</span>
                 </span>
               </span>
-              <img loading="lazy" decoding="async" src="/projects/menu/scarf.webp" alt="" className="min-h-0 flex-1 w-full object-cover object-center" />
+              <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileMenuOpen ? "/projects/menu/scarf.webp" : undefined} alt="" className="min-h-0 flex-1 w-full object-cover object-center" />
             </button>
 
             <div className="grid grid-cols-2 gap-3 max-[380px]:flex max-[380px]:snap-x max-[380px]:snap-mandatory max-[380px]:overflow-x-auto max-[380px]:pb-2">
@@ -1865,7 +1889,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-black/60">Next conquest</span>
                   <span className="mt-2 font-serif text-[25px] font-semibold leading-none">AFUS</span>
                 </span>
-                <img loading="lazy" decoding="async" src="/projects/menu/knit.webp" alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
+                <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileMenuOpen ? "/projects/menu/knit.webp" : undefined} alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
               </div>
 
               <button
@@ -1882,7 +1906,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     The Archive <span className="text-[16px] text-black" aria-hidden="true">→</span>
                   </span>
                 </span>
-                <img loading="lazy" decoding="async" src="/projects/menu/statue.webp" alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
+                <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileMenuOpen ? "/projects/menu/statue.webp" : undefined} alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
               </button>
             </div>
           </div>
@@ -1928,8 +1952,10 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
           </div>
 
           <div className="relative h-[330px] overflow-hidden bg-[#9ec4e8]">
-            <img loading="lazy" decoding="async" src="/vfvfvf.webp"
+            <img loading="lazy" decoding="async" src={mobileArtisanOpen ? "/vfvfvf-mobile.webp" : undefined}
               alt="Yazid Talbi working in his design atelier"
+              width="480"
+              height="960"
               className="absolute inset-0 h-full w-full object-cover object-[52%_42%]"
             />
             <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#eee8dc] to-transparent" />
@@ -1952,7 +1978,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                 { image: '/projects/artisan/meet/available.webp', value: 'Open', label: 'For Projects' },
               ].map((item) => (
                 <div key={item.value} className="flex min-h-[150px] flex-col items-center justify-center border border-[#76583c]/25 bg-white/30 p-4 text-center">
-                  <img loading="lazy" decoding="async" src={item.image} alt="" className="mb-2 h-14 w-14 object-contain" />
+                  <img loading="lazy" decoding="async" src={mobileArtisanOpen ? item.image : undefined} alt="" className="mb-2 h-14 w-14 object-contain" />
                   <span className="font-serif text-[20px] font-semibold leading-none">{item.value}</span>
                   <span className="mt-2 text-[9px] font-bold uppercase tracking-[0.17em] text-[#76583c]">{item.label}</span>
                 </div>
@@ -1984,7 +2010,22 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
 
         {/* Avatar Scene */}
         <div id="opening-scene-loader-frame" className="absolute inset-0 w-full h-full">
-          <div ref={sceneContainerRef} className="absolute inset-0 w-full h-full">
+          <picture className="opening-scene-poster-layer pointer-events-none absolute inset-0 z-20 block h-full w-full select-none">
+            <source media="(max-width: 1023px)" srcSet="/vfvfvf-mobile.webp" />
+            <img
+              id="opening-scene-poster"
+              src="/vfvfvf.webp"
+              alt=""
+              width="2896"
+              height="2172"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              aria-hidden="true"
+              className="h-full w-full object-cover"
+            />
+          </picture>
+          <div ref={sceneContainerRef} className="absolute inset-0 z-10 hidden h-full w-full lg:block">
             <div className="absolute inset-0 w-full h-full initial-zoom-animation origin-[60%_50%]">
               {children}
             </div>
@@ -2185,7 +2226,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                       ))}
                     </div>
                   ) : activeProject?.id === 'vf' ? (
-                    <VisitFootballCaseStudy />
+                    <Suspense fallback={<div className="min-h-[60vh] bg-[#f4f1e1]" aria-label="Loading case study" />}>
+                      <VisitFootballCaseStudy />
+                    </Suspense>
                   ) : activeProject && (
                     <div className="w-full flex flex-col relative z-10 bg-[#f4f1e1] shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
                       {/* Introduction Block (Ornate Dark Header) */}
@@ -2445,7 +2488,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               <div className="flex flex-col items-center text-center text-white">
 
                 {/* SVG Logo (Main Component) */}
-                <img loading="lazy" decoding="async" src="/assets/yzd6.svg" className="scene-identity-logo w-[330px] md:w-[515px] h-auto object-contain" style={{ filter: 'invert(1)' }} alt="Yazid Talbi" />
+                <img loading="eager" decoding="async" width="1606" height="574" src="/assets/yzd6.svg" className="scene-identity-logo w-[330px] md:w-[515px] h-auto object-contain" style={{ filter: 'invert(1)' }} alt="Yazid Talbi" />
 
                 {/* Subtitle */}
                 <p className="scene-identity-role text-2xl md:text-3xl font-serif italic lowercase -mt-2 md:-mt-3 tracking-wide text-white drop-shadow-sm">
@@ -2469,7 +2512,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         {/* Renaissance Edition Overlay Menu (LEFT SIDE) */}
         <div
           ref={menuOverlayRef}
-          className="absolute inset-y-0 left-0 w-full lg:w-[45%] pointer-events-none z-30 flex items-center justify-start lg:pl-[6vw]"
+          className="absolute inset-y-0 left-0 hidden w-full items-center justify-start pointer-events-none z-30 lg:flex lg:w-[45%] lg:pl-[6vw]"
           style={{ opacity: 0, visibility: 'hidden' }}
         >
           <div
@@ -2514,7 +2557,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     onMouseLeave={() => setHoveredProjectIndex(null)}
                     aria-label="View the VisitFootball case study"
                   >
-                    <img loading="lazy" decoding="async" src="/projects/menu/scarf.webp"
+                    <img loading="lazy" decoding="async" width="1254" height="1254" src="/projects/menu/scarf.webp"
                       alt=""
                       className="absolute inset-0 h-full w-full object-cover object-[center_22%] transition-all duration-500 ease-out group-hover:scale-[1.035]"
                     />
@@ -2539,7 +2582,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     onMouseEnter={() => setHoveredProjectIndex(1)}
                     onMouseLeave={() => setHoveredProjectIndex(null)}
                   >
-                    <img loading="lazy" decoding="async" src="/projects/menu/knit.webp"
+                    <img loading="lazy" decoding="async" width="1254" height="1254" src="/projects/menu/knit.webp"
                       alt=""
                       className="absolute inset-0 h-full w-full object-cover transition-all duration-500"
                     />
@@ -2563,7 +2606,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                     onMouseLeave={() => setHoveredProjectIndex(null)}
                     aria-label="Browse selected work in the archive"
                   >
-                    <img loading="lazy" decoding="async" src="/projects/menu/statue.webp"
+                    <img loading="lazy" decoding="async" width="1254" height="1254" src="/projects/menu/statue.webp"
                       alt=""
                       className="absolute inset-0 h-full w-full object-cover grayscale opacity-100 transition-all duration-500 group-hover:scale-[1.025]"
                     />
@@ -2714,22 +2757,24 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                   </p>
                 </div>
               </details>
-              <blockquote
-                className="mx-auto max-w-[560px] font-serif text-[18px] italic leading-relaxed text-[#76583c]"
-                style={{ borderLeft: 'none', padding: 0, margin: '12px auto 0' }}
-              >
-                “Art is the elimination of the unnecessary.”
-                <cite className="mt-1 block font-serif text-[14px] font-normal italic tracking-normal text-[#172033]/60">
-                  — Pablo Picasso <span className="mx-1.5 opacity-45">·</span> favorite quote
-                </cite>
-              </blockquote>
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsManifestoOpen(true)}
+                  className="group inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#76583c] hover:text-[#172033] transition-colors duration-300 cursor-pointer"
+                >
+                  <span>Read the Manifesto</span>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#76583c]/40 text-xs transition-transform duration-300 group-hover:scale-110">↗</span>
+                </button>
+              </div>
             </div>
 
           </div>
         </div>
       </div>
 
-      {/* Floating Perspective Control Tool */}
+      {/* Scene calibration tools stay available locally and are excluded from launch builds. */}
+      {ENABLE_SCENE_TOOLS && (
       <div className="fixed bottom-6 right-6 z-[9999] pointer-events-auto hidden lg:flex flex-col items-end gap-2">
         {showPixiCorners && (
           <div className="flex max-h-[78vh] w-[360px] flex-col overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-black/95 p-4 font-sans text-white shadow-2xl">
@@ -3378,6 +3423,45 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             </div>
           </div>
         )}
+      </div>
+      )}
+
+      {/* Manifesto Image Modal */}
+      <div
+        data-lenis-prevent
+        className={`fixed inset-0 z-[100000] flex flex-col items-center justify-start overflow-y-auto bg-black/85 backdrop-blur-md p-4 sm:p-6 md:p-10 pointer-events-auto select-auto transition-all duration-400 ease-out ${isManifestoOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          }`}
+        onClick={() => setIsManifestoOpen(false)}
+      >
+        {/* Floating Close Button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsManifestoOpen(false);
+          }}
+          className="fixed top-5 right-5 sm:top-8 sm:right-8 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#172033] text-white shadow-xl hover:bg-[#76583c] transition-all hover:scale-105 active:scale-95 border border-[#76583c]/30 cursor-pointer"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+
+        {/* Modal Content - Pure Image preview with soft parchment padding & card style */}
+        <div
+          className={`relative my-auto flex w-full max-w-4xl flex-col items-center justify-center rounded-2xl border border-[#76583c]/30 bg-[#f4ebd0] p-4 sm:p-8 shadow-2xl transition-all duration-400 ease-out ${isManifestoOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'
+            }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <img
+            src={isManifestoOpen ? "/projects/meettheartisan/preview.png" : undefined}
+            alt="Artisan Manifesto"
+            width="800"
+            height="1222"
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full object-contain rounded-md shadow-md"
+          />
+        </div>
       </div>
     </div>
   );
