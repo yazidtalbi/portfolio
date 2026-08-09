@@ -87,8 +87,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         overflow: hidden;
       }
       @keyframes mobile-artisan-float {
-        0%, 100% { transform: translate3d(-50%, 0, 0) rotate(-0.6deg); }
-        50% { transform: translate3d(-50%, -8px, 0) rotate(0.6deg); }
+        0%,
+        100% {
+          transform: translate3d(-50%, 0, 0) rotate(-0.6deg);
+        }
+        50% {
+          transform: translate3d(-50%, -8px, 0) rotate(0.6deg);
+        }
       }
       .mobile-artisan-character {
         animation: mobile-artisan-float 5s ease-in-out infinite;
@@ -96,8 +101,15 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         will-change: transform;
       }
       @keyframes mobile-swipe-arrows {
-        0%, 100% { opacity: 0.3; transform: scale(0.88); }
-        50% { opacity: 1; transform: scale(1); }
+        0%,
+        100% {
+          opacity: 0.3;
+          transform: scale(0.88);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
       .mobile-swipe-cue__arrows {
         animation: mobile-swipe-arrows 1.8s ease-in-out infinite;
@@ -190,8 +202,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         overflow: hidden;
         color: #292826;
         background: transparent;
-        transition:
-          visibility 0s linear 1.4s;
+        transition: visibility 0s linear 1.4s;
       }
       .site-loader__veil {
         position: absolute;
@@ -361,9 +372,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding:
-          max(28px, env(safe-area-inset-top))
-          24px
+        padding: max(28px, env(safe-area-inset-top)) 24px
           max(28px, env(safe-area-inset-bottom));
         color: #f5f0e5;
         background:
@@ -433,7 +442,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         padding: 0 24px;
         color: #17120f;
         background: #f5f0e5;
-        font: 700 12px/1 "Instrument Sans", sans-serif;
+        font:
+          700 12px/1 "Instrument Sans",
+          sans-serif;
         letter-spacing: 0.15em;
         text-transform: uppercase;
       }
@@ -455,7 +466,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       aria-modal="true"
       aria-labelledby="mobile-experience-title"
     >
-      <img loading="lazy" decoding="async" src="/assets/yzd6.svg"
+      <img
+        loading="lazy"
+        decoding="async"
+        src="/assets/yzd6.svg"
         alt="Yazid Talbi"
         class="mobile-experience-notice__mark"
       />
@@ -465,8 +479,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           The optimal experience is on desktop.
         </h1>
         <p class="mobile-experience-notice__copy">
-          This portfolio is designed as a cinematic desktop experience. You
-          can still explore its mobile adaptation.
+          This portfolio is designed as a cinematic desktop experience. You can
+          still explore its mobile adaptation.
         </p>
       </div>
       <button
@@ -495,7 +509,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
         let acknowledged = false;
         try {
-          acknowledged = sessionStorage.getItem("mobile-experience-acknowledged") === "1";
+          acknowledged =
+            sessionStorage.getItem("mobile-experience-acknowledged") === "1";
         } catch {}
 
         if (acknowledged) {
@@ -617,18 +632,21 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             window.setTimeout(() => {
               document.body.classList.add("site-loader-expanding");
               loader.classList.add("is-unveiling");
-              window.setTimeout(() => {
-                loader.classList.add("is-finished");
-                document.body.classList.remove(
-                  "site-is-loading",
-                  "site-loader-expanding",
-                  "loader-scene-ready",
-                );
-                document.body.classList.add("scene-intro-ready");
-                window.dispatchEvent(new CustomEvent("site-loader-complete"));
-                window.removeEventListener("resize", syncScenePreviewScale);
-                loader.remove();
-              }, reducedMotion ? 20 : 1400);
+              window.setTimeout(
+                () => {
+                  loader.classList.add("is-finished");
+                  document.body.classList.remove(
+                    "site-is-loading",
+                    "site-loader-expanding",
+                    "loader-scene-ready",
+                  );
+                  document.body.classList.add("scene-intro-ready");
+                  window.dispatchEvent(new CustomEvent("site-loader-complete"));
+                  window.removeEventListener("resize", syncScenePreviewScale);
+                  loader.remove();
+                },
+                reducedMotion ? 20 : 1400,
+              );
             }, remaining);
           };
 
@@ -666,9 +684,14 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       class="fixed top-0 left-0 w-full px-6 py-6 bg-transparent flex items-center z-[100] pointer-events-auto text-white"
     >
       {/* Far left: Logo */}
-      <div class="nav-reveal-item flex w-auto lg:w-[150px] shrink-0 justify-start items-center">
+      <div
+        class="nav-reveal-item flex w-auto lg:w-[150px] shrink-0 justify-start items-center"
+      >
         <a id="nav-logo-link" href="#video-section" class="flex items-center">
-          <img loading="lazy" decoding="async" id="nav-logo"
+          <img
+            loading="lazy"
+            decoding="async"
+            id="nav-logo"
             src="/assets/yzd6.svg"
             alt="YZD Logo"
             class="h-6 w-auto filter invert transition-all duration-300"
@@ -678,49 +701,66 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
       {/* Evenly distributed navigation */}
       <div
-        class="nav-reveal-item hidden lg:flex min-w-0 flex-1 justify-evenly items-center text-[12px] font-bold tracking-widest uppercase"
+        class="nav-reveal-item hidden lg:flex min-w-0 flex-1 justify-evenly items-center text-[9px] md:text-xs font-medium uppercase tracking-[0.15em] font-sans"
       >
         <a
           href="#video-section"
           data-nav-key="conquests"
           class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity"
         >
-          Conquests
+          The Conquests
           <div
             data-nav-dot
             class="absolute hidden -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#D4AF37] rounded-full"
           >
           </div>
         </a>
-        <a href="#video-section" data-nav-key="artisan" class="nav-section-link relative opacity-50 transition-opacity">
+        <a
+          href="#video-section"
+          data-nav-key="artisan"
+          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity"
+        >
           The Artisan
-          <span data-nav-dot class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"></span>
+          <span
+            data-nav-dot
+            class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"
+          ></span>
         </a>
         <a
           href="#creative-class-section"
           data-nav-key="craft"
-          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity">
+          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity"
+        >
           The Craft
-          <span data-nav-dot class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"></span>
+          <span
+            data-nav-dot
+            class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"
+          ></span>
         </a>
         <a
           href="#exhibition-section"
           data-nav-key="philosophy"
-          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity">
+          class="nav-section-link relative opacity-50 hover:opacity-100 transition-opacity"
+        >
           The Philosophy
-          <span data-nav-dot class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"></span>
+          <span
+            data-nav-dot
+            class="absolute hidden -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#D4AF37]"
+          ></span>
         </a>
       </div>
 
       {/* Far right: CTA */}
-      <div class="nav-reveal-item ml-auto flex w-auto lg:w-[220px] shrink-0 justify-end items-center gap-2">
+      <div
+        class="nav-reveal-item ml-auto flex w-auto lg:w-[220px] shrink-0 justify-end items-center gap-2"
+      >
         <a
           id="nav-btn"
           href="#contact"
-          class="border border-white bg-white text-black px-4 lg:px-8 py-2.5 rounded-full text-[10px] md:text-[13px] font-sans lg:font-serif font-semibold lg:font-medium tracking-[0.06em] hover:bg-white/90 transition-colors duration-300 whitespace-nowrap"
+          class="border border-white bg-white text-black px-4 lg:px-6 py-2.5 rounded-full text-[9px] md:text-xs font-sans font-medium uppercase tracking-[0.15em] hover:bg-white/90 transition-colors duration-300 whitespace-nowrap"
         >
-          <span class="lg:hidden">Start a project</span>
-          <span class="hidden lg:inline">Let's thrive together</span>
+          <span class="lg:hidden">REQUEST PARTNERSHIP</span>
+          <span class="hidden lg:inline">REQUEST PARTNERSHIP</span>
         </a>
       </div>
     </nav>
@@ -739,7 +779,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       const contactSection = document.getElementById("contact");
       const footerSection = document.getElementById("footer-section");
       const videoSection = document.getElementById("video-section");
-      const creativeClassSection = document.getElementById("creative-class-section");
+      const creativeClassSection = document.getElementById(
+        "creative-class-section",
+      );
       const navSectionLinks = Array.from(
         document.querySelectorAll<HTMLAnchorElement>(".nav-section-link"),
       );
@@ -750,19 +792,24 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           const isActive = link.dataset.navKey === key;
           link.classList.toggle("opacity-100", isActive);
           link.classList.toggle("opacity-50", !isActive);
-          link.querySelector("[data-nav-dot]")?.classList.toggle("hidden", !isActive);
+          link
+            .querySelector("[data-nav-dot]")
+            ?.classList.toggle("hidden", !isActive);
         });
       };
 
       navSectionLinks.forEach((link) => {
         link.addEventListener("click", (event) => {
-          const target = document.querySelector(link.getAttribute("href") || "");
+          const target = document.querySelector(
+            link.getAttribute("href") || "",
+          );
           if (!(target instanceof HTMLElement)) return;
           event.preventDefault();
 
           const navKey = link.dataset.navKey;
           const navigate = () => {
-            const targetTop = target.getBoundingClientRect().top + window.scrollY;
+            const targetTop =
+              target.getBoundingClientRect().top + window.scrollY;
             const isSceneDestination =
               navKey === "conquests" || navKey === "artisan";
             const sceneNavigator = (window as any).navigateFromOpeningScene;
@@ -789,7 +836,11 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               }
             }
 
-            history.replaceState(null, "", link.getAttribute("href") || location.pathname);
+            history.replaceState(
+              null,
+              "",
+              link.getAttribute("href") || location.pathname,
+            );
             setActiveNavItem(navKey);
           };
 
@@ -860,8 +911,16 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             );
           }
           if (mobileMenuTrigger) {
-            mobileMenuTrigger.classList.remove("border-white/60", "bg-black/20", "text-white");
-            mobileMenuTrigger.classList.add("border-black/30", "bg-white/70", "text-black");
+            mobileMenuTrigger.classList.remove(
+              "border-white/60",
+              "bg-black/20",
+              "text-white",
+            );
+            mobileMenuTrigger.classList.add(
+              "border-black/30",
+              "bg-white/70",
+              "text-black",
+            );
           }
         } else {
           nav.classList.remove("text-black");
@@ -882,8 +941,16 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             );
           }
           if (mobileMenuTrigger) {
-            mobileMenuTrigger.classList.remove("border-black/30", "bg-white/70", "text-black");
-            mobileMenuTrigger.classList.add("border-white/60", "bg-black/20", "text-white");
+            mobileMenuTrigger.classList.remove(
+              "border-black/30",
+              "bg-white/70",
+              "text-black",
+            );
+            mobileMenuTrigger.classList.add(
+              "border-white/60",
+              "bg-black/20",
+              "text-white",
+            );
           }
         }
       };
@@ -891,26 +958,31 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       mobileMenuTrigger?.addEventListener("click", () => {
         window.dispatchEvent(new CustomEvent("toggle-mobile-project-menu"));
       });
-      window.addEventListener("mobile-project-menu-state", ((event: CustomEvent) => {
+      window.addEventListener("mobile-project-menu-state", ((
+        event: CustomEvent,
+      ) => {
         const isOpen = Boolean(event.detail?.open);
         mobileMenuTrigger?.setAttribute("aria-expanded", String(isOpen));
-        mobileMenuTrigger?.setAttribute("aria-label", isOpen ? "Close project menu" : "Open project menu");
+        mobileMenuTrigger?.setAttribute(
+          "aria-label",
+          isOpen ? "Close project menu" : "Open project menu",
+        );
       }) as EventListener);
 
       (window as any).setNavDarkTheme = () => updateNavTheme(true);
       (window as any).setNavLightTheme = () => updateNavTheme(false);
       (window as any).hideNav = () => {
         if (nav) {
-          nav.style.opacity = '0';
-          nav.style.pointerEvents = 'none';
-          nav.style.transition = 'opacity 0.3s ease';
+          nav.style.opacity = "0";
+          nav.style.pointerEvents = "none";
+          nav.style.transition = "opacity 0.3s ease";
         }
       };
       (window as any).showNav = () => {
         if (nav) {
-          nav.style.opacity = '1';
-          nav.style.pointerEvents = 'auto';
-          nav.style.transition = 'opacity 0.3s ease';
+          nav.style.opacity = "1";
+          nav.style.pointerEvents = "auto";
+          nav.style.transition = "opacity 0.3s ease";
         }
       };
 
@@ -958,7 +1030,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             });
             if (activeSection) {
               setActiveNavItem(activeSection.key);
-            } else if (videoSection?.getBoundingClientRect().bottom > viewportProbe) {
+            } else if (
+              videoSection?.getBoundingClientRect().bottom > viewportProbe
+            ) {
               setActiveNavItem(
                 openingSceneState === "artisan"
                   ? "artisan"
@@ -976,7 +1050,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
     </script>
 
     {/* Video/Avatar Section */}
-    <section id="video-section" class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]">
+    <section
+      id="video-section"
+      class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]"
+    >
       <VideoSection client:visible>
         <BrotherAvatar />
       </VideoSection>
@@ -1015,7 +1092,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             <div class="editorial-sans-copy--compact mt-2 text-white/90">
               Strategic direction
             </div>
-            <div class="editorial-sans-copy--compact mt-auto pr-4 text-white/80">
+            <div
+              class="editorial-sans-copy--compact mt-auto pr-4 text-white/80"
+            >
               I help identify what matters, what should be simplified, and where
               the product should go—before time is spent designing the wrong
               solution.
@@ -1030,7 +1109,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
           {/* Row 1, Col 3: Mosaic */}
           <div class="aspect-square rounded-none overflow-hidden relative">
-            <img loading="lazy" decoding="async" src="/assets/mozaic.webp"
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/assets/mozaic.webp"
               alt="Classical Art"
               class="absolute inset-0 w-full h-full object-cover"
             />
@@ -1048,7 +1130,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             <div class="editorial-sans-copy--compact mt-2 text-white/90">
               Distinguished craft
             </div>
-            <div class="editorial-sans-copy--compact mt-auto pr-4 text-white/80">
+            <div
+              class="editorial-sans-copy--compact mt-auto pr-4 text-white/80"
+            >
               Thoughtful hierarchy, precise details, and a distinctive visual
               identity give the product credibility and make it memorable.
             </div>
@@ -1066,7 +1150,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             <div class="editorial-sans-copy--compact mt-2 text-white/90">
               Systems built to last
             </div>
-            <div class="editorial-sans-copy--compact mt-auto pr-4 text-white/80">
+            <div
+              class="editorial-sans-copy--compact mt-auto pr-4 text-white/80"
+            >
               I design reusable patterns, responsive behaviours, connected
               flows, and thoughtful states—not isolated screens that become
               difficult to scale.
@@ -1107,13 +1193,19 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             <div
               class="absolute inset-0 hidden w-full h-full z-0 opacity-0 md:block md:group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none"
             >
-              <img loading="lazy" decoding="async" src="/assets/bird-hd.webp"
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/assets/bird-hd.webp"
                 alt="Pigeon Carrier"
                 class="absolute w-[90%] md:w-[85%] h-auto max-h-[95%] bottom-0 right-[-5%] object-contain object-right-bottom transform group-hover:scale-105 transition-transform duration-700 ease-out origin-bottom-right"
               />
             </div>
 
-            <img loading="lazy" decoding="async" src="/assets/bird-hd.webp"
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/assets/bird-hd.webp"
               alt="Pigeon Carrier"
               class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover md:hidden"
               style="object-position: -180% center;"
@@ -1154,64 +1246,95 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           class="relative flex w-full flex-col justify-center px-0 pb-3 pt-[54px] md:w-[55%] md:pb-[38px] md:p-14 lg:w-[60%]"
         >
           <h2
-            class="text-white font-serif font-medium text-[52px] md:text-[64px] lg:text-[76px] tracking-tighter leading-[0.9] mb-8 md:mb-12 relative z-10"
+            class="text-white font-serif font-medium text-[46px] md:text-[58px] lg:text-[68px] tracking-tighter leading-[0.92] mb-6 md:mb-8 relative z-10"
           >
             The craft evolves.
           </h2>
 
-          <div class="max-w-xl relative mt-4">
+          <div class="max-w-xl relative mt-2">
             <p
-              class="editorial-sans-copy mb-8 pr-8 text-white/90"
+              class="max-w-[500px] text-base md:text-lg lg:text-xl font-sans tracking-tight leading-relaxed mb-7 text-white"
             >
-              Combining strategic thinking, UX craft and AI experimentation,
-              with the right tools carefully selected for each project to create
-              intelligent, memorable products.
+              Every project has its own identity. I bring together the right
+              disciplines, tools and technologies to shape it with purpose.
             </p>
 
-            <div class="flex flex-wrap gap-3 relative z-20 mb-3 md:mb-10">
-              <span
-                class="editorial-sans-copy border border-white/40 bg-transparent text-white px-5 py-2 md:px-6 md:py-2.5 rounded-full inline-flex items-center justify-center"
-                >Product Strategy</span
+            <div class="flex flex-col gap-3 relative z-20 mb-3 md:mb-10">
+              <div
+                class="text-base md:text-lg lg:text-xl font-sans tracking-tight inline-flex items-center gap-3 text-white"
               >
-              <span
-                class="editorial-sans-copy border border-white/40 bg-transparent text-white px-5 py-2 md:px-6 md:py-2.5 rounded-full inline-flex items-center justify-center"
-                >UX & UI Design</span
+                <span
+                  class="w-2 h-2 rotate-45 bg-white shrink-0"
+                  aria-hidden="true"></span>
+                Product Strategy
+              </div>
+              <div
+                class="text-base md:text-lg lg:text-xl font-sans tracking-tight inline-flex items-center gap-3 text-white"
               >
-              <span
-                class="editorial-sans-copy border border-white/40 bg-transparent text-white px-5 py-2 md:px-6 md:py-2.5 rounded-full inline-flex items-center justify-center"
-                >AI Prototyping</span
+                <span
+                  class="w-2 h-2 rotate-45 bg-white shrink-0"
+                  aria-hidden="true"></span>
+                UX & UI Design
+              </div>
+              <div
+                class="text-base md:text-lg lg:text-xl font-sans tracking-tight inline-flex items-center gap-3 text-white"
               >
-              <span
-                class="editorial-sans-copy border border-white/40 bg-transparent text-white px-5 py-2 md:px-6 md:py-2.5 rounded-full inline-flex items-center justify-center"
-                >Agentic Experiences</span
+                <span
+                  class="w-2 h-2 rotate-45 bg-white shrink-0"
+                  aria-hidden="true"></span>
+                AI Prototyping
+              </div>
+              <div
+                class="text-base md:text-lg lg:text-xl font-sans tracking-tight inline-flex items-center gap-3 text-white"
               >
-              <span
-                class="editorial-sans-copy border border-white/40 bg-transparent text-white px-5 py-2 md:px-6 md:py-2.5 rounded-full inline-flex items-center justify-center"
-                >Design Systems</span
+                <span
+                  class="w-2 h-2 rotate-45 bg-white shrink-0"
+                  aria-hidden="true"></span>
+                AI & Agentic Experiences
+              </div>
+              <div
+                class="text-base md:text-lg lg:text-xl font-sans tracking-tight inline-flex items-center gap-3 text-white"
               >
-              <span
-                class="editorial-sans-copy border border-white/40 bg-transparent text-white px-5 py-2 md:px-6 md:py-2.5 rounded-full inline-flex items-center justify-center"
-                >Product Audits</span
+                <span
+                  class="w-2 h-2 rotate-45 bg-white shrink-0"
+                  aria-hidden="true"></span>
+                Design Systems
+              </div>
+              <div
+                class="text-base md:text-lg lg:text-xl font-sans tracking-tight inline-flex items-center gap-3 text-white"
               >
+                <span
+                  class="w-2 h-2 rotate-45 bg-white shrink-0"
+                  aria-hidden="true"></span>
+                Product Audits
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Mobile artwork follows the copy at full width instead of sitting
-          behind it as an absolute desktop composition. */}
+      {
+        /* Mobile artwork follows the copy at full width instead of sitting
+          behind it as an absolute desktop composition. */
+      }
       <div
         class="craft-scene relative z-20 w-full overflow-hidden bg-[#176bc1] md:hidden h-[260px] xs:h-[300px] sm:h-[360px]"
       >
         <div
           class="absolute bottom-0 left-1/2 w-[120%] max-w-none -translate-x-1/2 border-t border-white/35"
         >
-          <img loading="lazy" decoding="async" src="/assets/knife2.webp"
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/assets/knife2.webp"
             alt="Creative tools and Moroccan craft objects"
             class="block h-auto w-full"
           />
         </div>
-        <img loading="lazy" decoding="async" src="/assets/brother/pick.webp"
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/assets/brother/pick.webp"
           alt="A hand arranging the creative tableau"
           class="hidden pointer-events-none absolute left-[35%] top-[2%] z-10 h-auto w-[115%] max-w-none"
         />
@@ -1223,7 +1346,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         class="absolute right-0 top-0 hidden h-full w-full md:block md:w-[85%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
         style="transform: translate(0, 0);"
       >
-        <img loading="lazy" decoding="async" src="/assets/knife2.webp"
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/assets/knife2.webp"
           alt="Creative Standard"
           class="w-full h-full object-cover object-right"
         />
@@ -1235,7 +1361,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         class="absolute right-0 top-0 z-30 hidden md:block pointer-events-none w-[400px] md:w-[60vw] lg:w-[55vw] xl:w-[50vw] origin-top-right transition-transform duration-700 ease-in-out"
         style="transform: translate(44%, -22%) scale(1.1);"
       >
-        <img loading="lazy" decoding="async" src="/assets/brother/pick.webp"
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/assets/brother/pick.webp"
           alt="Animated Pick"
           class="w-full h-auto drop-shadow-2xl"
         />
@@ -1290,7 +1419,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       id="exhibition-section"
       class="relative z-10 w-full bg-white text-[#1A1A1A] flex flex-col items-center border-t border-[#3A2B24]/10 px-5 md:px-12 py-16 md:py-24 overflow-hidden"
     >
-      <div class="mx-auto flex w-full max-w-none flex-col gap-16 md:max-w-[85%] md:gap-24">
+      <div
+        class="mx-auto flex w-full max-w-none flex-col gap-16 md:max-w-[85%] md:gap-24"
+      >
         {/* Title - Stairs Style Centered */}
         <div
           class="relative flex w-full justify-center overflow-visible py-20 font-serif text-[60px] leading-[0.95] tracking-tighter text-[#1A1A1A] md:py-28 md:text-[100px] lg:py-36 lg:text-[130px] xl:text-[160px]"
@@ -1310,10 +1441,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             class="editorial-sans-copy w-full text-left text-gray-800 md:w-[50%]"
           >
             Design thinking functions as a blend of rigorous system architecture
-            and deep empathy for the user. Shaping a complete product from the ground
-            up relies on studying foundational patterns, questioning every interaction,
-            and turning complex problems into clean, intentional, and enduring digital
-            experiences.
+            and deep empathy for the user. Shaping a complete product from the
+            ground up relies on studying foundational patterns, questioning
+            every interaction, and turning complex problems into clean,
+            intentional, and enduring digital experiences.
           </div>
           <div class="hidden md:block w-full md:w-[50%]"></div>
         </div>
@@ -1324,7 +1455,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
           {/* Left Image */}
           <div class="flex w-full justify-start md:w-[45%]">
-            <img loading="lazy" decoding="async" src="/assets/work.webp"
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/assets/work.webp"
               alt="Illustration"
               class="h-auto w-1/2 max-w-[450px] object-contain md:w-full"
             />
@@ -1625,12 +1759,12 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           >
             <div class="mb-10 w-full md:mb-12">
               <h3
-                class="text-[54px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.86] md:leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter"
+                class="text-[44px] md:text-[72px] lg:text-[92px] xl:text-[104px] leading-[0.88] md:leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter"
               >
                 United<br />we thrive
               </h3>
               <p
-                class="editorial-sans-copy mt-5 max-w-xl pr-4 text-[#1A1A1A]/55 md:mt-7"
+                class="editorial-sans-copy--compact mt-4 max-w-xl pr-4 text-[#1A1A1A]/70 md:mt-5"
               >
                 Let’s craft a distinctive product experience that works
                 beautifully and drives meaningful growth.
@@ -1682,14 +1816,19 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
               <div class="mt-4 flex flex-col gap-4 items-start">
                 <button
                   type="submit"
-                  class="bg-[#1A1A1A] text-white rounded-full py-4 px-12 font-medium text-sm hover:bg-black transition-colors block disabled:opacity-50"
-                  >Send Message</button
+                  class="bg-[#1A1A1A] text-white rounded-full py-4 px-12 font-sans font-medium text-[9px] md:text-xs uppercase tracking-[0.15em] hover:bg-black transition-colors block disabled:opacity-50"
+                  >SEND MESSAGE</button
                 >
               </div>
             </form>
 
-            <div class="-mx-5 mt-10 w-[calc(100%+2.5rem)] overflow-hidden md:hidden">
-              <img loading="lazy" decoding="async" src="/assets/bird-hd.webp"
+            <div
+              class="-mx-5 mt-10 w-[calc(100%+2.5rem)] overflow-hidden md:hidden"
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/assets/bird-hd.webp"
                 alt="Pigeon carrying a message"
                 class="block h-auto w-full"
               />
@@ -1756,7 +1895,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
                   if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.classList.remove("opacity-50");
-                    submitBtn.textContent = "Send Message";
+                    submitBtn.textContent = "SEND MESSAGE";
                   }
                   alert("Oops! There was a problem submitting your form.");
                 }
@@ -1770,7 +1909,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       <div
         class="absolute right-0 bottom-0 hidden md:flex md:w-[65%] h-[120%] justify-end items-end pointer-events-none z-10 overflow-hidden translate-y-0"
       >
-        <img loading="lazy" decoding="async" src="/assets/bird-hd.webp"
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/assets/bird-hd.webp"
           alt="Pigeon Carrier"
           class="w-full max-w-[645px] xl:max-w-[815px] h-auto object-cover object-right-bottom translate-x-[5%]"
         />
@@ -1801,9 +1943,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       >
         <div class="flex flex-col items-center gap-4 mb-6">
           <h2
-            class="text-2xl md:text-3xl font-serif font-bold uppercase tracking-tighter text-black"
+            class="text-3xl md:text-5xl font-serif font-semibold tracking-[-0.045em] text-black"
           >
-            Yazid Talbi
+            Yazid <span class="italic">Talbi</span>
           </h2>
         </div>
 
@@ -1875,7 +2017,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
         </div>
 
-        <img loading="lazy" decoding="async" src="/assets/footer2.webp"
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/assets/footer2.webp"
           alt="Footer Scene"
           class="w-[60%] h-auto object-contain relative z-10"
         />
@@ -1953,6 +2098,5 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       window.addEventListener("pageshow", syncLenisState);
       syncLenisState();
     </script>
-
   </body>
 </html>
