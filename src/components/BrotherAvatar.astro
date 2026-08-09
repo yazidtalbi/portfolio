@@ -697,18 +697,18 @@
       const cardProjectiveQ = cardGeometry.getBuffer("aProjectiveQ");
       const baseCardVertices = new Float32Array(cardVertices.data);
       const cardCornerOffsets = {
-        tl: { x: 0, y: 0 },
-        tr: { x: 0, y: 44 },
-        bl: { x: 85, y: 11 },
-        br: { x: -23, y: 2 },
+        tl: { x: -155, y: 0 },
+        tr: { x: 91, y: 44 },
+        bl: { x: -101, y: 90 },
+        br: { x: 169, y: 49 },
       };
-      let conquestsCardScale = 1;
-      const conquestsCardOffset = { x: 0, y: 0 };
-      const conquestsAvatarOffset = { x: 140, y: 0 };
-      const conquestsMonitorTransform = { x: 0, y: 75, scale: 1 };
-      const conquestsPlanTransform = { x: 0, y: 0, scale: 1 };
-      const conquestsTitleTransform = { x: 0, y: 0, scale: 1 };
-      let conquestsAvatarScale = 1;
+      let conquestsCardScale = 1.04;
+      const conquestsCardOffset = { x: -66, y: -61 };
+      const conquestsAvatarOffset = { x: 134, y: 74 };
+      const conquestsMonitorTransform = { x: 121, y: 100, scale: 1.22 };
+      const conquestsPlanTransform = { x: 108, y: 47, scale: 1 };
+      const conquestsTitleTransform = { x: -186, y: 463, scale: 1.26 };
+      let conquestsAvatarScale = 1.11;
       let conquestsCardExpandProgress = 0;
       let conquestsCardOpacity = 0;
       let currentConquestActive = 0;
@@ -2318,13 +2318,10 @@
     }
   }
 
-  // Mobile uses the purpose-built static adaptation in VideoSection. Avoid
-  // downloading and booting the desktop-only WebGL scene on those devices.
-  const desktopSceneQuery = window.matchMedia("(min-width: 1024px)");
   let pixiInitScheduled = false;
 
   const schedulePixiInit = () => {
-    if (!desktopSceneQuery.matches || pixiInitScheduled) return;
+    if (pixiInitScheduled) return;
     pixiInitScheduled = true;
 
     if ("requestIdleCallback" in window) {
@@ -2335,9 +2332,6 @@
   };
 
   schedulePixiInit();
-  desktopSceneQuery.addEventListener("change", schedulePixiInit, {
-    once: true,
-  });
 </script>
 
 <style>

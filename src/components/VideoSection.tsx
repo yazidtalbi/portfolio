@@ -226,19 +226,19 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const [pixiSettingsSaved, setPixiSettingsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [pixiCardScale, setPixiCardScale] = useState(1);
-  const [pixiCardPosition, setPixiCardPosition] = useState({ x: 0, y: 0 });
-  const [conquestsCharacterPosition, setConquestsCharacterPosition] = useState({ x: 140, y: 0 });
-  const [artisanCharacterPosition, setArtisanCharacterPosition] = useState({ x: -380, y: 0 });
-  const [conquestsCharacterScale, setConquestsCharacterScale] = useState(1);
-  const [conquestsMonitorTransform, setConquestsMonitorTransform] = useState({ x: 0, y: 75, scale: 1 });
-  const [conquestsPlanTransform, setConquestsPlanTransform] = useState({ x: 0, y: 0, scale: 1 });
-  const [conquestsTitleTransform, setConquestsTitleTransform] = useState({ x: 0, y: 0, scale: 1 });
+  const [pixiCardScale, setPixiCardScale] = useState(1.04);
+  const [pixiCardPosition, setPixiCardPosition] = useState({ x: -66, y: -61 });
+  const [conquestsCharacterPosition, setConquestsCharacterPosition] = useState({ x: 134, y: 74 });
+  const [artisanCharacterPosition, setArtisanCharacterPosition] = useState({ x: -555, y: 132 });
+  const [conquestsCharacterScale, setConquestsCharacterScale] = useState(1.11);
+  const [conquestsMonitorTransform, setConquestsMonitorTransform] = useState({ x: 121, y: 100, scale: 1.22 });
+  const [conquestsPlanTransform, setConquestsPlanTransform] = useState({ x: 108, y: 47, scale: 1 });
+  const [conquestsTitleTransform, setConquestsTitleTransform] = useState({ x: -186, y: 463, scale: 1.26 });
   const [pixiCorners, setPixiCorners] = useState({
-    tl: { x: 0, y: 0 },
-    tr: { x: 0, y: 44 },
-    bl: { x: 85, y: 11 },
-    br: { x: -23, y: 2 },
+    tl: { x: -155, y: 0 },
+    tr: { x: 91, y: 44 },
+    bl: { x: -101, y: 90 },
+    br: { x: 169, y: 49 },
   });
 
   // 2D Matrix Mode defaults: matrix(1, 0.052, 0.065, 1, 0, 0)
@@ -781,7 +781,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
         setOpeningScrollLocked(false);
         window.scrollTo({
           top: stayOnConquests ? 0 : targetTop,
-          behavior: 'smooth',
+          behavior: stayOnConquests ? 'auto' : 'smooth',
         });
         onComplete?.();
         return;
@@ -2025,7 +2025,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
               className="h-full w-full object-cover"
             />
           </picture>
-          <div ref={sceneContainerRef} className="absolute inset-0 z-10 hidden h-full w-full lg:block">
+          <div ref={sceneContainerRef} className="absolute inset-0 z-10 block h-full w-full">
             <div className="absolute inset-0 w-full h-full initial-zoom-animation origin-[60%_50%]">
               {children}
             </div>

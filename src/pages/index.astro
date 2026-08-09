@@ -131,7 +131,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         }
       }
       body.site-is-loading #main-nav,
-      body.site-is-loading #opening-scene-loader-frame ~ * {
+      body.site-is-loading #opening-scene-loader-frame ~ *:not(#mobile-experience-notice) {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
@@ -150,10 +150,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         opacity: 1;
         transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      @media (min-width: 1024px) {
-        body.avatar-scene-ready .opening-scene-poster-layer {
-          opacity: 0;
-        }
+      body.avatar-scene-ready .opening-scene-poster-layer {
+        opacity: 0;
       }
       .scene-identity-logo {
         opacity: 0;
@@ -755,7 +753,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             Math.min(1, Number(window.avatarLoadProgress) || 0),
           );
           let displayedProgress = 0;
-          let ready = isDesktop ? Boolean(window.avatarController) : false;
+          let ready = Boolean(window.avatarController);
           let fallbackMode = false;
           let finishing = false;
           let lastFrameAt = startedAt;
@@ -781,7 +779,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             if (ready) return;
             ready = true;
             targetProgress = 1;
-            if (isDesktop && window.avatarController) {
+            if (window.avatarController) {
               document.body.classList.add("avatar-scene-ready");
             }
             setStatus("Finalizing experience");
@@ -803,7 +801,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             once: true,
           });
 
-          if (ready && isDesktop) {
+          if (ready) {
             document.body.classList.add("avatar-scene-ready");
             targetProgress = 1;
           }
@@ -812,8 +810,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             const poster = document.getElementById("opening-scene-poster");
             if (!(poster instanceof HTMLImageElement)) return;
             const onPosterReady = () => {
-              targetProgress = Math.max(targetProgress, isDesktop ? 0.12 : 1);
-              if (!isDesktop) markReady();
+              targetProgress = Math.max(targetProgress, 0.12);
             };
             if (poster.complete && poster.naturalWidth > 0) onPosterReady();
             else poster.addEventListener("load", onPosterReady, { once: true });
@@ -837,7 +834,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             // When WebGL is genuinely ready, remove the safety poster while
             // it is still fully covered by the loader. In fallback mode the
             // poster deliberately stays in place.
-            if (isDesktop && !fallbackMode && window.avatarController) {
+            if (!fallbackMode && window.avatarController) {
               const posterLayer = document.querySelector(
                 ".opening-scene-poster-layer",
               );
@@ -1137,10 +1134,26 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             const sceneNavigator = (window as any).navigateFromOpeningScene;
 
             if (navKey === "artisan" && typeof sceneNavigator === "function") {
-              sceneNavigator(0, true, () => {
-                (window as any).openMeetArtisan?.();
-                setActiveNavItem("artisan");
-              });
+              const openArtisan = () => {
+                sceneNavigator(0, true, () => {
+                  (window as any).openMeetArtisan?.();
+                  setActiveNavItem("artisan");
+                });
+              };
+              if (window.scrollY > 2) {
+                const lenis = (window as any).__portfolioLenis;
+                if (lenis) {
+                  lenis.scrollTo(0, {
+                    duration: 0.8,
+                    onComplete: openArtisan,
+                  });
+                } else {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  setTimeout(openArtisan, 500);
+                }
+              } else {
+                openArtisan();
+              }
             } else if (
               typeof sceneNavigator === "function" &&
               (window.scrollY <= 2 || isSceneDestination)
