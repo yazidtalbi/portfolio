@@ -70,13 +70,26 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
                 <span class="project-year">{project.date}</span>
               </header>
 
-              <figure class="project-cover">
+              <figure
+                class="project-cover archive-img-container"
+                data-src={project.images[0]}
+                data-caption={`${project.name} — Main Cover`}
+              >
                 <img
                   src={project.images[0]}
                   alt={`${project.name} project cover`}
                   loading={projectIndex < 2 ? "eager" : "lazy"}
                   decoding="async"
                 />
+                <div class="zoom-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <span>Maximize</span>
+                </div>
               </figure>
 
               <div class="project-info">
@@ -91,13 +104,26 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
               {project.images.length > 1 && (
                 <div class="project-gallery">
                   {project.images.slice(1).map((image, imageIndex) => (
-                    <figure class:list={{ "gallery-wide": imageIndex % 3 === 2 }}>
+                    <figure
+                      class:list={[{ "gallery-wide": imageIndex % 3 === 2 }, "archive-img-container"]}
+                      data-src={image}
+                      data-caption={`${project.name} — Detail ${imageIndex + 1}`}
+                    >
                       <img
                         src={image}
                         alt={`${project.name} project detail ${imageIndex + 2}`}
                         loading="lazy"
                         decoding="async"
                       />
+                      <div class="zoom-badge">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 3 21 3 21 9"></polyline>
+                          <polyline points="9 21 3 21 3 15"></polyline>
+                          <line x1="21" y1="3" x2="14" y2="10"></line>
+                          <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                        <span>Maximize</span>
+                      </div>
                     </figure>
                   ))}
                 </div>
@@ -113,6 +139,118 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
         <a href="/#contact">Start a project <span>↗</span></a>
       </footer>
     </main>
+
+    <!-- Lightbox Modal -->
+    <div id="archive-lightbox" class="archive-lightbox" aria-hidden="true" role="dialog">
+      <div class="lightbox-overlay"></div>
+      <div class="lightbox-container">
+        <button type="button" id="lightbox-close" class="lightbox-close-btn" aria-label="Close fullscreen view">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Close</span>
+        </button>
+
+        <button type="button" id="lightbox-prev" class="lightbox-arrow lightbox-arrow-left" aria-label="Previous image">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button type="button" id="lightbox-next" class="lightbox-arrow lightbox-arrow-right" aria-label="Next image">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="lightbox-media-wrapper">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+
+        <div class="lightbox-footer">
+          <span id="lightbox-caption" class="lightbox-caption"></span>
+          <span id="lightbox-counter" class="lightbox-counter"></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const lightbox = document.getElementById("archive-lightbox");
+        const lightboxImg = document.getElementById("lightbox-img") as HTMLImageElement;
+        const lightboxCaption = document.getElementById("lightbox-caption");
+        const lightboxCounter = document.getElementById("lightbox-counter");
+        const closeBtn = document.getElementById("lightbox-close");
+        const prevBtn = document.getElementById("lightbox-prev");
+        const nextBtn = document.getElementById("lightbox-next");
+        const overlay = lightbox?.querySelector(".lightbox-overlay");
+
+        const imageContainers = Array.from(document.querySelectorAll<HTMLElement>(".archive-img-container"));
+
+        if (!lightbox || !imageContainers.length) return;
+
+        let currentIndex = 0;
+
+        const galleryData = imageContainers.map((container) => ({
+          src: container.getAttribute("data-src") || "",
+          caption: container.getAttribute("data-caption") || "",
+        }));
+
+        function showImage(index: number) {
+          if (!galleryData.length) return;
+          currentIndex = (index + galleryData.length) % galleryData.length;
+          const data = galleryData[currentIndex];
+          if (lightboxImg) {
+            lightboxImg.src = data.src;
+            lightboxImg.alt = data.caption;
+          }
+          if (lightboxCaption) {
+            lightboxCaption.textContent = data.caption;
+          }
+          if (lightboxCounter) {
+            lightboxCounter.textContent = `${currentIndex + 1} / ${galleryData.length}`;
+          }
+        }
+
+        function openLightbox(index: number) {
+          showImage(index);
+          lightbox?.classList.add("active");
+          lightbox?.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+        }
+
+        function closeLightbox() {
+          lightbox?.classList.remove("active");
+          lightbox?.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+        }
+
+        imageContainers.forEach((container, idx) => {
+          container.addEventListener("click", () => openLightbox(idx));
+        });
+
+        closeBtn?.addEventListener("click", closeLightbox);
+        overlay?.addEventListener("click", closeLightbox);
+
+        prevBtn?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          showImage(currentIndex - 1);
+        });
+
+        nextBtn?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          showImage(currentIndex + 1);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (!lightbox?.classList.contains("active")) return;
+          if (e.key === "Escape") closeLightbox();
+          if (e.key === "ArrowLeft") showImage(currentIndex - 1);
+          if (e.key === "ArrowRight") showImage(currentIndex + 1);
+        });
+      });
+    </script>
   </body>
 </html>
 
@@ -342,20 +480,70 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
   }
 
   figure {
+    position: relative;
     margin: 0;
     overflow: hidden;
-    background: #ded8ca;
+    background: #e5ded2;
+    border-radius: 8px;
+  }
+
+  .archive-img-container {
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   figure img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .archive-img-container:hover img {
+    transform: scale(1.02);
+  }
+
+  .zoom-badge {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(23, 32, 51, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+    pointer-events: none;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .archive-img-container:hover .zoom-badge {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .project-cover {
+    width: 100%;
     aspect-ratio: 16 / 9;
+    max-height: 55vh;
+  }
+
+  .project-cover img {
+    max-height: 55vh;
   }
 
   .project-info {
@@ -400,16 +588,169 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
   .project-gallery {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
 
   .project-gallery figure {
-    min-height: 320px;
+    max-height: 55vh;
+    aspect-ratio: 16 / 10;
+  }
+
+  .project-gallery figure img {
+    max-height: 55vh;
   }
 
   .project-gallery .gallery-wide {
     grid-column: 1 / -1;
     aspect-ratio: 16 / 8;
+    max-height: 55vh;
+  }
+
+  .project-gallery .gallery-wide img {
+    max-height: 55vh;
+  }
+
+  /* Fullscreen Lightbox Styles */
+  .archive-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease;
+  }
+
+  .archive-lightbox.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .lightbox-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 20, 33, 0.94);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+  }
+
+  .lightbox-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 40px 24px;
+    pointer-events: none;
+  }
+
+  .lightbox-container > * {
+    pointer-events: auto;
+  }
+
+  .lightbox-close-btn {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .lightbox-close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: scale(1.04);
+  }
+
+  .lightbox-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 20;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .lightbox-arrow:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .lightbox-arrow-left {
+    left: 24px;
+  }
+
+  .lightbox-arrow-right {
+    right: 24px;
+  }
+
+  .lightbox-media-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 90vw;
+    max-height: 80vh;
+    margin: auto;
+  }
+
+  .lightbox-media-wrapper img {
+    max-width: 90vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .lightbox-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .lightbox-counter {
+    color: rgba(255, 255, 255, 0.45);
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
   }
 
   .archive-ending {
@@ -520,18 +861,49 @@ const archiveProjects = projects.filter((project) => project.id !== "vf");
     .project-gallery {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .project-gallery figure,
-    .project-gallery .gallery-wide {
-      min-height: 0;
+    .project-gallery .gallery-wide,
+    .project-cover {
+      max-height: 55vh;
       aspect-ratio: auto;
     }
 
-    .project-gallery img {
-      height: auto;
+    .project-gallery img,
+    .project-cover img {
+      max-height: 55vh;
       object-fit: contain;
+    }
+
+    .zoom-badge {
+      opacity: 1;
+      transform: translateY(0);
+      padding: 5px 10px;
+      font-size: 9px;
+      bottom: 10px;
+      right: 10px;
+    }
+
+    .lightbox-arrow {
+      width: 40px;
+      height: 40px;
+    }
+
+    .lightbox-arrow-left {
+      left: 10px;
+    }
+
+    .lightbox-arrow-right {
+      right: 10px;
+    }
+
+    .lightbox-close-btn {
+      top: 16px;
+      right: 16px;
+      padding: 8px 14px;
+      font-size: 10px;
     }
 
     .archive-ending {

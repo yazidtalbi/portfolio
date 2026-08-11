@@ -17,6 +17,13 @@
   import { getProject, types } from "@theatre/core";
   import projectState from "../brother.json";
 
+  // Reset window.avatarController and body class on page load if canvas is detached
+  if (!document.querySelector("#pixi-container canvas")) {
+    document.body.classList.remove("avatar-scene-ready");
+    window.avatarController = null;
+    window.avatarLoadProgress = 0;
+  }
+
   // Toggle this to false when you want to hide the editor in production
   const ENABLE_STUDIO = false;
   let studio = null;
@@ -140,7 +147,25 @@
 
   async function initPixi() {
     const container = document.getElementById("pixi-container");
-    if (!container || container.querySelector("canvas")) return;
+    if (!container) return;
+    
+    // Destroy previous app instance to prevent WebGL context leaks during HMR / Soft navigation
+    if (window.__PIXI_APP) {
+      try {
+        if (window.__PIXI_APP.view && window.__PIXI_APP.view.parentNode) {
+          window.__PIXI_APP.view.parentNode.removeChild(window.__PIXI_APP.view);
+        }
+        window.__PIXI_APP.destroy(true, { children: true, texture: false });
+      } catch (e) {
+        console.warn("Error destroying previous Pixi instance:", e);
+      }
+      window.__PIXI_APP = null;
+    }
+    
+    // Remove any leftover canvases just in case
+    const oldCanvas = container.querySelector("canvas");
+    if (oldCanvas) oldCanvas.remove();
+
     reportAvatarLoadProgress(0.12, "Loading renderer");
     let PIXI;
     try {
@@ -162,6 +187,7 @@
       resolution: 1, // Clamped to 1 to prevent massive retina display sluggishness
       autoDensity: true,
     });
+    window.__PIXI_APP = app;
 
     container.appendChild(app.view);
     app.view.style.width = "100%";
@@ -196,7 +222,9 @@
 
     try {
       for (const [key, url] of Object.entries(assetUrls)) {
-        PIXI.Assets.add(key, url);
+        if (!PIXI.Assets.resolver.hasKey(key)) {
+          PIXI.Assets.add(key, url);
+        }
       }
 
       const resources = await PIXI.Assets.load(
@@ -215,16 +243,16 @@
       if (document.fonts) {
         await Promise.race([
           Promise.all([
-            document.fonts.load('500 43px "Cormorant Garamond"'),
-            document.fonts.load('600 27px "Cormorant Garamond"'),
-            document.fonts.load('600 390px "Cormorant Garamond"'),
-            document.fonts.load('500 16px "Instrument Sans"'),
-            document.fonts.load('600 17px "Instrument Sans"'),
-            document.fonts.load('400 43px "Amiri"'),
-            document.fonts.load('700 17px "Amiri"'),
+            document.fonts.load('500 43px "Cormorant Garamond"').catch(() => null),
+            document.fonts.load('600 27px "Cormorant Garamond"').catch(() => null),
+            document.fonts.load('600 390px "Cormorant Garamond"').catch(() => null),
+            document.fonts.load('500 16px "Instrument Sans"').catch(() => null),
+            document.fonts.load('600 17px "Instrument Sans"').catch(() => null),
+            document.fonts.load('400 43px "Amiri"').catch(() => null),
+            document.fonts.load('700 17px "Amiri"').catch(() => null),
           ]),
           new Promise((resolve) => window.setTimeout(resolve, 1200)),
-        ]);
+        ]).catch(() => null);
       }
       reportAvatarLoadProgress(0.94, "Composing the opening scene");
       const pixiContainer = new PIXI.Container();
@@ -295,6 +323,7 @@
       });
       conquestsTitleMain.position.set(0, 0);
       conquestsBackdropTitle.addChild(conquestsTitleMain);
+      conquestsBackdropTitle.visible = false;
 
       // Add children in Z-index order (back to front)
       pixiContainer.addChild(sky);
@@ -2312,9 +2341,25 @@
       });
     } catch (error) {
       console.error("PixiJS Initialization Error:", error);
-      window.dispatchEvent(
-        new CustomEvent("avatar-load-error", { detail: { error } }),
-      );
+      if (app) {
+        try {
+          if (app.view && app.view.parentNode) {
+            app.view.parentNode.removeChild(app.view);
+          }
+          app.destroy(true, { children: true, texture: false });
+        } catch (e) {}
+      }
+      pixiInitScheduled = false;
+
+      if ((window._pixiInitRetryCount || 0) < 2) {
+        window._pixiInitRetryCount = (window._pixiInitRetryCount || 0) + 1;
+        console.warn(`Retrying PixiJS initialization (${window._pixiInitRetryCount}/2)...`);
+        window.setTimeout(() => schedulePixiInit(), 300);
+      } else {
+        window.dispatchEvent(
+          new CustomEvent("avatar-load-error", { detail: { error } }),
+        );
+      }
     }
   }
 
@@ -2331,7 +2376,11 @@
     }
   };
 
-  schedulePixiInit();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schedulePixiInit, { once: true });
+  } else {
+    schedulePixiInit();
+  }
 </script>
 
 <style>

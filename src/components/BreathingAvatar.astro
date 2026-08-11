@@ -97,7 +97,9 @@
 
     try {
       for (const [key, url] of Object.entries(assetUrls)) {
-        PIXI.Assets.add(key, url);
+        if (!PIXI.Assets.resolver.hasKey(key)) {
+          PIXI.Assets.add(key, url);
+        }
       }
 
       const resources = await PIXI.Assets.load([

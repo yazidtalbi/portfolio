@@ -51,7 +51,7 @@ const LazyVideo = ({ src, className }: { src: string, className?: string }) => {
   );
 };
 
-export default function VideoSection({ children }: { children?: React.ReactNode }) {
+export default function VideoSection({ children, devArchiveMode = false }: { children?: React.ReactNode, devArchiveMode?: boolean }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const sceneContainerRef = useRef<HTMLDivElement>(null);
@@ -208,15 +208,32 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
   const menuBorderWrapperRef = useRef<HTMLDivElement>(null);
 
   // Project Content
-  const [activeProjectIndex, setActiveProjectIndex] = useState<number | null>(null);
+  const [activeProjectIndex, setActiveProjectIndex] = useState<number | null>(devArchiveMode ? -1 : null);
   const [imagesReady, setImagesReady] = useState(false);
   const [hoveredProjectIndex, setHoveredProjectIndex] = useState<number | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const activeProject = (activeProjectIndex === null || activeProjectIndex === -1) ? null : projectsData[activeProjectIndex];
 
   const projectContentRef = useRef<HTMLDivElement>(null);
   const isProjectContentActive = useRef(false);
   const whiteFlashRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (devArchiveMode && projectContentRef.current) {
+      gsap.set(projectContentRef.current, {
+        autoAlpha: 1,
+        opacity: 1,
+        visibility: 'visible',
+        pointerEvents: 'auto'
+      });
+      isProjectContentActive.current = true;
+      setImagesReady(true);
+      // Immediately hide the loader frame so it doesn't overlap or consume performance
+      const loader = document.getElementById('opening-scene-loader-frame');
+      if (loader) loader.style.display = 'none';
+    }
+  }, [devArchiveMode]);
 
   // --- PERSPECTIVE CONTROL TOOL STATE ---
   const [use3D, setUse3D] = useState(false);
@@ -1500,6 +1517,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             {/* Mobile Scene 1 Meet the Artisan Drawer: Slides in from right when swiping left or clicking scene 1 */}
             <div
               data-lenis-prevent
+              onTouchStart={handleMobileSwipeStart}
+              onTouchEnd={handleMobileSwipeEnd}
               className={`fixed inset-0 z-40 flex flex-col bg-[#eee8dc] text-[#172033] transition-transform duration-500 ease-out lg:hidden ${mobileScene === 1
                 ? 'translate-x-0 pointer-events-auto'
                 : 'translate-x-full pointer-events-none'
@@ -1563,7 +1582,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                       For more than seven years, Yazid has designed products across luxury, consultancy, sports, and high-volume ticketing.
                     </p>
                     <p>
-                      His coding experience connects product direction, interaction, prototyping, motion, and implementation—making ambitious ideas practical and precise.
+                      His practice extends well beyond visual design. Yazid brings extensive coding and development experience to his work, allowing him to connect product direction, interaction design, prototyping, motion, and implementation. He understands how an idea behaves in code and uses that knowledge to make ambitious ideas practical and precise.
                     </p>
                     <blockquote className="font-serif text-lg sm:text-xl italic leading-snug text-[#76583c] pt-2" style={{ borderLeft: 'none', paddingLeft: 0 }}>
                       “Art is the elimination of the unnecessary.”
@@ -1587,6 +1606,8 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             {/* Mobile Scene -1 Conquests Drawer: Slides in from left when swiping right or clicking scene -1 */}
             <div
               data-lenis-prevent
+              onTouchStart={handleMobileSwipeStart}
+              onTouchEnd={handleMobileSwipeEnd}
               className={`fixed inset-0 z-40 flex flex-col bg-[#f4efe4] text-[#17150f] transition-transform duration-500 ease-out lg:hidden ${mobileScene === -1
                 ? 'translate-x-0 pointer-events-auto'
                 : '-translate-x-full pointer-events-none'
@@ -1990,7 +2011,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                 For more than seven years, Yazid has designed products across luxury, consultancy, sports, and high-volume ticketing.
               </p>
               <p>
-                His coding experience connects product direction, interaction, prototyping, motion, and implementation—making ambitious ideas practical and precise.
+                His practice extends well beyond visual design. Yazid brings extensive coding and development experience to his work, allowing him to connect product direction, interaction design, prototyping, motion, and implementation. He understands how an idea behaves in code and uses that knowledge to make ambitious ideas practical and precise.
               </p>
               <blockquote className="font-serif text-[22px] italic leading-snug text-[#76583c]" style={{ borderLeft: 'none', padding: 0, margin: 0 }}>
                 “Art is the elimination of the unnecessary.”
@@ -2126,79 +2147,77 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                 {/* Main Content Area */}
                 <div className="w-full flex flex-col">
                   {activeProjectIndex === -1 ? (
-                    <div className="project-modal-reveal relative flex w-full flex-col bg-[#f2f0e9] pb-20 pt-28 md:pt-32 text-[#111820]">
-                      {/* Red Ribbon Banner (Glued to top-0 right of container) */}
-                      <div className="absolute top-0 right-6 sm:right-12 lg:right-16 z-30 w-[160px] sm:w-[210px] lg:w-[240px] h-[270px] sm:h-[340px] lg:h-[390px] shrink-0 drop-shadow-2xl">
-                        <div
-                          className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#8e1b1b] p-4 lg:p-5 shadow-2xl"
-                          style={{
-                            clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px))',
-                          }}
-                        >
+                    <div className="project-modal-reveal flex w-full flex-col bg-[#f2f0e9] pb-20 text-[#111820]">
+                      <div className="relative w-full max-w-7xl mx-auto pt-28 md:pt-32">
+                        {/* Red Ribbon Banner (Glued to top-0 right of container) */}
+                        <div className="absolute top-0 right-3 md:right-6 z-30 w-[160px] sm:w-[210px] lg:w-[240px] h-[270px] sm:h-[340px] lg:h-[390px] shrink-0 drop-shadow-2xl">
                           <div
-                            className="pointer-events-none absolute inset-[6px] border border-[#c8a24c]/45"
-                            style={{
-                              clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 50px), 50% calc(100% - 4px), 0 calc(100% - 50px))',
-                            }}
-                          />
-                          <div
-                            className="pointer-events-none absolute inset-[2px] border border-[#5a1010]"
+                            className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#8e1b1b] p-4 lg:p-5 shadow-2xl"
                             style={{
                               clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px))',
                             }}
-                          />
-                          <svg className="pointer-events-none absolute inset-0 h-full w-full stroke-[#c8a24c] opacity-25" viewBox="0 0 320 500" fill="none">
-                            <circle cx="160" cy="220" r="125" strokeWidth="1" />
-                            <line x1="0" y1="220" x2="320" y2="220" strokeWidth="1" />
-                            <line x1="160" y1="0" x2="160" y2="500" strokeWidth="1" />
-                            <line x1="30" y1="110" x2="290" y2="330" strokeWidth="0.5" strokeDasharray="3 3" />
-                            <line x1="290" y1="110" x2="30" y2="330" strokeWidth="0.5" strokeDasharray="3 3" />
-                          </svg>
-                          <div className="relative z-10 flex h-full w-full items-center justify-center p-1 pb-8">
-                            <img loading="lazy" decoding="async" src="/projects/menu/new/philosophy-renaissance-transparent.webp"
-                              alt="The Archive statue"
-                              className="max-h-[200px] sm:max-h-[250px] lg:max-h-[285px] w-full object-contain drop-shadow-2xl"
+                          >
+                            <div
+                              className="pointer-events-none absolute inset-[6px] border border-[#c8a24c]/45"
+                              style={{
+                                clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 50px), 50% calc(100% - 4px), 0 calc(100% - 50px))',
+                              }}
                             />
+                            <div
+                              className="pointer-events-none absolute inset-[2px] border border-[#5a1010]"
+                              style={{
+                                clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px))',
+                              }}
+                            />
+                            <svg className="pointer-events-none absolute inset-0 h-full w-full stroke-[#c8a24c] opacity-25" viewBox="0 0 320 500" fill="none">
+                              <circle cx="160" cy="220" r="125" strokeWidth="1" />
+                              <line x1="0" y1="220" x2="320" y2="220" strokeWidth="1" />
+                              <line x1="160" y1="0" x2="160" y2="500" strokeWidth="1" />
+                              <line x1="30" y1="110" x2="290" y2="330" strokeWidth="0.5" strokeDasharray="3 3" />
+                              <line x1="290" y1="110" x2="30" y2="330" strokeWidth="0.5" strokeDasharray="3 3" />
+                            </svg>
+                            <div className="relative z-10 flex h-full w-full items-center justify-center p-1 pb-8">
+                              <img loading="lazy" decoding="async" src="/projects/menu/new/philosophy-renaissance-transparent.webp"
+                                alt="The Archive statue"
+                                className="max-h-[200px] sm:max-h-[250px] lg:max-h-[285px] w-full object-contain drop-shadow-2xl"
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="w-full px-6 pb-32 sm:pb-40 lg:pb-48 md:px-12 lg:px-16 pr-[180px] sm:pr-[240px] lg:pr-[280px]">
-                        <div className="max-w-3xl">
-                          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111820]/55">
-                            Selected work · Experiments · Identities
-                          </p>
-                          <h1 className="mb-5 font-serif text-5xl font-medium leading-[0.82] tracking-[-0.05em] text-[#111820] sm:text-7xl md:text-8xl lg:text-9xl">
-                            The Archive
-                          </h1>
-                          <p className="max-w-2xl text-[18px] font-medium leading-snug tracking-tight text-[#111820] md:text-[24px]">
-                            A collection of other digital works, brand identities, and experiments.
-                          </p>
+                        <div className="w-full px-3 pb-32 md:px-6 sm:pb-40 lg:pb-48">
+                          <div className="max-w-3xl">
+                            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111820]/55">
+                              Selected work · Experiments · Identities
+                            </p>
+                            <h1 className="mb-5 font-serif text-5xl font-medium leading-[0.82] tracking-[-0.05em] text-[#111820] sm:text-7xl md:text-8xl lg:text-9xl">
+                              The Archive
+                            </h1>
+                            <p className="max-w-2xl text-[18px] font-medium leading-snug tracking-tight text-[#111820] md:text-[24px]">
+                              A collection of other digital works, brand identities, and experiments.
+                            </p>
+                          </div>
                         </div>
                       </div>
                       {projectsData.slice(6).map((proj, i) => (
                         <article key={i} className="relative flex flex-col pb-28 md:pb-40">
                           {/* Full-width line separating projects */}
-                          <header className="sticky top-0 z-40 grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 border-y border-black/25 bg-[#f2f0e9]/95 px-6 py-4 backdrop-blur-md md:gap-8 md:px-12 lg:px-16">
-                            <span className="font-mono text-[10px] tracking-[0.16em] text-[#111820]/55">
-                              {(i + 1).toString().padStart(2, '0')}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-[#111820]/50">
-                                {proj.shortCategory || proj.services}
-                              </p>
-                              <h2 className="mt-1 truncate font-serif text-3xl font-semibold leading-none tracking-[-0.025em] text-[#111820] md:text-5xl">
-                                {proj.name}
-                              </h2>
+                          <header className="sticky top-0 z-40 w-full border-y border-black/25 bg-[#f2f0e9]/95 backdrop-blur-md">
+                            <div className="grid w-full max-w-7xl mx-auto grid-cols-[1fr_auto] items-center gap-4 px-3 py-4 md:gap-8 md:px-6">
+                              <div className="min-w-0">
+                                <h2 className="truncate font-serif text-3xl font-semibold leading-none tracking-[-0.025em] text-[#111820] md:text-5xl">
+                                  {proj.name}
+                                </h2>
+                              </div>
+                              <span className="font-serif text-lg font-semibold text-[#111820]/65 md:text-2xl">
+                                {proj.date}
+                              </span>
                             </div>
-                            <span className="font-serif text-lg font-semibold text-[#111820]/65 md:text-2xl">
-                              {proj.date}
-                            </span>
                           </header>
 
                           {/* Inset separator inside the project */}
-                          <section className="flex w-full flex-col gap-6 px-6 py-10 md:px-12 md:py-14 lg:px-16">
-                            <p className="max-w-5xl font-serif text-[24px] font-medium leading-[1.28] text-[#111820] md:text-[32px]">
+                          <section className="flex w-full max-w-7xl mx-auto flex-col gap-6 px-3 py-10 md:px-6 md:py-14">
+                            <p className="w-full font-serif text-[24px] font-medium leading-[1.28] text-[#111820] md:text-[32px]">
                               {proj.description}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-2">
@@ -2211,14 +2230,33 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                           </section>
 
                           <div className="relative w-full flex-1 overflow-hidden bg-transparent px-3 pt-2 md:px-6 md:pt-2">
-                            <div className="flex w-full flex-col gap-5 md:gap-8">
+                            <div className="flex w-full flex-col gap-5 md:gap-8 items-center">
                               {proj.images.map((src, idx) => {
-                                if (!imagesReady) return <div key={idx} className="min-h-[70vh] w-full bg-black/5" />;
+                                if (!imagesReady) return <div key={idx} className="min-h-[70vh] w-full max-w-[80vh] bg-black/5" />;
                                 const isVideo = src.toLowerCase().endsWith('.mp4');
-                                if (isVideo) {
-                                  return <LazyVideo key={idx} src={src} className="h-auto w-full border border-black/15" />;
-                                }
-                                return <img key={idx} src={src} alt={`${proj.name} visual ${idx + 1}`} loading="lazy" decoding="async" className="h-auto w-full border border-black/15" />;
+                                const content = isVideo ? (
+                                  <LazyVideo src={src} className="w-full max-w-[80vh] max-h-[80vh] object-contain block border border-black/15" />
+                                ) : (
+                                  <img src={src} alt={`${proj.name} visual ${idx + 1}`} loading="lazy" decoding="async" className="w-full max-w-[80vh] max-h-[80vh] object-contain block border border-black/15" />
+                                );
+                                
+                                return (
+                                  <div key={idx} className="relative group w-full max-w-[80vh] inline-flex justify-center">
+                                    {content}
+                                    <button 
+                                      onClick={() => setLightboxImage(src)}
+                                      className="absolute bottom-4 right-4 bg-black/60 hover:bg-black text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-auto z-10 shadow-lg border border-white/10"
+                                      aria-label="Zoom in fullscreen"
+                                    >
+                                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <polyline points="9 21 3 21 3 15"></polyline>
+                                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                                      </svg>
+                                    </button>
+                                  </div>
+                                );
                               })}
                             </div>
                           </div>
@@ -2297,9 +2335,9 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                                   <div className="w-full max-w-[85rem] mx-auto px-4 md:px-8 lg:px-12">
                                     <div className="relative w-full overflow-hidden shadow-sm rounded-sm">
                                       {firstImage.toLowerCase().endsWith('.mp4') ? (
-                                        <LazyVideo src={firstImage} className="w-full h-auto block relative z-0" />
+                                        <LazyVideo src={firstImage} className="w-full max-h-[60vh] object-contain mx-auto block relative z-0" />
                                       ) : (
-                                        <img src={firstImage} alt={`${activeProject.name} main showcase visual`} loading="lazy" decoding="async" className="w-full h-auto block relative z-0" />
+                                        <img src={firstImage} alt={`${activeProject.name} main showcase visual`} loading="lazy" decoding="async" className="w-full max-h-[60vh] object-contain mx-auto block relative z-0" />
                                       )}
                                     </div>
                                   </div>
@@ -2446,7 +2484,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                                           {isVideo ? (
                                             <LazyVideo
                                               src={src}
-                                              className="w-full h-auto block relative z-0"
+                                              className="w-full max-h-[60vh] object-contain mx-auto block relative z-0"
                                             />
                                           ) : (
                                             <img
@@ -2454,7 +2492,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
                                               alt={`${activeProject.name} visual ${i + 2}`}
                                               loading="lazy"
                                               decoding="async"
-                                              className="w-full h-auto block relative z-0"
+                                              className="w-full max-h-[60vh] object-contain mx-auto block relative z-0"
                                             />
                                           )}
                                         </div>
@@ -2638,7 +2676,7 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             onClick={openArtisanDetail}
             onMouseEnter={() => setHoveredProjectIndex(3)}
             onMouseLeave={() => setHoveredProjectIndex(null)}
-            className="artisan-eyebrow pointer-events-auto group inline-flex items-center gap-4 text-white"
+            className="artisan-eyebrow pointer-events-auto group inline-flex items-center gap-4 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
             aria-label="Meet the Artisan"
           >
             <span className="h-3.5 w-3.5 shrink-0 rotate-45 bg-[#f5d061] transition-transform duration-300 group-hover:rotate-[135deg]" aria-hidden="true" />
@@ -3462,6 +3500,41 @@ export default function VideoSection({ children }: { children?: React.ReactNode 
             className="h-auto w-full object-contain rounded-md shadow-md"
           />
         </div>
+      </div>
+
+      {/* Fullscreen Image Lightbox Modal */}
+      <div
+        data-lenis-prevent
+        className={`fixed inset-0 z-[100000] flex flex-col items-center justify-center overflow-y-auto bg-black/95 backdrop-blur-md p-4 sm:p-6 md:p-10 pointer-events-auto select-auto transition-all duration-300 ease-out ${lightboxImage ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'}`}
+        onClick={() => setLightboxImage(null)}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setLightboxImage(null);
+          }}
+          className="fixed top-5 right-5 sm:top-8 sm:right-8 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white shadow-xl hover:bg-white hover:text-black transition-all hover:scale-105 active:scale-95 border border-white/20 cursor-pointer backdrop-blur-sm"
+          aria-label="Close lightbox"
+        >
+          ✕
+        </button>
+
+        {lightboxImage && (
+          <div className="relative w-full h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            {lightboxImage.toLowerCase().endsWith('.mp4') ? (
+              <video src={lightboxImage} autoPlay loop muted playsInline className="max-w-full max-h-full object-contain drop-shadow-2xl rounded-sm" />
+            ) : (
+              <img
+                src={lightboxImage}
+                alt="Fullscreen preview"
+                loading="lazy"
+                decoding="async"
+                className="max-w-full max-h-full object-contain drop-shadow-2xl rounded-sm"
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

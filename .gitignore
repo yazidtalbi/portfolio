@@ -27,3 +27,5 @@ pnpm-debug.log*
 .vercel
 .vercel/output
 
+# Resume HTML files
+public/resume*.html

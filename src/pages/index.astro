@@ -52,6 +52,13 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         line-height: 1.4 !important;
         letter-spacing: -0.02em !important;
       }
+      .editorial-sans-copy--medium {
+        font-family: "Instrument Sans", sans-serif !important;
+        font-size: clamp(17px, 1.25vw, 22px) !important;
+        font-weight: 400 !important;
+        line-height: 1.4 !important;
+        letter-spacing: -0.02em !important;
+      }
       /* Subtle noise texture to match the premium paper-like background in the reference */
       .bg-noise {
         background-color: #f6f5f0;
@@ -753,7 +760,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             Math.min(1, Number(window.avatarLoadProgress) || 0),
           );
           let displayedProgress = 0;
-          let ready = Boolean(window.avatarController);
+          let ready = Boolean(
+            window.avatarController && document.querySelector("#pixi-container canvas")
+          );
           let fallbackMode = false;
           let finishing = false;
           let lastFrameAt = startedAt;
@@ -779,18 +788,32 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             if (ready) return;
             ready = true;
             targetProgress = 1;
-            if (window.avatarController) {
+            if (window.avatarController && document.querySelector("#pixi-container canvas")) {
               document.body.classList.add("avatar-scene-ready");
             }
             setStatus("Finalizing experience");
           };
 
-          const usePosterFallback = () => {
+          const usePosterFallback = (e) => {
             if (ready) return;
             fallbackMode = true;
             ready = true;
             targetProgress = 1;
             setStatus("Opening portfolio");
+            
+            if (e && e.detail && e.detail.error) {
+              const errText = document.createElement("div");
+              errText.style.position = "fixed";
+              errText.style.bottom = "20px";
+              errText.style.left = "20px";
+              errText.style.color = "white";
+              errText.style.zIndex = "999999";
+              errText.style.background = "red";
+              errText.style.padding = "10px";
+              errText.style.fontFamily = "monospace";
+              errText.innerText = "ERROR: " + (e.detail.error.message || e.detail.error || "Unknown Error");
+              document.body.appendChild(errText);
+            }
           };
 
           window.addEventListener("avatar-load-progress", onLoadProgress);
@@ -834,7 +857,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             // When WebGL is genuinely ready, remove the safety poster while
             // it is still fully covered by the loader. In fallback mode the
             // poster deliberately stays in place.
-            if (!fallbackMode && window.avatarController) {
+            if (!fallbackMode && window.avatarController && document.querySelector("#pixi-container canvas")) {
               const posterLayer = document.querySelector(
                 ".opening-scene-poster-layer",
               );
@@ -1408,7 +1431,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         >
           The Artisan Pact
         </h2>
-        <p class="editorial-sans-copy text-[#4a4a4a] max-w-3xl mx-auto">
+        <p class="editorial-sans-copy--medium text-[#4a4a4a] max-w-3xl mx-auto">
           Product design practice shaped by clarity, depth, and long-term
           thinking.
         </p>
@@ -1559,11 +1582,12 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             >
               Together we thrive
             </h3>
-            <button
-              class="mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider"
+            <a
+              href="#contact"
+              class="mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider text-center"
             >
               Request partnership
-            </button>
+            </a>
           </div>
         </div>
       </div>
