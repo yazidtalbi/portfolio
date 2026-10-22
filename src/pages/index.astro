@@ -785,7 +785,9 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
           };
 
           const markReady = () => {
-            if (ready) return;
+            if (ready && !fallbackMode) return;
+            fallbackMode = false;
+            document.body.classList.remove("scene-load-fallback");
             ready = true;
             targetProgress = 1;
             if (window.avatarController && document.querySelector("#pixi-container canvas")) {
@@ -801,19 +803,10 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             targetProgress = 1;
             setStatus("Opening portfolio");
             
-            if (e && e.detail && e.detail.error) {
-              const errText = document.createElement("div");
-              errText.style.position = "fixed";
-              errText.style.bottom = "20px";
-              errText.style.left = "20px";
-              errText.style.color = "white";
-              errText.style.zIndex = "999999";
-              errText.style.background = "red";
-              errText.style.padding = "10px";
-              errText.style.fontFamily = "monospace";
-              errText.innerText = "ERROR: " + (e.detail.error.message || e.detail.error || "Unknown Error");
-              document.body.appendChild(errText);
-            }
+            document.body.classList.add("scene-load-fallback");
+            document.body.classList.remove("avatar-scene-ready", "opening-scene-scroll-locked");
+            window.dispatchEvent(new CustomEvent("scene-load-fallback"));
+
           };
 
           window.addEventListener("avatar-load-progress", onLoadProgress);
@@ -828,6 +821,8 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
             document.body.classList.add("avatar-scene-ready");
             targetProgress = 1;
           }
+
+          if (!ready && window.avatarLoadError) usePosterFallback();
 
           const watchScenePoster = () => {
             const poster = document.getElementById("opening-scene-poster");
@@ -848,23 +843,12 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
           // On a severely constrained connection the poster is a safe,
           // intentional fallback. Never leave the visitor trapped in a loader.
-          window.setTimeout(usePosterFallback, 90000);
+          const fallbackTimer = window.setTimeout(usePosterFallback, 12000);
 
           const finishLoader = () => {
             if (finishing) return;
             finishing = true;
-
-            // When WebGL is genuinely ready, remove the safety poster while
-            // it is still fully covered by the loader. In fallback mode the
-            // poster deliberately stays in place.
-            if (!fallbackMode && window.avatarController && document.querySelector("#pixi-container canvas")) {
-              const posterLayer = document.querySelector(
-                ".opening-scene-poster-layer",
-              );
-              if (posterLayer instanceof HTMLElement) {
-                posterLayer.style.display = "none";
-              }
-            }
+            window.clearTimeout(fallbackTimer);
 
             if (valueElement) {
               valueElement.textContent = formatArabicIndicNumber(100);
@@ -981,7 +965,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
 
             const percentage = Math.min(
               100,
-              Math.max(0, Math.round(displayedProgress * 100)),
+              Math.max(0, Math.floor(displayedProgress * 100)),
             );
             if (valueElement) {
               valueElement.textContent = formatArabicIndicNumber(percentage);
@@ -1017,6 +1001,20 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
         }
       })();
     </script>
+
+    <noscript>
+      <style>
+        #site-loader, #site-prelude, #mobile-experience-notice { display: none !important; }
+        body.site-is-loading { overflow: auto; }
+        body.site-is-loading #main-nav,
+        body.site-is-loading #opening-scene-loader-frame ~ *,
+        .scene-identity-logo, .scene-identity-role, .nav-reveal-item {
+          opacity: 1 !important; visibility: visible !important;
+          transform: none !important; filter: none !important; clip-path: none !important;
+        }
+        #opening-scene-loader-frame { transform: none !important; }
+      </style>
+    </noscript>
 
     {/* Navigation Bar */}
     <nav
@@ -1414,7 +1412,7 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       class="relative z-0 h-auto w-full overflow-hidden lg:h-[100dvh]"
     >
       <h1 class="sr-only">Yazid Talbi — Product and UI/UX Designer in Morocco</h1>
-      <VideoSection client:visible>
+      <VideoSection client:load>
         <BrotherAvatar />
       </VideoSection>
     </section>

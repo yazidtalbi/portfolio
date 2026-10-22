@@ -764,9 +764,13 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
     const TOTAL_STEPS = 1;
 
     const setOpeningScrollLocked = (locked: boolean) => {
+      locked = locked && !document.body.classList.contains('scene-load-fallback');
       (window as any).openingSceneScrollLocked = locked;
       document.body.classList.toggle('opening-scene-scroll-locked', locked);
     };
+
+    const releaseFallbackScroll = () => setOpeningScrollLocked(false);
+    window.addEventListener('scene-load-fallback', releaseFallbackScroll);
 
     // The document must not move at all while the identity scene is active.
     if (window.innerWidth >= 1024 && window.scrollY <= 2) {
@@ -844,6 +848,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
     (window as any).navigateToOpeningScene = navigateToOpeningScene;
 
     const handleWheel = (e: WheelEvent) => {
+      if (document.body.classList.contains('scene-load-fallback')) return;
       if (window.innerWidth < 1024) return;
       if (isProjectContentActive.current) return;
 
@@ -915,6 +920,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
     };
 
     const handleConquestsSceneWheel = (e: WheelEvent) => {
+      if (document.body.classList.contains('scene-load-fallback')) return;
       if (
         window.innerWidth < 1024 ||
         currentStep < TOTAL_STEPS ||
@@ -958,6 +964,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
     });
 
     return () => {
+      window.removeEventListener('scene-load-fallback', releaseFallbackScroll);
       window.removeEventListener('wheel', handleWheel, { capture: true });
       windowRef.current?.removeEventListener(
         'wheel',

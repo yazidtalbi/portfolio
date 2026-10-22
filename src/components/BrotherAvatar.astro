@@ -22,6 +22,7 @@
     document.body.classList.remove("avatar-scene-ready");
     window.avatarController = null;
     window.avatarLoadProgress = 0;
+    window.avatarLoadError = null;
   }
 
   // Toggle this to false when you want to hide the editor in production
@@ -171,6 +172,7 @@
     try {
       PIXI = await import("pixi.js");
     } catch (error) {
+      window.avatarLoadError = error;
       console.error("PixiJS Renderer Load Error:", error);
       window.dispatchEvent(
         new CustomEvent("avatar-load-error", { detail: { error } }),
@@ -180,47 +182,48 @@
     reportAvatarLoadProgress(0.24, "Preparing the atelier");
 
     // Setup Canvas and Application to a fixed 1440p internal resolution
-    const app = new PIXI.Application({
-      width: 2560,
-      height: 1440,
-      backgroundAlpha: 0,
-      resolution: 1, // Clamped to 1 to prevent massive retina display sluggishness
-      autoDensity: true,
-    });
-    window.__PIXI_APP = app;
-
-    container.appendChild(app.view);
-    app.view.style.width = "100%";
-    app.view.style.height = "100%";
-    app.view.style.objectFit = "cover";
-
-    const assetUrls = {
-      sky: "/assets/brother/sky.webp",
-      desk: "/assets/brother/ionicdesk.webp",
-      curtain: "/assets/brother/curtain.webp",
-      pc: "/assets/brother/pc.webp",
-      plan: "/assets/brother/plan.webp",
-      head: "/assets/brother/head.webp",
-      blink: "/assets/brother/blink.webp",
-      body: "/assets/brother/body.webp",
-      hand: "/assets/brother/hand.webp",
-      meetYears: "/projects/artisan/meet/years.webp",
-      meetWork: "/projects/artisan/meet/work.webp",
-      meetUicraft: "/projects/artisan/meet/uicraft.webp",
-      meetAvailable: "/projects/artisan/meet/available.webp",
-      menuAfus: "/projects/menu/new/afus-renaissance-transparent.webp",
-      menuVisitFootball: "/projects/menu/new/visitfootball-renaissance-transparent.webp",
-      menuPhilosophy: "/projects/menu/new/philosophy-renaissance-transparent.webp",
-      projectAfus: "/projects/menu/knit.webp",
-      projectOnseek: "/projects/onseek/1.webp",
-      projectVisitfootball: "/projects/menu/scarf.webp",
-      projectZemium: "/projects/zemium/1.webp",
-      projectPve: "/projects/pvenergy/1.webp",
-      projectSelenitis: "/projects/selenitis/1.webp",
-      projectArchive: "/projects/menu/statue.webp",
-    };
-
+    let app;
     try {
+      app = new PIXI.Application({
+        width: 2560,
+        height: 1440,
+        backgroundAlpha: 0,
+        resolution: 1, // Clamped to 1 to prevent massive retina display sluggishness
+        autoDensity: true,
+      });
+      window.__PIXI_APP = app;
+
+      container.appendChild(app.view);
+      app.view.style.width = "100%";
+      app.view.style.height = "100%";
+      app.view.style.objectFit = "cover";
+
+      const assetUrls = {
+        sky: "/assets/brother/sky.webp",
+        desk: "/assets/brother/ionicdesk.webp",
+        curtain: "/assets/brother/curtain.webp",
+        pc: "/assets/brother/pc.webp",
+        plan: "/assets/brother/plan.webp",
+        head: "/assets/brother/head.webp",
+        blink: "/assets/brother/blink.webp",
+        body: "/assets/brother/body.webp",
+        hand: "/assets/brother/hand.webp",
+        meetYears: "/projects/artisan/meet/years.webp",
+        meetWork: "/projects/artisan/meet/work.webp",
+        meetUicraft: "/projects/artisan/meet/uicraft.webp",
+        meetAvailable: "/projects/artisan/meet/available.webp",
+        menuAfus: "/projects/menu/new/afus-renaissance-transparent.webp",
+        menuVisitFootball: "/projects/menu/new/visitfootball-renaissance-transparent.webp",
+        menuPhilosophy: "/projects/menu/new/philosophy-renaissance-transparent.webp",
+        projectAfus: "/projects/menu/knit.webp",
+        projectOnseek: "/projects/onseek/1.webp",
+        projectVisitfootball: "/projects/menu/scarf.webp",
+        projectZemium: "/projects/zemium/1.webp",
+        projectPve: "/projects/pvenergy/1.webp",
+        projectSelenitis: "/projects/selenitis/1.webp",
+        projectArchive: "/projects/menu/statue.webp",
+      };
+
       for (const [key, url] of Object.entries(assetUrls)) {
         if (!PIXI.Assets.resolver.hasKey(key)) {
           PIXI.Assets.add(key, url);
@@ -1423,8 +1426,6 @@
           this.headTargetY = target;
         },
       };
-      reportAvatarLoadProgress(1, "Scene ready");
-      window.dispatchEvent(new CustomEvent("avatar-controller-ready"));
       // Animation variables
       let currentConfig = avatarObj.value;
 
@@ -1767,7 +1768,7 @@
       // Opening reveal: all three compositions shrink into their authored scale
       // over four seconds. Keeping this independent from the dive progress means
       // the existing scroll animation still starts from exactly the same state.
-      let firstSceneRevealStartedAt = document.getElementById("site-loader")
+      let firstSceneRevealStartedAt = document.body.classList.contains("site-is-loading")
         ? null
         : performance.now();
       const firstSceneRevealDuration = 4000;
@@ -2339,7 +2340,16 @@
           );
         }
       });
+      // Finish setup and render the first composed frame before removing the poster.
+      app.ticker.update(performance.now());
+      app.render();
+      window.avatarLoadError = null;
+      reportAvatarLoadProgress(1, "Scene ready");
+      window.dispatchEvent(new CustomEvent("avatar-controller-ready"));
     } catch (error) {
+      window.avatarController = null;
+      window.__PIXI_APP = null;
+      document.body.classList.remove("avatar-scene-ready");
       console.error("PixiJS Initialization Error:", error);
       if (app) {
         try {
@@ -2356,6 +2366,7 @@
         console.warn(`Retrying PixiJS initialization (${window._pixiInitRetryCount}/2)...`);
         window.setTimeout(() => schedulePixiInit(), 300);
       } else {
+        window.avatarLoadError = error;
         window.dispatchEvent(
           new CustomEvent("avatar-load-error", { detail: { error } }),
         );
@@ -2369,11 +2380,7 @@
     if (pixiInitScheduled) return;
     pixiInitScheduled = true;
 
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(() => initPixi(), { timeout: 800 });
-    } else {
-      window.setTimeout(() => initPixi(), 120);
-    }
+    void initPixi();
   };
 
   if (document.readyState === "loading") {
