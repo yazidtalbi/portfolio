@@ -4,7 +4,7 @@ import react from "@astrojs/react";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 
-import vercel from "@astrojs/vercel/serverless";
+import vercel from "@astrojs/vercel/static";
 
 const excludedSitemapPaths = new Set([
   "/about/",
@@ -18,7 +18,7 @@ const excludedSitemapPaths = new Set([
 // https://astro.build/config
 export default defineConfig({
   site: "https://yazidtalbi.com",
-  output: "hybrid",
+  output: "static",
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),
