@@ -14,6 +14,7 @@ const CARD_PERSPECTIVE_TRANSFORM =
 const PIXI_CARD_SETTINGS_KEY = 'pixiConquestsCardSettings_v1';
 const ENABLE_SCENE_TOOLS = import.meta.env.DEV;
 const VisitFootballCaseStudy = lazy(() => import('./VisitFootballCaseStudy'));
+const AfusCaseStudy = lazy(() => import('./AfusCaseStudy'));
 
 const LazyVideo = ({ src, className }: { src: string, className?: string }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1679,8 +1680,10 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                       </button>
 
                       {/* Afus Ribbon */}
-                      <div
-                        className="relative flex h-[330px] sm:h-[370px] w-full flex-col items-center justify-between overflow-hidden bg-[#c4a557] p-2 text-center text-[#211d19] shadow-xl"
+                      <button
+                        type="button"
+                        onClick={() => handlePlayClick(0)}
+                        className="relative flex h-[330px] sm:h-[370px] w-full flex-col items-center justify-between overflow-hidden bg-[#c4a557] p-2 text-center text-[#211d19] shadow-xl transition-transform active:scale-[0.98]"
                         style={{
                           clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 24px), 50% 100%, 0 calc(100% - 24px))',
                         }}
@@ -1693,9 +1696,9 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                           <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileScene === -1 ? "/projects/menu/new/afus-renaissance-transparent.webp" : undefined} alt="Afus artwork" className="max-h-[135px] sm:max-h-[155px] w-full object-contain drop-shadow-lg" />
                         </div>
                         <div className="pb-8 text-[8px] font-bold uppercase tracking-widest text-[#4a3910]/70">
-                          COMING SOON
+                          VIEW CASE STUDY
                         </div>
-                      </div>
+                      </button>
 
                       {/* The Archive Ribbon */}
                       <button
@@ -1842,13 +1845,13 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
               <span className="mt-3 text-[12px] text-[#211d19]/55">Product redesign · Design system</span>
             </a>
 
-            <div className="flex min-h-[118px] flex-col justify-center py-6">
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/45">Next conquest</span>
+            <a href="/afus" className="group flex min-h-[118px] flex-col justify-center py-6 text-[#211d19]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-black/45">Case study</span>
               <span className="mt-2 flex items-end justify-between">
                 <span className="font-serif text-[30px] font-semibold">AFUS</span>
-                <span className="text-[12px] text-black/50">Coming soon</span>
+                <span className="text-[20px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
               </span>
-            </div>
+            </a>
 
             <a href="/archive" className="group flex min-h-[112px] flex-col justify-center py-6 text-[#211d19]">
               <span className="flex items-end justify-between">
@@ -1912,13 +1915,13 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             </button>
 
             <div className="grid grid-cols-2 gap-3 max-[380px]:flex max-[380px]:snap-x max-[380px]:snap-mandatory max-[380px]:overflow-x-auto max-[380px]:pb-2">
-              <div className="flex min-h-[180px] min-w-0 flex-col overflow-hidden border border-black/15 bg-white max-[380px]:min-w-[78vw] max-[380px]:snap-start">
+              <button type="button" onClick={() => handlePlayClick(0)} className="flex min-h-[180px] min-w-0 flex-col overflow-hidden border border-black/15 bg-white text-left text-[#211d19] max-[380px]:min-w-[78vw] max-[380px]:snap-start" aria-label="Explore the AFUS case study">
                 <span className="flex shrink-0 flex-col p-4">
-                  <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-black/60">Next conquest</span>
+                  <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-black/60">Case study</span>
                   <span className="mt-2 font-serif text-[25px] font-semibold leading-none">AFUS</span>
                 </span>
                 <img loading="lazy" decoding="async" width="1254" height="1254" src={mobileMenuOpen ? "/projects/menu/knit.webp" : undefined} alt="" className="min-h-0 flex-1 w-full object-cover grayscale" />
-              </div>
+              </button>
 
               <button
                 type="button"
@@ -2099,7 +2102,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             <div
               id="project-scroll-modal"
               data-lenis-prevent
-              className={`w-full h-full bg-[#f4f1e1] overflow-y-auto overflow-x-hidden relative shadow-[0_28px_80px_rgba(0,0,0,0.38)] pointer-events-auto transition-all duration-300 ${isMaximized ? 'lg:w-full lg:h-full rounded-none' : 'lg:w-[88vw] lg:h-[88vh] rounded-[2px]'
+              className={`w-full h-full bg-white overflow-y-auto overflow-x-hidden relative shadow-[0_28px_80px_rgba(0,0,0,0.38)] pointer-events-auto transition-all duration-300 ${isMaximized ? 'lg:w-full lg:h-full rounded-none' : 'lg:w-[88vw] lg:h-[88vh] rounded-[2px]'
                 }`}
             >
               {/* Top Right Controls - Fixed at top right for 100% precise click targets */}
@@ -2154,7 +2157,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 {/* Main Content Area */}
                 <div className="w-full flex flex-col">
                   {activeProjectIndex === -1 ? (
-                    <div className="project-modal-reveal flex w-full flex-col bg-[#f2f0e9] pb-20 text-[#111820]">
+                    <div className="project-modal-reveal flex w-full flex-col bg-white pb-20 text-[#111820]">
                       <div className="relative w-full max-w-7xl mx-auto pt-28 md:pt-32">
                         {/* Red Ribbon Banner (Glued to top-0 right of container) */}
                         <div className="absolute top-0 right-3 md:right-6 z-30 w-[160px] sm:w-[210px] lg:w-[240px] h-[270px] sm:h-[340px] lg:h-[390px] shrink-0 drop-shadow-2xl">
@@ -2209,7 +2212,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                       {projectsData.slice(6).map((proj, i) => (
                         <article key={i} className="relative flex flex-col pb-28 md:pb-40">
                           {/* Full-width line separating projects */}
-                          <header className="sticky top-0 z-40 w-full border-y border-black/25 bg-[#f2f0e9]/95 backdrop-blur-md">
+                          <header className="sticky top-0 z-40 w-full border-y border-black/25 bg-white/95 backdrop-blur-md">
                             <div className="grid w-full max-w-7xl mx-auto grid-cols-[1fr_auto] items-center gap-4 px-3 py-4 md:gap-8 md:px-6">
                               <div className="min-w-0">
                                 <h2 className="truncate font-serif text-3xl font-semibold leading-none tracking-[-0.025em] text-[#111820] md:text-5xl">
@@ -2271,11 +2274,15 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                       ))}
                     </div>
                   ) : activeProject?.id === 'vf' ? (
-                    <Suspense fallback={<div className="min-h-[60vh] bg-[#f4f1e1]" aria-label="Loading case study" />}>
+                    <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-label="Loading case study" />}>
                       <VisitFootballCaseStudy />
                     </Suspense>
+                  ) : activeProject?.id === 'afus' ? (
+                    <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-label="Loading Afus case study" />}>
+                      <AfusCaseStudy />
+                    </Suspense>
                   ) : activeProject && (
-                    <div className="w-full flex flex-col relative z-10 bg-[#f4f1e1] shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
+                    <div className="w-full flex flex-col relative z-10 bg-white shadow-[0_20px_80px_rgba(0,0,0,0.6)]">
                       {/* Introduction Block (Ornate Dark Header) */}
                       <div className="w-full bg-[#0F172A] text-white flex flex-col justify-center relative border-b border-[#E5DCC5]/10 overflow-hidden">
                         {/* Background Image with Low Opacity */}
@@ -2620,11 +2627,14 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                   </button>
                 </li>
 
-                <li className={`order-1 h-full min-h-0 min-w-0 basis-[21%] overflow-hidden rounded-[8px] transition-opacity duration-300 ${hoveredProjectIndex === null || hoveredProjectIndex === 1 ? 'opacity-100' : 'opacity-20'
+                <li className={`order-1 h-full min-h-0 min-w-0 basis-[21%] overflow-hidden rounded-[8px] transition-opacity duration-300 ${hoveredProjectIndex === null || hoveredProjectIndex === 0 ? 'opacity-100' : 'opacity-20'
                   }`}>
-                  <div
-                    className="relative flex h-full min-w-0 flex-col justify-end overflow-hidden rounded-[8px] border border-black/20 p-3 text-white"
-                    onMouseEnter={() => setHoveredProjectIndex(1)}
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className="group relative flex h-full w-full min-w-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[8px] border border-black/20 p-3 text-left text-white"
+                    onClick={() => handlePlayClick(0)}
+                    onMouseEnter={() => setHoveredProjectIndex(0)}
                     onMouseLeave={() => setHoveredProjectIndex(null)}
                   >
                     <img loading="lazy" decoding="async" width="1254" height="1254" src="/projects/menu/knit.webp"
@@ -2632,12 +2642,12 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                       className="absolute inset-0 h-full w-full object-cover transition-all duration-500"
                     />
                     <span className="relative z-10 mb-1 text-[7px] font-sans font-bold uppercase tracking-[0.18em] text-white/55">
-                      Case study coming soon
+                      Product design case study
                     </span>
                     <span className="relative z-10 font-serif text-[20px] font-semibold leading-none text-white/85">
                       AFUS
                     </span>
-                  </div>
+                  </button>
                 </li>
 
                 <li className={`order-3 h-full min-h-0 min-w-0 basis-[21%] overflow-hidden rounded-[8px] transition-opacity duration-300 ${hoveredProjectIndex === null || hoveredProjectIndex === -1 ? 'opacity-100' : 'opacity-20'

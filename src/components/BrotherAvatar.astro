@@ -483,19 +483,18 @@
         portraitWidth,
         portraitHeight,
         0xc69401,
-        0.45,
+        1,
         0x8c6200,
         0.78,
         card1Group,
       );
 
-      const afusEyebrow = new PIXI.Text("COMING SOON", {
+      const afusEyebrow = new PIXI.Text("VIEW CASE STUDY", {
         ...footerLabelStyle,
         fill: 0xf4efe4,
       });
       afusEyebrow.anchor.set(0.5);
       afusEyebrow.position.set(card1Center, 380);
-      afusEyebrow.alpha = 0.45;
       card1Group.addChild(afusEyebrow);
 
       const afusTitle = new PIXI.Text("Afus", {
@@ -506,7 +505,6 @@
       });
       afusTitle.anchor.set(0.5, 0);
       afusTitle.position.set(card1Center, 48);
-      afusTitle.alpha = 0.45;
       card1Group.addChild(afusTitle);
 
       const archiveCardImage = addFlagCard(
@@ -549,7 +547,7 @@
 
       const projectImageStates = [
         { index: 2, sprite: visitfootballCardImage, amount: 1, fixedAlpha: 1 },
-        { index: 1, sprite: afusCardImage, amount: 0, fixedAlpha: 0.45 },
+        { index: 0, sprite: afusCardImage, amount: 0, fixedAlpha: 1 },
         { index: -1, sprite: archiveCardImage, amount: 1, fixedAlpha: 1 },
       ];
       let projectColorAnimationFrame = null;
@@ -591,7 +589,7 @@
 
       const cardGroups = [
         { index: 2, group: card0Group, startAlpha: 1.0, targetAlpha: 1.0 },
-        { index: 1, group: card1Group, startAlpha: 1.0, targetAlpha: 1.0 },
+        { index: 0, group: card1Group, startAlpha: 1.0, targetAlpha: 1.0 },
         { index: -1, group: card2Group, startAlpha: 1.0, targetAlpha: 1.0 },
       ];
       let hoverOpacityAnimationFrame = null;
@@ -899,7 +897,7 @@
         };
 
         if (isInsideCard(card0X, 35, 15)) return 2;
-        if (isInsideCard(card1X, 15, 15)) return 1;
+        if (isInsideCard(card1X, 15, 15)) return 0;
         if (isInsideCard(card2X, 15, 35)) return -1;
         return null;
       };
@@ -932,7 +930,7 @@
         );
         updateHoverRow(target);
         app.view.style.cursor =
-          target === 2 || target === -1 ? "pointer" : "default";
+          target !== null ? "pointer" : "default";
       };
 
       const handleConquestPointerLeave = () => {
@@ -954,7 +952,7 @@
           event.clientX,
           event.clientY,
         );
-        if (targetIndex === null || targetIndex === 1) return;
+        if (targetIndex === null) return;
         event.preventDefault();
         event.stopPropagation();
         conquestSelectionLocked = true;

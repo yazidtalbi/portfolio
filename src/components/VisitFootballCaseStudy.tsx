@@ -197,9 +197,9 @@ export default function VisitFootballCaseStudy() {
   ];
 
   return (
-    <div className="vf-case w-full bg-[#f2f0e9] text-[#111820]">
+    <div className="vf-case w-full bg-white text-[#111820]">
       {/* 1: Opening */}
-      <section className="vf-opening bg-[#f2f0e9] px-6 pb-20 pt-28 md:px-12 md:pb-24 md:pt-36">
+      <section className="vf-opening bg-white px-6 pb-20 pt-28 md:px-12 md:pb-24 md:pt-36">
         <div className="mx-auto w-full">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(420px,.85fr)] lg:gap-14">
             <div className="max-w-4xl">
@@ -227,7 +227,7 @@ export default function VisitFootballCaseStudy() {
               ['Platforms', 'Responsive web & Strapi CMS'],
               ['Delivery', 'Customer and operational workflows'],
             ].map(([label, value]) => (
-              <div key={label} className="bg-[#f2f0e9] p-6 first:pl-6 md:p-8 md:first:pl-12">
+              <div key={label} className="bg-white p-6 first:pl-6 md:p-8 md:first:pl-12">
                 <b className="mb-3 block font-serif text-xl font-semibold text-[#111820] md:text-2xl">{label}</b>
                 <span className="text-base leading-relaxed text-[#111820] md:text-lg">{value}</span>
               </div>
@@ -237,7 +237,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 2: Prologue */}
-      <section id="vf-prologue" className="scroll-mt-24 bg-[#f2f0e9] px-6 pb-24 pt-0 md:px-12 md:pb-36 md:pt-0">
+      <section id="vf-prologue" className="scroll-mt-24 bg-white px-6 pb-24 pt-0 md:px-12 md:pb-36 md:pt-0">
         <div className="mx-auto max-w-6xl">
           <div className="max-w-4xl">
             <ChapterLabel>٢ / The Prologue</ChapterLabel>
@@ -248,8 +248,8 @@ export default function VisitFootballCaseStudy() {
         </div>
       </section>
 
-      <div className="relative border-t border-black/10 bg-[#f2f0e9] xl:pr-80">
-        <aside className="absolute inset-y-0 right-0 hidden w-80 border-l border-black/10 bg-[#f2f0e9] xl:block">
+      <div className="relative border-t border-black/10 bg-white xl:pr-80">
+        <aside className="absolute inset-y-0 right-0 hidden w-80 border-l border-black/10 bg-white xl:block">
           <nav className="sticky top-28 px-9 py-10" aria-label="VisitFootball case study chapters">
             <p className="font-serif text-3xl font-semibold text-[#111820]">The Route</p>
             <div className="mt-7 flex flex-col">
@@ -274,7 +274,7 @@ export default function VisitFootballCaseStudy() {
         </aside>
 
       {/* 3: Challenge, narrative rhythm */}
-      <section id="vf-challenge" className="scroll-mt-24 bg-[#f2f0e9] px-6 pb-0 pt-32 md:px-12 md:pb-0 md:pt-44">
+      <section id="vf-challenge" className="scroll-mt-24 bg-white px-6 pb-0 pt-32 md:px-12 md:pb-0 md:pt-44">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٣ / The Challenge" title="A fragmented path to match day." />
           <div className="mt-10 max-w-5xl">
@@ -341,7 +341,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 4: Discovery, process plus showcase rhythm */}
-      <section id="vf-directions" className="scroll-mt-24 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+      <section id="vf-directions" className="scroll-mt-24 bg-white px-6 py-24 md:px-12 md:py-32">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٤ / The Direction" title="Two homepage directions." text="I explored two approaches to balance football emotion with purchasing clarity. One prioritised product discovery and credibility; the other used a campaign-led hero and stronger commercial entry points." />
           <div className="mt-14 grid gap-6 md:grid-cols-2">
@@ -399,7 +399,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 5: System, compact process rhythm */}
-      <section id="vf-navigation" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+      <section id="vf-navigation" className="scroll-mt-24 border-t border-black/10 bg-white px-6 py-24 md:px-12 md:py-32">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٥ / The System" title="Making discover clubs and matches clearer." text="I began with a paper sketch to establish the relationship between competition selection, club navigation and available fixtures before translating the structure into the final interface." />
           <div className="mt-14 grid gap-8 md:grid-cols-2">
@@ -420,7 +420,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 6: Discovery, immersive product rhythm */}
-      <section id="vf-tickets" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 pb-24 pt-32 md:px-12 md:pb-32 md:pt-44">
+      <section id="vf-tickets" className="scroll-mt-24 border-t border-black/10 bg-white px-6 pb-24 pt-32 md:px-12 md:pb-32 md:pt-44">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٦ / The Ticket Selection" title="The road to the stands." text="The central challenge was retaining as much useful information as possible within the available viewport, without reducing the stadium to a decorative illustration or pushing price and ticket detail out of sight." />
           <div className="mt-16 md:mt-24">
@@ -452,7 +452,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 7: Booking, connected flow rhythm */}
-      <section id="vf-checkout" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+      <section id="vf-checkout" className="scroll-mt-24 border-t border-black/10 bg-white px-6 py-24 md:px-12 md:py-32">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٧ / The Booking" title="Checkout with less uncertainty." text="Traveller information, order review and payment became manageable steps. A persistent summary preserved context while support and reassurance remained available throughout the journey." />
           <div className="mt-12 max-w-5xl">
@@ -512,7 +512,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 8: Personalised travel, showcase plus progressive form */}
-      <section id="vf-travel" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 py-24 md:px-12 md:py-32">
+      <section id="vf-travel" className="scroll-mt-24 border-t border-black/10 bg-white px-6 py-24 md:px-12 md:py-32">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٨ / The Travel Experience" title="One product language for tickets, travel and hospitality." text="VisitFootball also needed to support higher-value journeys for supporters who wanted hospitality, exclusive access and personalised travel services, not only an immediate ticket purchase." />
           <div className="mt-14">
@@ -571,7 +571,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 9: Operations */}
-      <section id="vf-operations" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 pb-24 pt-32 md:px-12 md:pb-32 md:pt-44">
+      <section id="vf-operations" className="scroll-mt-24 border-t border-black/10 bg-white px-6 pb-24 pt-32 md:px-12 md:pb-32 md:pt-44">
         <div className="mx-auto max-w-6xl">
           <SectionIntro eyebrow="٩ / The Operations" title="Making the whole product maintainable." text="This internal experience was designed for the agents who received personalised travel requests. From one operational workspace, they could claim a request, review the customer and traveller information, then prepare the quote that would be sent back to the customer." />
           <div className="mt-7">
@@ -625,7 +625,7 @@ export default function VisitFootballCaseStudy() {
       </section>
 
       {/* 10: Impact */}
-      <section id="vf-impact" className="scroll-mt-24 border-t border-black/10 bg-[#f2f0e9] px-6 pb-0 pt-24 md:px-12 md:pb-0 md:pt-32">
+      <section id="vf-impact" className="scroll-mt-24 border-t border-black/10 bg-white px-6 pb-0 pt-24 md:px-12 md:pb-0 md:pt-32">
         <div className="mx-auto max-w-6xl">
           <ChapterLabel>١٠ / The Epilogue</ChapterLabel>
           <QuoteBanner full plain>
