@@ -73,25 +73,28 @@ import BrotherAvatar from "../components/BrotherAvatar.astro";
       }
       /* Custom sleek scrollbar for project content container (matching Image 2 RPG style) */
       #project-scroll-modal::-webkit-scrollbar {
-        width: 6px;
+        width: 8px;
       }
       #project-scroll-modal::-webkit-scrollbar-track {
         background: transparent;
-        margin-top: 12px;
-        margin-bottom: 12px;
       }
       #project-scroll-modal::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.55);
+        background: transparent;
+        border: 2px solid transparent;
         border-radius: 9999px;
-        box-shadow: 0 0 6px rgba(0, 0, 0, 0.25);
-        transition: background 0.2s ease;
+        background-clip: padding-box;
       }
-      #project-scroll-modal::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.9);
+      #project-scroll-modal.is-scrolling::-webkit-scrollbar-thumb,
+      #project-scroll-modal:hover::-webkit-scrollbar-thumb {
+        background-color: rgba(92, 92, 92, 0.58);
       }
       #project-scroll-modal {
         scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.55) transparent;
+        scrollbar-color: transparent transparent;
+      }
+      #project-scroll-modal.is-scrolling,
+      #project-scroll-modal:hover {
+        scrollbar-color: rgba(92, 92, 92, 0.58) transparent;
       }
 
       body.site-is-loading {

@@ -64,6 +64,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
   const artisanIntroRef = useRef<HTMLDivElement>(null);
   const artisanDetailRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
+  const projectScrollbarTimerRef = useRef<number | null>(null);
   const [mobileScene, setMobileScene] = useState<-1 | 0 | 1>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileArtisanOpen, setMobileArtisanOpen] = useState(false);
@@ -2102,6 +2103,17 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             <div
               id="project-scroll-modal"
               data-lenis-prevent
+              onScroll={(event) => {
+                const scroller = event.currentTarget;
+                scroller.classList.add('is-scrolling');
+                if (projectScrollbarTimerRef.current !== null) {
+                  window.clearTimeout(projectScrollbarTimerRef.current);
+                }
+                projectScrollbarTimerRef.current = window.setTimeout(() => {
+                  scroller.classList.remove('is-scrolling');
+                  projectScrollbarTimerRef.current = null;
+                }, 900);
+              }}
               className={`w-full h-full bg-white overflow-y-auto overflow-x-hidden relative shadow-[0_28px_80px_rgba(0,0,0,0.38)] pointer-events-auto transition-all duration-300 ${isMaximized ? 'lg:w-full lg:h-full rounded-none' : 'lg:w-[88vw] lg:h-[88vh] rounded-[2px]'
                 }`}
             >
@@ -2109,11 +2121,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
               <div className="fixed top-6 right-6 sm:top-8 sm:right-8 z-[700] flex justify-end pointer-events-none">
                 <div className="flex items-center pointer-events-auto project-modal-reveal">
                   {/* Refined Navigation Chip */}
-                  <div className="flex items-center gap-2 md:gap-3 bg-[#0F172A]/90 backdrop-blur-md pl-3.5 pr-1.5 py-1.5 rounded-full border border-white/15 shadow-xl">
-                    <span className="tracking-widest font-mono text-[10px] font-semibold text-[#E5DCC5]/80 select-none">
-                      {activeProjectIndex !== null && activeProjectIndex !== -1 ? (activeProjectIndex + 1).toString().padStart(2, '0') : 'AR'} / 06
-                    </span>
-
+                  <div className="flex items-center gap-1 bg-[#0F172A]/90 backdrop-blur-md pl-1.5 pr-1.5 py-1.5 rounded-full border border-white/15 shadow-xl">
                     {/* Maximize / Restore Toggle */}
                     <button
                       type="button"
