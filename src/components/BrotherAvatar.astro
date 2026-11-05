@@ -608,7 +608,7 @@
           if (hoveredIndex === null) {
             item.targetAlpha = 1.0;
           } else {
-            item.targetAlpha = item.index === hoveredIndex ? 1.0 : 0.2;
+            item.targetAlpha = item.index === hoveredIndex ? 1.0 : 0.35;
           }
         });
 
@@ -1401,6 +1401,27 @@
         },
         getConquestsCardScreenBounds: function () {
           const bounds = conquestsCard.getBounds();
+          const canvasRect = app.view.getBoundingClientRect();
+          const coverScale = Math.max(
+            canvasRect.width / app.screen.width,
+            canvasRect.height / app.screen.height,
+          );
+          const offsetX =
+            canvasRect.left +
+            (canvasRect.width - app.screen.width * coverScale) / 2;
+          const offsetY =
+            canvasRect.top +
+            (canvasRect.height - app.screen.height * coverScale) / 2;
+
+          return {
+            top: offsetY + bounds.top * coverScale,
+            left: offsetX + bounds.left * coverScale,
+            width: bounds.width * coverScale,
+            height: bounds.height * coverScale,
+          };
+        },
+        getAvatarHeadScreenBounds: function () {
+          const bounds = head.getBounds();
           const canvasRect = app.view.getBoundingClientRect();
           const coverScale = Math.max(
             canvasRect.width / app.screen.width,
