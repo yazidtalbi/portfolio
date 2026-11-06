@@ -3,7 +3,6 @@ import BaseHead from "../components/BaseHead.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import VideoSection from "../components/VideoSection";
 import BrotherAvatar from "../components/BrotherAvatar.astro";
-import ClassicalBustScene from "../components/ClassicalBustScene";
 import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
 ---
 
@@ -1120,7 +1119,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       const exhibitionSection = document.getElementById("exhibition-section");
       const designPhilosophySection = document.getElementById("design-philosophy");
       const slidingStripContainer = document.getElementById(
-        "sliding-strip-container",
+        "philosophy-sliding-strip-container",
       );
       const contactSection = document.getElementById("contact");
       const footerSection = document.getElementById("footer-section");
@@ -1429,8 +1428,13 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
     {/* Benchmark Methodology Section */}
     <section
       id="fikra-section"
-      class="relative order-1 w-full min-h-screen bg-[#F4F1E9] flex flex-col items-center pt-24 pb-32 border-t border-gray-200"
+      class="relative order-1 w-full min-h-screen bg-[#F4F1E9] flex flex-col items-center pt-24 pb-32"
     >
+      <div
+        id="artisan-pact-backdrop"
+        class="pointer-events-none absolute inset-x-0 -top-[100vh] bottom-0 z-[1] bg-[#F4F1E9] opacity-0"
+        aria-hidden="true"
+      ></div>
       {/* Header */}
       <div class="relative z-[70] text-center mb-16 px-4">
         <h2
@@ -1445,7 +1449,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       </div>
 
       {/* Bento Grid */}
-      <div class="mx-auto w-full px-3 md:px-6 lg:px-10 xl:px-12">
+      <div class="relative z-10 mx-auto w-full px-3 md:px-6 lg:px-10 xl:px-12">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1">
           {/* Row 1, Col 1: Scaled-down second scene */}
           <div
@@ -1590,41 +1594,38 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
     <section
       id="design-philosophy"
       data-philosophy-section
-      class="relative order-3 min-h-screen overflow-visible border-t border-[#b97718]/25 bg-white text-[#22140d]"
+      class="relative z-0 order-3 overflow-x-clip bg-white text-[#22140d]"
     >
-      <div class="relative mx-auto grid w-full max-w-[1680px] gap-8 px-5 py-16 sm:px-10 md:py-24 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-12 lg:px-12 xl:gap-16 xl:px-16">
-        <div class="relative min-w-0">
-          <div class="relative h-[360px] sm:h-[480px] lg:sticky lg:top-24 lg:h-[min(760px,calc(100svh-8rem))]">
-            <div data-philosophy-element="model" class="absolute inset-0" style="transform: translate3d(180px, -7px, 0) scale(1.78); transform-origin: center center; width: 100%; margin-inline: auto;">
-              <ClassicalBustScene client:visible />
+      <div class="relative mx-auto w-full max-w-[1680px] px-5 pb-0 pt-16 sm:px-10 sm:pt-20 md:pt-24 lg:px-12 lg:pt-24 xl:px-16">
+        <h2 data-philosophy-element="title" class="relative z-0 mx-auto w-full text-center font-serif text-[clamp(4.5rem,13vw,13.5rem)] font-medium leading-[.82] tracking-[-.075em] text-black">
+          The philosophy
+        </h2>
+
+        <div class="relative z-10 mt-8 grid gap-8 lg:-mt-8 lg:grid-cols-[minmax(0,57fr)_minmax(360px,43fr)] lg:gap-5">
+          <div class="relative -ml-5 min-w-0 sm:-ml-10 lg:-ml-12 lg:flex lg:min-h-[calc(100vh-3rem)] lg:items-end xl:-ml-16">
+            <div class="relative h-[520px] sm:h-[650px] lg:sticky lg:bottom-0 lg:top-auto lg:h-[calc(100vh-4rem)] lg:w-full">
+              <div data-philosophy-element="model" class="absolute inset-x-0 bottom-0 top-0 z-30 flex items-end justify-start lg:right-[-8%]">
+                <img
+                  data-philosophy-parallax
+                  src="/statue_final.png"
+                  alt="Illustrated classical philosopher surrounded by Renaissance objects"
+                  width="1112"
+                  height="1184"
+                  loading="eager"
+                  decoding="async"
+                  class="h-full w-full object-contain object-left-bottom will-change-transform"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div data-philosophy-element="content" class="relative z-10 min-w-0" style="transform: translate3d(56px, 0, 0) scale(1); transform-origin: center center; width: 100%; margin-inline: auto;">
-          <div class="w-full">
-            <div class="relative lg:-ml-[20%] lg:w-[120%]">
-            <div class="mb-7 flex items-center gap-4 text-[#a96716] md:mb-8">
-              <span class="grid h-11 w-11 place-items-center rounded-[42%] border border-current font-serif text-lg">III</span>
-              <span class="text-[11px] font-semibold uppercase tracking-[.28em] text-[#6d421f]">The philosophy</span>
-              <span class="h-px w-16 bg-current"></span>
-              <span class="h-2.5 w-2.5 rotate-45 bg-current"></span>
-            </div>
-            <h2 data-philosophy-element="title" class="font-serif text-[clamp(2.75rem,10vw,5.5rem)] font-medium leading-[.95] tracking-[-.055em] text-[#17100c] lg:text-[clamp(4rem,7vw,7.5rem)]" style="transform: translate3d(19px, 0, 0) scale(1); transform-origin: center center; width: 100%; margin-inline: 0;">
-              <span class="block">The</span>
-              <span class="block whitespace-nowrap pl-[10%]">design thinking</span>
-              <span class="block pl-[28%]">philosophy.</span>
-            </h2>
-            <div class="lg:pl-[20%]">
-            <p data-philosophy-element="intro" class="mt-8 max-w-[380px] font-sans text-base font-normal leading-[1.55] tracking-[-.018em] text-[#63432d] md:text-lg" style="transform: translate3d(167px, 0, 0) scale(1); transform-origin: center center; width: 100%; margin-inline: 0;">
+          <div data-philosophy-element="content" class="relative z-20 min-w-0 pb-16 pt-16 md:pb-20 md:pt-20 lg:pb-32 lg:pt-32">
+            <p data-philosophy-element="intro" class="max-w-[360px] font-sans text-[15px] font-normal leading-[1.35] tracking-[-.025em] text-[#211b17] md:text-[17px]">
               I start by understanding what people are trying to do and where they get stuck. Then I sketch, prototype, and test until the experience feels easier to use.
             </p>
-            </div>
-            </div>
 
-            <div class="relative mt-8 max-w-[400px]">
-            <div data-philosophy-element="principles" class="relative max-w-[400px] border-t border-[#9d9891]/50" style="transform: translate3d(167px, 0, 0) scale(1); transform-origin: center center; width: 100%; margin-inline: 0;">
-              <div data-philosophy-element="blur" class="pointer-events-none absolute -bottom-16 -top-16 left-0 -z-10 bg-gradient-to-r from-white from-0% via-white via-75% to-transparent blur-3xl" style="transform: translate3d(-161px, 9px, 0) scale(1.03); transform-origin: center center; width: 244%; margin-inline: 0;" aria-hidden="true"></div>
+            <div class="relative mt-14 max-w-[500px] md:mt-16 lg:mt-10">
+            <div data-philosophy-element="principles" class="relative border-t border-[#9d9891]/35">
               {[
                 ['١', 'Empathizing', 'Listen closely, observe behaviour and uncover the motivations behind what people say and do.'],
                 ['٢', 'Defining', 'Turn research into a focused point of view that aligns user needs, product value and practical constraints.'],
@@ -1633,32 +1634,25 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
                 ['٥', 'Testing', 'Use real behaviour and direct feedback to refine the experience and strengthen every subsequent decision.'],
               ].map(([number, title, detail], index) => (
                 <details data-philosophy-element={`principle${index + 1}`} data-philosophy-reveal class="group relative z-10 border-b border-[#9d9891]/40 transition-[opacity,transform] duration-700 ease-out">
-                  <summary class="grid min-h-[72px] cursor-pointer list-none grid-cols-[40px_1fr_24px] items-center gap-3 py-3 marker:hidden sm:min-h-[76px] sm:grid-cols-[44px_1fr_24px]">
-                    <span class="font-serif text-2xl text-[#a96716]">{number}</span>
-                    <strong class="font-serif text-2xl font-medium tracking-[-.02em] text-[#201813] sm:text-[1.7rem]">{title}</strong>
+                  <summary class="grid min-h-[78px] cursor-pointer list-none grid-cols-[36px_1fr_24px] items-center gap-3 py-3 marker:hidden sm:min-h-[84px] sm:grid-cols-[40px_1fr_24px]">
+                    <span class="font-serif text-xl text-[#d8d4cd]">{number}</span>
+                    <strong class="font-serif text-[1.65rem] font-medium tracking-[-.025em] text-[#201813] sm:text-[1.9rem]">{title}</strong>
                     <svg class="h-5 w-5 text-[#8d9299] transition-transform duration-300 group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   </summary>
-                  <p class="max-w-2xl pb-5 pl-[52px] text-sm leading-relaxed text-[#654832] sm:pl-[56px] sm:text-base">{detail}</p>
+                  <p class="max-w-md pb-6 pl-[48px] text-sm leading-relaxed text-[#654832] sm:pl-[52px] sm:text-base">{detail}</p>
                 </details>
               ))}
-            </div>
-            </div>
-          </div>
+            </div></div>
         </div>
       </div>
+
     </section>
-    <div
-      id="philosophy-sliding-strip-container"
-      class="relative z-20 order-3 w-full bg-white py-4 md:py-6"
-    >
-      <div
-        id="philosophy-sliding-strip"
-        class="relative h-[5vh] w-full md:h-[6vh] lg:h-[7vh]"
-        style="background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
-      >
-      </div>
-    </div>
     <script>
+      const philosophyArtwork = document.querySelector<HTMLElement>(
+        "[data-philosophy-parallax]",
+      );
+      if (philosophyArtwork) philosophyArtwork.style.transform = "translate3d(0, 0, 0)";
+
       const philosophyRows = Array.from(
         document.querySelectorAll<HTMLElement>("[data-philosophy-reveal]"),
       );
@@ -1689,8 +1683,14 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       const artisanFaceTile = document.getElementById("artisan-face-tile");
       const artisanSceneSection = document.getElementById("video-section");
       const artisanPactSection = document.getElementById("fikra-section");
+      const artisanPactBackdrop = document.getElementById(
+        "artisan-pact-backdrop",
+      );
       let artisanFaceStartBounds: DOMRect | null = null;
       let artisanFaceFrame = 0;
+      let artisanSceneNormalizationPending = false;
+      let artisanSceneNormalizationTimer = 0;
+      let artisanLastOpeningScene = "";
 
       const cacheArtisanFaceStartBounds = () => {
         const bounds = (window as any).avatarController?.getAvatarHeadScreenBounds?.();
@@ -1703,14 +1703,21 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         );
       };
 
+      const separateArtisanSceneObjects = (progress: number) => {
+        const controller = (window as any).avatarController;
+        controller?.updateScrollSceneSeparation?.(progress);
+      };
+
       const resetArtisanSceneCrop = () => {
         if (!artisanSceneSection) return;
+        separateArtisanSceneObjects(0);
         artisanSceneSection.style.transform = "";
         artisanSceneSection.style.transformOrigin = "";
         artisanSceneSection.style.clipPath = "";
         artisanSceneSection.style.opacity = "";
         artisanSceneSection.style.zIndex = "";
         artisanSceneSection.style.willChange = "";
+        if (artisanPactBackdrop) artisanPactBackdrop.style.opacity = "0";
       };
 
       const updateArtisanSceneCrop = () => {
@@ -1721,6 +1728,28 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
           !artisanPactSection ||
           window.innerWidth < 1024
         ) {
+          resetArtisanSceneCrop();
+          return;
+        }
+
+        if ((window as any).isArtisanDetailActive) {
+          resetArtisanSceneCrop();
+          if (
+            !artisanSceneNormalizationPending &&
+            typeof (window as any).closeMeetArtisan === "function"
+          ) {
+            artisanSceneNormalizationPending = true;
+            (window as any).closeMeetArtisan(() => {
+              artisanSceneNormalizationPending = false;
+              artisanFaceStartBounds = null;
+              cacheArtisanFaceStartBounds();
+              requestArtisanFaceSquareUpdate();
+            });
+          }
+          return;
+        }
+
+        if (artisanSceneNormalizationPending) {
           resetArtisanSceneCrop();
           return;
         }
@@ -1736,6 +1765,12 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
           return;
         }
         const eased = progress * progress * (3 - 2 * progress);
+        separateArtisanSceneObjects(eased);
+        if (artisanPactBackdrop) {
+          artisanPactBackdrop.style.opacity = String(
+            Math.min(progress * 3, 1),
+          );
+        }
         const sourceSize = Math.min(
           sceneHeight,
           Math.max(
@@ -1799,8 +1834,26 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         requestArtisanFaceSquareUpdate();
       });
       window.addEventListener("opening-scene-state", ((event: CustomEvent) => {
-        if (event.detail?.scene !== "conquests" && event.detail?.scene !== "artisan") return;
+        const nextScene = event.detail?.scene;
+        if (nextScene !== "conquests" && nextScene !== "artisan") return;
+        const returningFromArtisan =
+          artisanLastOpeningScene === "artisan" && nextScene === "conquests";
+        artisanLastOpeningScene = nextScene;
         artisanFaceStartBounds = null;
+        if (nextScene === "artisan") {
+          resetArtisanSceneCrop();
+          return;
+        }
+        if (returningFromArtisan) {
+          artisanSceneNormalizationPending = true;
+          window.clearTimeout(artisanSceneNormalizationTimer);
+          artisanSceneNormalizationTimer = window.setTimeout(() => {
+            artisanSceneNormalizationPending = false;
+            cacheArtisanFaceStartBounds();
+            requestArtisanFaceSquareUpdate();
+          }, 1000);
+          return;
+        }
         requestArtisanFaceSquareUpdate();
       }) as EventListener);
       window.addEventListener("scroll", requestArtisanFaceSquareUpdate, {
@@ -2011,7 +2064,6 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         handleScroll(); // Trigger initially on load
       }
     </script>
-    </div>
     {/* The Exhibition Section */}
     <section
       id="exhibition-section"
@@ -2293,17 +2345,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       </div>
     </section>
 
-    {/* Full-width Image Strip */}
-    <div
-      id="sliding-strip-container"
-      class="w-full bg-white pt-4 md:pt-8 relative z-20"
-    >
-      <div
-        id="sliding-strip"
-        class="w-full relative h-[5vh] md:h-[6vh] lg:h-[7vh]"
-        style="background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
-      >
-      </div>
+    {/* Strip motion */}
       <script>
         import { gsap } from "gsap";
         import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -2356,13 +2398,25 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
           }
         });
       </script>
-    </div>
 
     {/* Contact Section */}
     <section
       id="contact"
-      class="w-full bg-[#f5f0e5] flex flex-col md:flex-row min-h-[70vh] z-20 relative font-sans overflow-hidden"
+      class="relative z-30 order-4 -mt-px w-full min-h-[70vh] bg-[#f5f0e5] flex flex-col md:flex-row font-sans overflow-hidden"
     >
+      {/* The ornament belongs to the foreground panel and moves with it. */}
+      <div
+        id="philosophy-sliding-strip-container"
+        class="pointer-events-none absolute inset-x-0 top-0 z-40 w-full"
+      >
+        <div
+          id="philosophy-sliding-strip"
+          class="relative h-[5vh] w-full md:h-[6vh] lg:h-[7vh]"
+          style="background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
+        >
+        </div>
+      </div>
+
       {/* Left Form Container */}
       <div
         class="w-full md:w-[55%] flex flex-col justify-center items-start px-5 pt-12 pb-0 md:py-16 md:pl-16 md:pr-0 lg:pl-24 xl:pl-40 relative z-20"
@@ -2542,7 +2596,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
     {/* Full-width Image Strip 2 */}
     <div
       id="sliding-strip-container-2"
-      class="w-full bg-[#f5f0e5] relative z-20"
+      class="relative z-30 order-5 w-full bg-[#f5f0e5]"
     >
       <div
         id="sliding-strip-2"
@@ -2550,6 +2604,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         style="background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
       >
       </div>
+    </div>
     </div>
     </main>
 

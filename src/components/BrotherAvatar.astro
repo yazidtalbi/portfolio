@@ -741,6 +741,7 @@
       let conquestsAvatarScale = 1.11;
       let conquestsCardExpandProgress = 0;
       let conquestsCardOpacity = 0;
+      let scrollSceneSeparation = 0;
       let currentConquestActive = 0;
       let targetArtisanHoverProgress = 0;
       let currentArtisanHoverProgress = 0;
@@ -1344,6 +1345,12 @@
           );
           conquestsBackdropTitle.alpha = this.conquestsCompositionProgress;
         },
+        updateScrollSceneSeparation: function (progress) {
+          scrollSceneSeparation = Math.max(
+            0,
+            Math.min(1, Number(progress) || 0),
+          );
+        },
         updateConquestsCardCorners: function (corners) {
           for (const key of ["tl", "tr", "bl", "br"]) {
             if (!corners[key]) continue;
@@ -1374,6 +1381,9 @@
             Math.min(1.8, Number(transform?.scale) || 1),
           );
         },
+        getConquestsMonitorTransform: function () {
+          return { ...conquestsMonitorTransform };
+        },
         updateConquestsPlanTransform: function (transform) {
           conquestsPlanTransform.x = Number(transform?.x) || 0;
           conquestsPlanTransform.y = Number(transform?.y) || 0;
@@ -1381,6 +1391,9 @@
             0.5,
             Math.min(1.8, Number(transform?.scale) || 1),
           );
+        },
+        getConquestsPlanTransform: function () {
+          return { ...conquestsPlanTransform };
         },
         updateConquestsTitleTransform: function (transform) {
           conquestsTitleTransform.x = Number(transform?.x) || 0;
@@ -2018,7 +2031,8 @@
           focalX * (1 - p) +
           q * -1500 +
           pan * 250 * (1 - p) +
-          conquestsMonitorOffsetX;
+          conquestsMonitorOffsetX -
+          app.screen.width * 1.15 * scrollSceneSeparation;
         const currentFocalY = focalY * (1 - p) + conquestsMonitorOffsetY;
 
         const scaledPcW =
@@ -2161,7 +2175,8 @@
           planFocalX * (1 - q) +
           p * 1500 +
           conquestsPlanTransform.x * conquestsOffsetProgress -
-          mobilePlanPeekProgress * 205;
+          mobilePlanPeekProgress * 205 +
+          app.screen.width * 1.15 * scrollSceneSeparation;
         const currentPlanFocalY =
           planFocalY * (1 - q) +
           conquestsPlanTransform.y * conquestsOffsetProgress;
