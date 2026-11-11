@@ -49,13 +49,13 @@
 	font-style: normal;
   }
 .instrument-serif-regular {
-	font-family: "Instrument Serif", serif;
+	font-family: "EB Garamond", serif;
 	font-weight: 400;
 	font-style: normal;
   }
   
   .instrument-serif-regular-italic {
-	font-family: "Instrument Serif", serif;
+	font-family: "EB Garamond", serif;
 	font-weight: 400;
 	font-style: italic;
   }
@@ -78,6 +78,13 @@ body {
 	font-size: 20px;
 	line-height: 1.7; */
 }
+/* Keep serif emphasis one weight lighter throughout the app. */
+.font-serif.font-medium { font-weight: 400; }
+.font-serif.font-semibold { font-weight: 500; }
+.font-serif.font-bold { font-weight: 600; }
+.font-serif.font-extrabold { font-weight: 700; }
+.font-serif.font-black { font-weight: 800; }
+
 main {
 	width: 720px;
 	max-width: calc(100% - 2em);

@@ -1,3 +1,5 @@
+import ContactSection from './ContactSection';
+import { createPortal } from 'react-dom';
 import { lazy, Suspense, useRef, useState, useEffect, useMemo, useTransition } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -217,6 +219,11 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const activeProject = (activeProjectIndex === null || activeProjectIndex === -1) ? null : projectsData[activeProjectIndex];
 
+  // Keep the overlay in viewport coordinates, outside the animated scene's
+  // transformed ancestors, so it matches the expanded Pixi monitor bounds.
+  const [projectPortalHost, setProjectPortalHost] = useState<HTMLElement | null>(null);
+  useEffect(() => { setProjectPortalHost(document.body); }, []);
+
   const projectContentRef = useRef<HTMLDivElement>(null);
   const isProjectContentActive = useRef(false);
   const whiteFlashRef = useRef<HTMLDivElement>(null);
@@ -227,6 +234,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
         autoAlpha: 1,
         opacity: 1,
         visibility: 'visible',
+        '--project-reveal-inset': '0%',
         pointerEvents: 'auto'
       });
       isProjectContentActive.current = true;
@@ -235,7 +243,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
       const loader = document.getElementById('opening-scene-loader-frame');
       if (loader) loader.style.display = 'none';
     }
-  }, [devArchiveMode]);
+  }, [devArchiveMode, projectPortalHost]);
 
   // --- PERSPECTIVE CONTROL TOOL STATE ---
   const [use3D, setUse3D] = useState(false);
@@ -533,10 +541,9 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
     const card = menuBorderWrapperRef.current;
     const orig = cardOriginalRectRef.current;
 
-    // Collapse the project view back into a horizontal center line, like a TV
-    // switching off, before restoring the Conquests composition.
+    // Reverse the horizontal center-out reveal before restoring the scene.
     closeTl.to(projectContentRef.current, {
-      clipPath: 'inset(50% 0% 50% 0%)',
+      '--project-reveal-inset': '50%',
       opacity: 0.25,
       duration: 0.55,
       ease: 'power3.inOut',
@@ -545,7 +552,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
           autoAlpha: 0,
           opacity: 0,
           x: 0,
-          clipPath: 'inset(50% 0% 50% 0%)',
+          '--project-reveal-inset': '50%',
           pointerEvents: 'none',
         });
         setActiveProjectIndex(null);
@@ -983,6 +990,16 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
   const [isPending, startTransition] = useTransition();
 
   const handlePlayClick = (index: number) => {
+    if (isProjectContentActive.current) return;
+    // Animate a single inset variable shared by both sides. Browsers shorten
+    // inset() values, so tweening its full string can lose the left inset.
+    // Hide before mounting content to prevent a pre-animation flash.
+    gsap.killTweensOf(projectContentRef.current);
+    gsap.set(projectContentRef.current, {
+      autoAlpha: 0,
+      '--project-reveal-inset': '50%',
+      pointerEvents: 'none',
+    });
     setActiveProjectIndex(index);
     setImagesReady(false);
     isProjectContentActive.current = true;
@@ -1067,12 +1084,6 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
         }
       }, 0);
 
-      diveTl.to(avatarProxy, {
-        cardOpacity: 0,
-        duration: 0.5,
-        ease: 'power2.out',
-      }, 1.7);
-
       diveTl.to('#main-nav', { opacity: 0, pointerEvents: 'none', duration: 0.8, ease: 'sine.inOut' }, 0);
       diveTl.to(artisanIntroRef.current, {
         opacity: 0,
@@ -1090,17 +1101,28 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
         x: '0%',
         opacity: 1,
         scale: 1,
-        clipPath: 'inset(50% 0% 50% 0%)',
+        '--project-reveal-inset': '50%',
         pointerEvents: 'auto',
-      }, 1.8);
+      }, 2.5);
       diveTl.to(projectContentRef.current, {
-        clipPath: 'inset(0% 0% 0% 0%)',
+        '--project-reveal-inset': '0%',
         duration: 0.85,
-        ease: 'power3.inOut',
-      }, 1.8);
+        ease: 'power2.inOut',
+      }, 2.5);
+
+      // The Pixi board is only the transition surface. Fade it away as the
+      // case study reveals so its edges cannot remain visible underneath.
+      diveTl.to(avatarProxy, {
+        cardOpacity: 0,
+        duration: 0.85,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          avatarController?.updateConquestsCardOpacity?.(avatarProxy.cardOpacity);
+        },
+      }, 2.5);
 
     } else {
-      // --- MOBILE: original slide-in behavior ---
+      // --- MOBILE: the same horizontal center-out reveal ---
       (window as any).avatarController?.updateConquestsCardOpacity?.(0);
       gsap.to([menuHeaderRef.current, menuDescRef.current, menuLinesRef.current, menuListRef.current, artisanIntroRef.current], {
         opacity: 0, duration: 0.5, ease: 'power2.out'
@@ -1117,13 +1139,13 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
         autoAlpha: 1,
         x: '0%',
         opacity: 1,
-        clipPath: 'inset(50% 0% 50% 0%)',
+        '--project-reveal-inset': '50%',
         pointerEvents: 'auto',
       }, 0);
       diveTl.to(projectContentRef.current, {
-        clipPath: 'inset(0% 0% 0% 0%)',
+        '--project-reveal-inset': '0%',
         duration: 0.9,
-        ease: 'power3.inOut',
+        ease: 'power2.inOut',
       }, 0);
       diveTl.add(() => {
         setActiveProjectIndex(index);
@@ -1449,7 +1471,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <button
                   type="button"
                   onClick={() => setMobileScene(-1)}
-                  className="pointer-events-auto font-mono text-[9px] font-bold uppercase tracking-wider text-white/90 hover:text-white transition-opacity active:opacity-70"
+                  className="ornate-button ornate-button--compact ornate-button--scene-cue pointer-events-auto font-mono text-[9px] font-bold uppercase tracking-wider text-white/90 hover:text-white transition-opacity active:opacity-70"
                 >
                   The Conquests (Works)
                 </button>
@@ -1497,7 +1519,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <button
                   type="button"
                   onClick={() => setMobileScene(1)}
-                  className="pointer-events-auto font-mono text-[9px] font-bold uppercase tracking-wider text-white/90 hover:text-white transition-opacity active:opacity-70"
+                  className="ornate-button ornate-button--compact ornate-button--scene-cue pointer-events-auto font-mono text-[9px] font-bold uppercase tracking-wider text-white/90 hover:text-white transition-opacity active:opacity-70"
                 >
                   Meet the Artisan
                 </button>
@@ -1518,8 +1540,8 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 className="w-[78vw] max-w-[360px] object-contain"
                 style={{ filter: 'invert(1)' }}
               />
-              <p className="-mt-1 font-serif text-[24px] italic lowercase tracking-wide text-white">
-                product designer
+              <p className="-mt-1 font-serif text-[24px] italic tracking-wide text-white">
+                Product &amp; UI/UX Designer
               </p>
             </div>
 
@@ -1538,13 +1560,13 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <button
                   type="button"
                   onClick={() => setMobileScene(0)}
-                  className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#172033]/80 hover:text-[#76583c]"
+                  className="ornate-button ornate-button--compact flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#172033]/80 hover:text-[#76583c]"
                 >
                   <span>←</span>
                   <span>Back</span>
                 </button>
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#76583c]">
-                  01 / 03 • MEET THE ARTISAN
+                  MEET THE ARTISAN
                 </span>
               </div>
 
@@ -1557,7 +1579,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <div className="relative z-10 mx-auto flex w-full max-w-[440px] flex-col items-center pb-16">
                   {/* Eyebrow & Name */}
                   <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-[0.24em] text-[#76583c]">
-                    Product designer · Morocco
+                    Product &amp; UI/UX designer · Morocco
                   </p>
                   <h1 className="text-center font-serif text-4xl sm:text-5xl font-semibold leading-[0.9] tracking-[-0.045em] text-[#172033]">
                     Yazid <span className="italic">Talbi</span>
@@ -1603,10 +1625,10 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                   <a
                     href="#contact"
                     onClick={() => setMobileScene(0)}
-                    className="mt-6 flex w-full min-h-14 items-center justify-between bg-[#172033] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white rounded-none shadow-md"
+                    className="ornate-button ornate-button--primary mt-6 flex w-full min-h-14 items-center justify-between bg-[#172033] px-6 text-xs font-bold uppercase tracking-[0.14em] text-white rounded-none shadow-md"
                   >
                     <span>Start a project</span>
-                    <span aria-hidden="true">↗</span>
+                    <span aria-hidden="true" className="ornate-button__arrow ornate-button__arrow--diagonal">↗</span>
                   </a>
                 </div>
               </div>
@@ -1636,12 +1658,12 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
               {/* Header Bar */}
               <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between bg-[#f4efe4]/95 backdrop-blur-sm p-4 sm:p-6 pb-3 border-b border-[#b59043]/20">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#8e1b1b]">
-                  02 / 03 • THE CONQUESTS
+                  THE CONQUESTS
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileScene(0)}
-                  className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#17150f]/80 hover:text-[#8e1b1b]"
+                  className="ornate-button ornate-button--compact flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#17150f]/80 hover:text-[#8e1b1b]"
                 >
                   <span>Back</span>
                   <span>→</span>
@@ -1669,7 +1691,6 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                       >
                         <div className="pointer-events-none absolute inset-[4px] border border-[#b59043]/60" style={{ clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 22px), 50% calc(100% - 2px), 0 calc(100% - 22px))' }} />
                         <div className="pt-2">
-                          <span className="block text-[8px] font-bold uppercase tracking-widest text-[#b59043]">PRIMARY CASE STUDY</span>
                           <span className="mt-1 block font-serif text-base sm:text-2xl font-bold leading-tight tracking-tight text-white">VisitFootball</span>
                         </div>
                         <div className="my-auto flex items-center justify-center p-1">
@@ -1813,7 +1834,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <button
                   type="button"
                   onClick={() => setIsManifestoOpen(true)}
-                  className="group inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#76583c] hover:text-[#172033] transition-colors duration-300 cursor-pointer"
+                  className="ornate-button group inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#76583c] hover:text-[#172033] transition-colors duration-300 cursor-pointer"
                 >
                   <span>Read the Manifesto</span>
                   <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#76583c]/40 text-xs transition-transform duration-300 group-hover:scale-110">↗</span>
@@ -1823,9 +1844,9 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
 
             <a
               href="#contact"
-              className="mt-7 flex min-h-14 items-center justify-between rounded-full bg-[#172033] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white"
+              className="ornate-button ornate-button--primary mt-7 flex min-h-14 items-center justify-between rounded-full bg-[#172033] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white"
             >
-              Start a project <span aria-hidden="true">↗</span>
+              Start a project <span aria-hidden="true" className="ornate-button__arrow ornate-button__arrow--diagonal">↗</span>
             </a>
           </div>
         </section>
@@ -1882,7 +1903,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             <button
               type="button"
               onClick={() => setMobileMenuVisible(false)}
-              className="flex min-h-11 items-center gap-2 text-[13px] font-semibold"
+              className="ornate-button ornate-button--compact flex min-h-11 items-center gap-2 text-[13px] font-semibold"
               aria-label="Close project menu"
             >
               <span aria-hidden="true">←</span>
@@ -1946,9 +1967,9 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
           <a
             href="#contact"
             onClick={() => setMobileMenuVisible(false)}
-            className="mt-4 flex min-h-14 w-full items-center justify-between rounded-full bg-[#a33b28] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_12px_30px_rgba(108,36,24,0.2)]"
+            className="ornate-button ornate-button--primary mt-4 flex min-h-14 w-full items-center justify-between rounded-full bg-[#a33b28] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_12px_30px_rgba(108,36,24,0.2)]"
           >
-            Start a project <span className="text-lg" aria-hidden="true">↗</span>
+            Start a project <span className="ornate-button__arrow ornate-button__arrow--diagonal text-lg" aria-hidden="true">↗</span>
           </a>
           <button
             type="button"
@@ -1956,7 +1977,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
               setMobileMenuVisible(false);
               document.getElementById('mobile-artisan')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="mt-3 flex min-h-14 w-full items-center justify-between border border-black/20 px-5 text-left font-serif text-[20px] font-semibold"
+            className="ornate-button mt-3 flex min-h-14 w-full items-center justify-between border border-black/20 px-5 text-left font-serif text-[20px] font-semibold"
           >
             Meet the Artisan <span aria-hidden="true">→</span>
           </button>
@@ -1976,7 +1997,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 setMobileArtisanVisible(false);
                 setMobileMenuVisible(true);
               }}
-              className="flex min-h-11 items-center gap-2 text-[13px] font-semibold"
+              className="ornate-button ornate-button--compact flex min-h-11 items-center gap-2 text-[13px] font-semibold"
             >
               <span aria-hidden="true">←</span> Back
             </button>
@@ -1994,7 +2015,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
           </div>
 
           <div className="relative z-10 -mt-5 px-5 pb-[max(32px,env(safe-area-inset-bottom))]">
-            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-[0.24em] text-[#76583c]">Product designer · Morocco</p>
+            <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-[0.24em] text-[#76583c]">Product &amp; UI/UX designer · Morocco</p>
             <h1 className="text-center font-serif text-[54px] font-semibold leading-[0.86] tracking-[-0.045em]">
               Yazid <span className="italic">Talbi</span>
             </h1>
@@ -2033,9 +2054,9 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             <a
               href="#contact"
               onClick={() => setMobileArtisanVisible(false)}
-              className="mt-7 flex min-h-14 items-center justify-between rounded-full bg-[#172033] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white"
+              className="ornate-button ornate-button--primary mt-7 flex min-h-14 items-center justify-between rounded-full bg-[#172033] px-6 text-[12px] font-bold uppercase tracking-[0.14em] text-white"
             >
-              Start a project <span aria-hidden="true">↗</span>
+              Start a project <span aria-hidden="true" className="ornate-button__arrow ornate-button__arrow--diagonal">↗</span>
             </a>
           </div>
         </div>
@@ -2079,7 +2100,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 }),
               );
             }}
-            className="group flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full bg-black text-white shadow-[0_10px_30px_rgba(0,0,0,0.28)] transition-transform duration-300 hover:scale-[1.04] active:scale-[0.98]"
+            className="group flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full border border-white/20 bg-black/80 text-white shadow-[0_10px_30px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-transform duration-300 hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98]"
             aria-label="Scroll down to selected projects"
           >
             <Mouse size={20} strokeWidth={1.8} aria-hidden="true" />
@@ -2093,11 +2114,11 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
         </div>
 
         {/* Project Content Modal */}
-        {useMemo(() => (
+        {useMemo(() => projectPortalHost ? createPortal(
           <div
             ref={projectContentRef}
             className="fixed inset-0 z-[600] flex justify-center items-center pointer-events-none invisible"
-            style={{ opacity: 0 }}
+            style={{ opacity: 0, clipPath: 'inset(0 var(--project-reveal-inset, 50%))' }}
           >
 
             <div
@@ -2114,14 +2135,14 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                   projectScrollbarTimerRef.current = null;
                 }, 900);
               }}
-              className={`w-full h-full bg-white overflow-y-auto overflow-x-hidden relative shadow-[0_28px_80px_rgba(0,0,0,0.38)] pointer-events-auto transition-all duration-300 ${isMaximized ? 'lg:w-full lg:h-full rounded-none' : 'lg:w-[88vw] lg:h-[88vh] rounded-[2px]'
+              className={`w-full h-full bg-white ${activeProjectIndex === -1 ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden'} relative shadow-[0_28px_80px_rgba(0,0,0,0.38)] pointer-events-auto transition-[width,height,border-radius] duration-300 ${isMaximized ? 'lg:w-full lg:h-full rounded-none' : 'lg:w-[88vw] lg:h-[88vh] rounded-[2px]'
                 }`}
             >
               {/* Top Right Controls - Fixed at top right for 100% precise click targets */}
               <div className="fixed top-6 right-6 sm:top-8 sm:right-8 z-[700] flex justify-end pointer-events-none">
                 <div className="flex items-center pointer-events-auto project-modal-reveal">
                   {/* Refined Navigation Chip */}
-                  <div className="flex items-center gap-1 bg-[#0F172A]/90 backdrop-blur-md pl-1.5 pr-1.5 py-1.5 rounded-full border border-white/15 shadow-xl">
+                  <div className="project-modal-controls flex items-center gap-1">
                     {/* Maximize / Restore Toggle */}
                     <button
                       type="button"
@@ -2130,7 +2151,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                         setIsMaximized((prev) => !prev);
                       }}
                       title={isMaximized ? "Exit focus view" : "Focus view"}
-                      className="p-1.5 text-[#E5DCC5] hover:text-white hover:bg-white/20 rounded-full transition-all flex items-center justify-center cursor-pointer pointer-events-auto active:scale-95"
+                      className="ornate-button ornate-button--compact ornate-button--icon p-1.5 text-[#E5DCC5] hover:text-white hover:bg-white/20 rounded-full transition-all flex items-center justify-center cursor-pointer pointer-events-auto active:scale-95"
                     >
                       {isMaximized ? (
                         /* Restore Icon */
@@ -2151,136 +2172,25 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                         e.stopPropagation();
                         closeProjectView();
                       }}
-                      className="px-3.5 py-1.5 bg-[#E5DCC5] text-[#0F172A] hover:bg-white rounded-full transition-all font-sans font-bold text-[10px] tracking-widest uppercase flex items-center gap-1.5 cursor-pointer pointer-events-auto shadow-sm active:scale-95"
+                      className="ornate-button ornate-button--compact px-3.5 py-1.5 bg-[#E5DCC5] text-[#0F172A] hover:bg-white rounded-full transition-all font-sans font-bold text-[10px] tracking-widest uppercase flex items-center gap-1.5 cursor-pointer pointer-events-auto shadow-sm active:scale-95"
                     >
-                      <span className="font-normal opacity-70">←</span> ALL CONQUESTS
+                      <span className="font-normal opacity-70">←</span> All conquests
                     </button>
                   </div>
                 </div>
               </div>
 
               {/* Layout Wrapper */}
-              <div className="w-full flex flex-col items-start bg-transparent min-h-full">
+              <div className={`w-full flex flex-col items-start bg-transparent ${activeProjectIndex === -1 ? 'h-full min-h-0' : 'min-h-full'}`}>
 
                 {/* Main Content Area */}
-                <div className="w-full flex flex-col">
+                <div className={`w-full flex flex-col ${activeProjectIndex === -1 ? 'h-full min-h-0' : ''}`}>
                   {activeProjectIndex === -1 ? (
-                    <div className="project-modal-reveal flex w-full flex-col bg-white pb-20 text-[#111820]">
-                      <div className="relative w-full max-w-7xl mx-auto pt-28 md:pt-32">
-                        {/* Red Ribbon Banner (Glued to top-0 right of container) */}
-                        <div className="absolute top-0 right-3 md:right-6 z-30 w-[160px] sm:w-[210px] lg:w-[240px] h-[270px] sm:h-[340px] lg:h-[390px] shrink-0 drop-shadow-2xl">
-                          <div
-                            className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#8e1b1b] p-4 lg:p-5 shadow-2xl"
-                            style={{
-                              clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px))',
-                            }}
-                          >
-                            <div
-                              className="pointer-events-none absolute inset-[6px] border border-[#c8a24c]/45"
-                              style={{
-                                clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 50px), 50% calc(100% - 4px), 0 calc(100% - 50px))',
-                              }}
-                            />
-                            <div
-                              className="pointer-events-none absolute inset-[2px] border border-[#5a1010]"
-                              style={{
-                                clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 55px), 50% 100%, 0 calc(100% - 55px))',
-                              }}
-                            />
-                            <svg className="pointer-events-none absolute inset-0 h-full w-full stroke-[#c8a24c] opacity-25" viewBox="0 0 320 500" fill="none">
-                              <circle cx="160" cy="220" r="125" strokeWidth="1" />
-                              <line x1="0" y1="220" x2="320" y2="220" strokeWidth="1" />
-                              <line x1="160" y1="0" x2="160" y2="500" strokeWidth="1" />
-                              <line x1="30" y1="110" x2="290" y2="330" strokeWidth="0.5" strokeDasharray="3 3" />
-                              <line x1="290" y1="110" x2="30" y2="330" strokeWidth="0.5" strokeDasharray="3 3" />
-                            </svg>
-                            <div className="relative z-10 flex h-full w-full items-center justify-center p-1 pb-8">
-                              <img loading="lazy" decoding="async" src="/projects/menu/new/philosophy-renaissance-transparent.webp"
-                                alt="The Archive statue"
-                                className="max-h-[200px] sm:max-h-[250px] lg:max-h-[285px] w-full object-contain drop-shadow-2xl"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="w-full px-3 pb-32 md:px-6 sm:pb-40 lg:pb-48">
-                          <div className="max-w-3xl">
-                            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111820]/55">
-                              Selected work · Experiments · Identities
-                            </p>
-                            <h1 className="mb-5 font-serif text-5xl font-medium leading-[0.82] tracking-[-0.05em] text-[#111820] sm:text-7xl md:text-8xl lg:text-9xl">
-                              The Archive
-                            </h1>
-                            <p className="max-w-2xl text-[18px] font-medium leading-snug tracking-tight text-[#111820] md:text-[24px]">
-                              A collection of other digital works, brand identities, and experiments.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      {projectsData.slice(6).map((proj, i) => (
-                        <article key={i} className="relative flex flex-col pb-28 md:pb-40">
-                          {/* Full-width line separating projects */}
-                          <header className="sticky top-0 z-40 w-full border-y border-black/25 bg-white/95 backdrop-blur-md">
-                            <div className="grid w-full max-w-7xl mx-auto grid-cols-[1fr_auto] items-center gap-4 px-3 py-4 md:gap-8 md:px-6">
-                              <div className="min-w-0">
-                                <h2 className="truncate font-serif text-3xl font-semibold leading-none tracking-[-0.025em] text-[#111820] md:text-5xl">
-                                  {proj.name}
-                                </h2>
-                              </div>
-                              <span className="font-serif text-lg font-semibold text-[#111820]/65 md:text-2xl">
-                                {proj.date}
-                              </span>
-                            </div>
-                          </header>
-
-                          {/* Inset separator inside the project */}
-                          <section className="flex w-full max-w-7xl mx-auto flex-col gap-6 px-3 py-10 md:px-6 md:py-14">
-                            <p className="w-full font-serif text-[24px] font-medium leading-[1.28] text-[#111820] md:text-[32px]">
-                              {proj.description}
-                            </p>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              {proj.services.split(',').map((service, idx) => (
-                                <span key={idx} className="rounded-full border border-black/25 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#111820]/80">
-                                  {service.trim()}
-                                </span>
-                              ))}
-                            </div>
-                          </section>
-
-                          <div className="relative w-full flex-1 overflow-hidden bg-transparent px-3 pt-2 md:px-6 md:pt-2">
-                            <div className="flex w-full flex-col gap-5 md:gap-8 items-center">
-                              {proj.images.map((src, idx) => {
-                                if (!imagesReady) return <div key={idx} className="min-h-[70vh] w-full max-w-[80vh] bg-black/5" />;
-                                const isVideo = src.toLowerCase().endsWith('.mp4');
-                                const content = isVideo ? (
-                                  <LazyVideo src={src} className="w-full max-w-[80vh] max-h-[80vh] object-contain block border border-black/15" />
-                                ) : (
-                                  <img src={src} alt={`${proj.name} visual ${idx + 1}`} loading="lazy" decoding="async" className="w-full max-w-[80vh] max-h-[80vh] object-contain block border border-black/15" />
-                                );
-                                
-                                return (
-                                  <div key={idx} className="relative group w-full max-w-[80vh] inline-flex justify-center">
-                                    {content}
-                                    <button 
-                                      onClick={() => setLightboxImage(src)}
-                                      className="absolute bottom-4 right-4 bg-black/60 hover:bg-black text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-auto z-10 shadow-lg border border-white/10"
-                                      aria-label="Zoom in fullscreen"
-                                    >
-                                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <polyline points="15 3 21 3 21 9"></polyline>
-                                        <polyline points="9 21 3 21 3 15"></polyline>
-                                        <line x1="21" y1="3" x2="14" y2="10"></line>
-                                        <line x1="3" y1="21" x2="10" y2="14"></line>
-                                      </svg>
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
+                    <iframe
+                      src="/archive?embedded=1"
+                      title="The Archive — interactive project canvas"
+                      className="project-modal-reveal block h-full min-h-0 w-full flex-1 border-0 bg-[#f2eee4]"
+                    />
                   ) : activeProject?.id === 'vf' ? (
                     <Suspense fallback={<div className="min-h-[60vh] bg-white" aria-label="Loading case study" />}>
                       <VisitFootballCaseStudy />
@@ -2529,14 +2439,14 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
 
                         return null;
                       })}
-
+                      <ContactSection />
                     </div>
                   )}
                 </div>
               </div>
             </div>
           </div>
-        ), [activeProjectIndex, activeProject, imagesReady, isMaximized])}
+        , projectPortalHost) : null, [projectPortalHost, activeProjectIndex, activeProject, imagesReady, isMaximized])}
 
         {/* Text Layers for Scroll Presentation */}
         <div ref={htmlOverlayRef} className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-center">
@@ -2551,8 +2461,8 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <img loading="eager" decoding="async" width="1606" height="574" src="/assets/yzd6.svg" className="scene-identity-logo w-[330px] md:w-[515px] h-auto object-contain" style={{ filter: 'invert(1)' }} alt="Yazid Talbi" />
 
                 {/* Subtitle */}
-                <p className="scene-identity-role text-2xl md:text-3xl font-serif italic lowercase -mt-2 md:-mt-3 tracking-wide text-white drop-shadow-sm">
-                  product designer
+                <p className="scene-identity-role text-2xl md:text-3xl font-serif italic -mt-2 md:-mt-3 tracking-wide text-white drop-shadow-sm">
+                  Product &amp; UI/UX Designer
                 </p>
               </div>
             </div>
@@ -2783,7 +2693,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             {/* Back Button */}
             <button
               onClick={closeArtisanDetail}
-              className="group mb-5 inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#172033]/75 hover:text-[#172033] transition-colors cursor-pointer"
+              className="ornate-button ornate-button--compact group mb-5 inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#172033]/75 hover:text-[#172033] transition-colors cursor-pointer"
             >
               <span className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
               <span>Return to the Conquests</span>
@@ -2824,7 +2734,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                 <button
                   type="button"
                   onClick={() => setIsManifestoOpen(true)}
-                  className="group inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#76583c] hover:text-[#172033] transition-colors duration-300 cursor-pointer"
+                  className="ornate-button group inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-[#76583c] hover:text-[#172033] transition-colors duration-300 cursor-pointer"
                 >
                   <span>Read the Manifesto</span>
                   <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#76583c]/40 text-xs transition-transform duration-300 group-hover:scale-110">↗</span>
@@ -3503,7 +3413,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             e.stopPropagation();
             setIsManifestoOpen(false);
           }}
-          className="fixed top-5 right-5 sm:top-8 sm:right-8 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#172033] text-white shadow-xl hover:bg-[#76583c] transition-all hover:scale-105 active:scale-95 border border-[#76583c]/30 cursor-pointer"
+          className="ornate-button ornate-button--compact ornate-button--icon fixed top-5 right-5 sm:top-8 sm:right-8 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[#172033] text-white shadow-xl hover:bg-[#76583c] transition-all hover:scale-105 active:scale-95 border border-[#76583c]/30 cursor-pointer"
           aria-label="Close modal"
         >
           ✕
@@ -3539,7 +3449,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
             e.stopPropagation();
             setLightboxImage(null);
           }}
-          className="fixed top-5 right-5 sm:top-8 sm:right-8 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white shadow-xl hover:bg-white hover:text-black transition-all hover:scale-105 active:scale-95 border border-white/20 cursor-pointer backdrop-blur-sm"
+          className="ornate-button ornate-button--compact ornate-button--icon fixed top-5 right-5 sm:top-8 sm:right-8 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white shadow-xl hover:bg-white hover:text-black transition-all hover:scale-105 active:scale-95 border border-white/20 cursor-pointer backdrop-blur-sm"
           aria-label="Close lightbox"
         >
           ✕

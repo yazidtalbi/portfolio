@@ -4,6 +4,8 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import VideoSection from "../components/VideoSection";
 import BrotherAvatar from "../components/BrotherAvatar.astro";
 import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
+import SectionBadge from "../components/SectionBadge.astro";
+import ContactSection from "../components/ContactSection";
 ---
 
 <!doctype html>
@@ -34,7 +36,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         font-family: "Instrument Sans", sans-serif !important;
       }
       .font-serif {
-        font-family: "Cormorant Garamond", serif !important;
+        font-family: "EB Garamond", serif !important;
       }
       .font-arabic-ui {
         font-family: "Noto Sans Arabic", sans-serif !important;
@@ -258,7 +260,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         align-self: center;
         font-family: "Amiri", Georgia, serif;
         font-variant-numeric: tabular-nums;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: -0.085em;
         line-height: 0.72;
         transform: translateX(-0.025em);
@@ -372,9 +374,9 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         z-index: 2;
         margin: 0;
         white-space: nowrap;
-        font-family: "Cormorant Garamond", serif;
+        font-family: "EB Garamond", serif;
         font-size: clamp(64px, 8vw, 116px);
-        font-weight: 600;
+        font-weight: 500;
         line-height: 0.85;
         color: #302f2d;
         opacity: 0;
@@ -546,9 +548,9 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
 
       .mobile-experience-notice h2 {
         margin: 0;
-        font-family: Georgia, "Times New Roman", serif;
+        font-family: "EB Garamond", serif;
         font-size: clamp(52px, 15vw, 76px);
-        font-weight: 500;
+        font-weight: 400;
         letter-spacing: -0.045em;
         line-height: 0.9;
       }
@@ -623,7 +625,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       </div>
       <button
         id="mobile-experience-proceed"
-        class="mobile-experience-notice__proceed"
+        class="ornate-button mobile-experience-notice__proceed"
         type="button"
       >
         <span>Proceed</span>
@@ -689,7 +691,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
     >
       <div class="site-loader__header" aria-hidden="true">
         <span>Yazid Talbi</span>
-        <span>Product designer · Morocco</span>
+        <span>Product &amp; UI/UX designer · Morocco</span>
       </div>
       <div class="site-loader__count" lang="ar" dir="ltr" aria-hidden="true">
         <span id="site-loader-value" class="site-loader__value">٠</span>
@@ -1100,11 +1102,12 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       >
         <a
           id="nav-btn"
+          data-theme="light"
           href="#contact"
-          class="border border-white bg-white text-black px-4 lg:px-6 py-2.5 rounded-full text-[9px] md:text-xs font-sans font-medium uppercase tracking-[0.15em] hover:bg-white/90 transition-colors duration-300 whitespace-nowrap"
+          class="ornate-button ornate-button--primary ornate-button--compact ornate-button--nav border border-white bg-white text-black px-4 lg:px-6 py-2.5 rounded-full text-[9px] md:text-xs font-serif font-medium uppercase tracking-[0.15em] hover:bg-white/90 transition-colors duration-300 whitespace-nowrap"
         >
-          <span class="lg:hidden">REQUEST PARTNERSHIP</span>
-          <span class="hidden lg:inline">REQUEST PARTNERSHIP</span>
+          <span class="lg:hidden">Commission Me</span>
+          <span class="hidden lg:inline">Commission Me</span>
         </a>
       </div>
     </nav>
@@ -1143,7 +1146,12 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         });
       };
 
-      navSectionLinks.forEach((link) => {
+      const navigationLinks = [
+        ...navSectionLinks,
+        ...document.querySelectorAll<HTMLAnchorElement>('a[href="#contact"]'),
+      ];
+
+      navigationLinks.forEach((link) => {
         link.addEventListener("click", (event) => {
           const target = document.querySelector(
             link.getAttribute("href") || "",
@@ -1253,24 +1261,12 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
 
       const updateNavTheme = (isLightBackground) => {
         if (!nav) return;
+        if (btn) btn.dataset.theme = isLightBackground ? "dark" : "light";
         if (isLightBackground) {
           nav.classList.remove("text-white");
           nav.classList.add("text-black");
           if (logo) logo.classList.remove("invert");
-          if (btn) {
-            btn.classList.remove(
-              "border-white",
-              "bg-white",
-              "text-black",
-              "hover:bg-white/90",
-            );
-            btn.classList.add(
-              "border-black",
-              "bg-black",
-              "text-white",
-              "hover:bg-black/85",
-            );
-          }
+
           if (mobileMenuTrigger) {
             mobileMenuTrigger.classList.remove(
               "border-white/60",
@@ -1287,20 +1283,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
           nav.classList.remove("text-black");
           nav.classList.add("text-white");
           if (logo) logo.classList.add("invert");
-          if (btn) {
-            btn.classList.remove(
-              "border-black",
-              "bg-black",
-              "text-white",
-              "hover:bg-black/85",
-            );
-            btn.classList.add(
-              "border-white",
-              "bg-white",
-              "text-black",
-              "hover:bg-white/90",
-            );
-          }
+
           if (mobileMenuTrigger) {
             mobileMenuTrigger.classList.remove(
               "border-black/30",
@@ -1437,6 +1420,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       ></div>
       {/* Header */}
       <div class="relative z-[70] text-center mb-16 px-4">
+        <SectionBadge number={1} centered />
         <h2
           class="text-5xl font-serif font-medium text-[#2a2a2a] mb-6 tracking-tight"
         >
@@ -1512,9 +1496,8 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
             <div
               class="editorial-sans-copy--compact mt-auto pr-4 text-white/80"
             >
-              I design reusable patterns, responsive behaviours, connected
-              flows, and thoughtful states—not isolated screens that become
-              difficult to scale.
+              I design reusable patterns, responsive layouts, and connected
+              flows, with thoughtful details that help products grow.
             </div>
           </div>
 
@@ -1581,9 +1564,9 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
             </h3>
             <a
               href="#contact"
-              class="mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider text-center"
+              class="ornate-button ornate-button--primary ornate-button--compact mt-auto w-fit bg-[#1F1A16] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-black transition-colors relative z-10 shadow-sm uppercase tracking-wider text-center"
             >
-              Request partnership
+              Commission Me
             </a>
           </div>
         </div>
@@ -1597,12 +1580,13 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       class="relative z-0 order-3 overflow-x-clip bg-white text-[#22140d]"
     >
       <div class="relative mx-auto w-full max-w-[1680px] px-5 pb-0 pt-16 sm:px-10 sm:pt-20 md:pt-24 lg:px-12 lg:pt-24 xl:px-16">
+        <SectionBadge number={3} centered />
         <h2 data-philosophy-element="title" class="relative z-0 mx-auto w-full text-center font-serif text-[clamp(4.5rem,13vw,13.5rem)] font-medium leading-[.82] tracking-[-.075em] text-black">
-          The philosophy
+          The phil<span class="philosophy-accent-word">oso<span class="philosophy-title-accent" aria-hidden="true">ُ</span></span>phy
         </h2>
 
         <div class="relative z-10 mt-8 grid gap-8 lg:-mt-8 lg:grid-cols-[minmax(0,57fr)_minmax(360px,43fr)] lg:gap-5">
-          <div class="relative -ml-5 min-w-0 sm:-ml-10 lg:-ml-12 lg:flex lg:min-h-[calc(100vh-3rem)] lg:items-end xl:-ml-16">
+          <div class="philosophy-artwork-column relative -ml-5 min-w-0 sm:-ml-10 lg:-ml-12 lg:flex lg:min-h-[calc(100vh-3rem)] lg:items-end xl:-ml-16">
             <div class="relative h-[520px] sm:h-[650px] lg:sticky lg:bottom-0 lg:top-auto lg:h-[calc(100vh-4rem)] lg:w-full">
               <div data-philosophy-element="model" class="absolute inset-x-0 bottom-0 top-0 z-30 flex items-end justify-start lg:right-[-8%]">
                 <img
@@ -1621,37 +1605,102 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
 
           <div data-philosophy-element="content" class="relative z-20 min-w-0 pb-16 pt-16 md:pb-20 md:pt-20 lg:pb-32 lg:pt-32">
             <p data-philosophy-element="intro" class="max-w-[360px] font-sans text-[15px] font-normal leading-[1.35] tracking-[-.025em] text-[#211b17] md:text-[17px]">
-              I start by understanding what people are trying to do and where they get stuck. Then I sketch, prototype, and test until the experience feels easier to use.
+              I approach design by questioning what we take for granted. Why should this exist? Who is it for? What should it make possible?
             </p>
 
             <div class="relative mt-14 max-w-[500px] md:mt-16 lg:mt-10">
             <div data-philosophy-element="principles" class="relative border-t border-[#9d9891]/35">
               {[
-                ['١', 'Empathizing', 'Listen closely, observe behaviour and uncover the motivations behind what people say and do.'],
-                ['٢', 'Defining', 'Turn research into a focused point of view that aligns user needs, product value and practical constraints.'],
-                ['٣', 'Ideating', 'Open the solution space, challenge assumptions and compare directions before committing to a single answer.'],
-                ['٤', 'Prototyping', 'Make concepts concrete early so flows, interactions and visual decisions can be evaluated in context.'],
-                ['٥', 'Testing', 'Use real behaviour and direct feedback to refine the experience and strengthen every subsequent decision.'],
-              ].map(([number, title, detail], index) => (
-                <details data-philosophy-element={`principle${index + 1}`} data-philosophy-reveal class="group relative z-10 border-b border-[#9d9891]/40 transition-[opacity,transform] duration-700 ease-out">
-                  <summary class="grid min-h-[78px] cursor-pointer list-none grid-cols-[36px_1fr_24px] items-center gap-3 py-3 marker:hidden sm:min-h-[84px] sm:grid-cols-[40px_1fr_24px]">
-                    <span class="font-serif text-xl text-[#d8d4cd]">{number}</span>
-                    <strong class="font-serif text-[1.65rem] font-medium tracking-[-.025em] text-[#201813] sm:text-[1.9rem]">{title}</strong>
-                    <svg class="h-5 w-5 text-[#8d9299] transition-transform duration-300 group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                  </summary>
-                  <p class="max-w-md pb-6 pl-[48px] text-sm leading-relaxed text-[#654832] sm:pl-[52px] sm:text-base">{detail}</p>
-                </details>
+                ['١', 'Empathizing', 'فهم المستخدم', 'I listen closely, observe behaviour and uncover the motivations behind what people say and do.'],
+                ['٢', 'Defining', 'تحديد المشكلة', 'I turn research into a focused point of view that aligns user needs, product value and practical constraints.'],
+                ['٣', 'Ideating', 'توليد الأفكار', 'I explore possibilities, challenge assumptions and compare directions before committing to a solution.'],
+                ['٤', 'Prototyping', 'بناء النماذج الأولية', 'I make concepts concrete early so flows, interactions and visual decisions can be evaluated in context.'],
+                ['٥', 'Testing', 'الاختبار', 'I use real behaviour and direct feedback to refine the experience and strengthen each decision.'],
+              ].map(([number, title, arabicTitle, detail], index) => (
+                <div data-philosophy-element={`principle${index + 1}`} data-philosophy-reveal class="group relative z-10 border-b border-[#9d9891]/40 transition-[opacity,transform] duration-700 ease-out">
+                  <button type="button" id={`philosophy-toggle-${index}`} aria-expanded="false" aria-controls={`philosophy-panel-${index}`} class="philosophy-toggle w-full text-left grid min-h-[78px] cursor-pointer list-none grid-cols-[36px_1fr_24px] items-center gap-3 bg-transparent py-3 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8d9299] sm:min-h-[84px] sm:grid-cols-[40px_1fr_24px]">
+                    <span class="philosophy-arabic text-xl text-[#b59043]">{number}</span>
+                    <strong class="font-serif text-[1.65rem] font-medium tracking-[-.025em] text-[#201813] sm:text-[1.9rem]">{title}{' '}<span lang="ar" dir="rtl" class="philosophy-arabic inline-block text-[.65em] font-normal tracking-normal text-[#70675f]">({arabicTitle})</span></strong>
+                    <svg class="h-5 w-5 text-[#8d9299] transition-transform duration-300 motion-reduce:transition-none" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                  <div id={`philosophy-panel-${index}`} class="philosophy-panel" role="region" aria-labelledby={`philosophy-toggle-${index}`} aria-hidden="true" inert>
+                    <div class="min-h-0 overflow-hidden">
+                      <p class="max-w-md pb-6 pl-[48px] text-sm leading-relaxed text-[#60656b] sm:pl-[52px] sm:text-base">{detail}</p>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div></div>
         </div>
       </div>
 
     </section>
+    <style>
+      .philosophy-accent-word {
+        position: relative;
+        display: inline-block;
+      }
+      @media (min-width: 1024px) {
+        .philosophy-artwork-column {
+          margin-left: calc(-48px - max(0px, (100vw - 1680px) / 2));
+        }
+      }
+      @media (min-width: 1280px) {
+        .philosophy-artwork-column {
+          margin-left: calc(-64px - max(0px, (100vw - 1680px) / 2));
+        }
+      }
+      .philosophy-title-accent {
+        position: absolute;
+        color: #1769c2;
+        top: .35em;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Amiri", serif;
+        font-size: .75em;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0;
+        pointer-events: none;
+      }
+      .philosophy-arabic {
+        font-family: "Amiri", serif;
+      }
+      .philosophy-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 360ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease;
+      }
+      .philosophy-panel[aria-hidden="false"] { grid-template-rows: 1fr; opacity: 1; }
+      .philosophy-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) {
+        .philosophy-panel { transition: none; }
+      }
+    </style>
     <script>
       const philosophyArtwork = document.querySelector<HTMLElement>(
         "[data-philosophy-parallax]",
       );
       if (philosophyArtwork) philosophyArtwork.style.transform = "translate3d(0, 0, 0)";
+
+      const philosophyToggles = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.philosophy-toggle'),
+      );
+      philosophyToggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+          const shouldOpen = toggle.getAttribute('aria-expanded') !== 'true';
+          philosophyToggles.forEach((item) => {
+            const expanded = item === toggle && shouldOpen;
+            item.setAttribute('aria-expanded', String(expanded));
+            const panel = document.getElementById(item.getAttribute('aria-controls')!);
+            if (panel) {
+              panel.setAttribute('aria-hidden', String(!expanded));
+              panel.inert = !expanded;
+            }
+          });
+        });
+      });
 
       const philosophyRows = Array.from(
         document.querySelectorAll<HTMLElement>("[data-philosophy-reveal]"),
@@ -1734,6 +1783,9 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
 
         if ((window as any).isArtisanDetailActive) {
           resetArtisanSceneCrop();
+          // Normalize the portrait only when leaving the full-screen profile.
+          // Scroll events from navbar navigation can also fire at the page top.
+          if (window.scrollY <= 2) return;
           if (
             !artisanSceneNormalizationPending &&
             typeof (window as any).closeMeetArtisan === "function"
@@ -1758,6 +1810,9 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         if (!artisanFaceStartBounds) return;
 
         const target = artisanFaceTile.getBoundingClientRect();
+        // Crop against the scene's actual width, excluding the page scrollbar,
+        // so the finished square matches the grid column edge exactly.
+        const sceneWidth = Math.max(artisanSceneSection.offsetWidth, 1);
         const sceneHeight = Math.max(artisanSceneSection.offsetHeight, 1);
         const progress = Math.min(Math.max(window.scrollY / (sceneHeight * 0.92), 0), 1);
         if (progress <= 0.001) {
@@ -1785,7 +1840,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
             sourceSize / 2,
             0,
           ),
-          window.innerWidth - sourceSize,
+          sceneWidth - sourceSize,
         );
         const sourceTop = Math.min(
           Math.max(
@@ -1807,7 +1862,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         const translateY = finalTranslateY * eased;
         const clipTop = sourceTop * eased;
         const clipRight =
-          (window.innerWidth - sourceLeft - sourceSize) * eased;
+          (sceneWidth - sourceLeft - sourceSize) * eased;
         const clipBottom =
           (sceneHeight - sourceTop - sourceSize) * eased;
         const clipLeft = sourceLeft * eased;
@@ -1871,7 +1926,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
     {/* Creative Class Banner Section */}
     <section
       id="creative-class-section"
-      class="relative order-2 w-full min-h-[70vh] bg-[#1769C2] flex flex-col overflow-hidden border-t border-gray-200 md:min-h-[90vh] md:block"
+      class="relative order-2 w-full bg-[#1769C2] flex flex-col overflow-hidden border-t border-gray-200 md:block"
     >
       {/* Paint Overlay */}
       <div
@@ -1881,12 +1936,13 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       </div>
 
       <div
-        class="relative z-20 flex w-full flex-col px-[22px] md:min-h-[90vh] md:flex-row md:items-center md:pl-16 md:pr-8"
+        class="craft-copy-wrapper relative z-20 flex w-full flex-col px-[22px] md:absolute md:inset-0 md:h-full md:flex-row md:items-center md:pl-16 md:pr-8"
       >
         {/* Left Content */}
         <div
-          class="relative flex w-full flex-col justify-center px-0 pb-3 pt-[54px] md:w-[55%] md:pb-[38px] md:p-14 lg:w-[60%]"
+          class="craft-copy relative flex w-full flex-col justify-center px-0 pb-3 pt-[54px] md:w-[55%] md:pb-[38px] md:p-14 lg:w-[60%]"
         >
+          <SectionBadge number={2} light />
           <h2
             class="text-white font-serif font-medium text-[46px] md:text-[58px] lg:text-[68px] tracking-tighter leading-[0.92] mb-6 md:mb-8 relative z-10"
           >
@@ -1989,7 +2045,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       {/* Right Image (Absolute positioned) */}
       <div
         id="parallax-knife"
-        class="absolute right-0 top-0 hidden h-full w-full md:block md:w-[85%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
+        class="relative ml-auto hidden w-full md:block md:w-[85%] z-10 pointer-events-none transition-transform duration-700 ease-in-out"
         style="transform: translate(0, 0);"
       >
         <img
@@ -1999,7 +2055,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
           alt="Creative Standard"
           width="2666"
           height="1661"
-          class="w-full h-full object-cover object-right"
+          class="block w-full h-auto"
         />
       </div>
 
@@ -2020,6 +2076,38 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         />
       </div>
     </section>
+
+    <style>
+      @media (min-width: 768px) {
+        #creative-class-section .craft-copy-wrapper {
+          padding-left: clamp(24px, 8vw, 128px);
+        }
+        #creative-class-section .craft-copy {
+          width: 60%;
+          padding: 12px 0;
+        }
+        #creative-class-section .craft-copy :global(.section-badge) {
+          width: clamp(36px, 5vw, 76px);
+          margin-bottom: clamp(8px, 1.5vw, 24px);
+        }
+        #creative-class-section .craft-copy h2 {
+          font-size: clamp(34px, 4.7vw, 68px);
+          margin-bottom: clamp(12px, 2vw, 32px);
+        }
+        #creative-class-section .craft-copy p,
+        #creative-class-section .craft-copy .inline-flex {
+          font-size: clamp(12px, 1.45vw, 20px);
+          line-height: 1.4;
+        }
+        #creative-class-section .craft-copy p {
+          margin-bottom: clamp(12px, 2vw, 28px);
+        }
+        #creative-class-section .craft-copy .gap-3.flex-col {
+          gap: clamp(4px, .8vw, 12px);
+          margin-bottom: 0;
+        }
+      }
+    </style>
 
     <script>
       const pick = document.getElementById("parallax-pick");
@@ -2399,199 +2487,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         });
       </script>
 
-    {/* Contact Section */}
-    <section
-      id="contact"
-      class="relative z-30 order-4 -mt-px w-full min-h-[70vh] bg-[#f5f0e5] flex flex-col md:flex-row font-sans overflow-hidden"
-    >
-      {/* The ornament belongs to the foreground panel and moves with it. */}
-      <div
-        id="philosophy-sliding-strip-container"
-        class="pointer-events-none absolute inset-x-0 top-0 z-40 w-full"
-      >
-        <div
-          id="philosophy-sliding-strip"
-          class="relative h-[5vh] w-full md:h-[6vh] lg:h-[7vh]"
-          style="background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0px center; will-change: background-position;"
-        >
-        </div>
-      </div>
-
-      {/* Left Form Container */}
-      <div
-        class="w-full md:w-[55%] flex flex-col justify-center items-start px-5 pt-12 pb-0 md:py-16 md:pl-16 md:pr-0 lg:pl-24 xl:pl-40 relative z-20"
-      >
-        <div class="w-full max-w-lg flex flex-col relative">
-          {/* Main Form Content */}
-          <div
-            id="contact-content"
-            class="w-full flex flex-col transition-opacity duration-700 ease-in-out opacity-100"
-          >
-            <div class="mb-10 w-full md:mb-12">
-              <h3
-                class="text-[44px] md:text-[72px] lg:text-[92px] xl:text-[104px] leading-[0.88] md:leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter"
-              >
-                United<br />we thrive
-              </h3>
-              <p
-                class="editorial-sans-copy--compact mt-4 max-w-xl pr-4 text-[#1A1A1A]/70 md:mt-5"
-              >
-                Let’s craft a distinctive product experience that works
-                beautifully and drives meaningful growth.
-              </p>
-            </div>
-            <form
-              id="contact-form"
-              class="flex flex-col gap-10"
-              action="https://formspree.io/f/xykroplw"
-              method="POST"
-            >
-              <div class="relative w-full">
-                <input
-                  type="email"
-                  name="email"
-                  class="w-full border-b-2 border-black bg-transparent px-0 py-3 pr-8 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black rounded-none font-medium"
-                  placeholder="Your Email"
-                  required
-                />
-                <div
-                  class="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-black"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    ><rect width="20" height="16" x="2" y="4" rx="2"
-                    ></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
-                    ></path></svg
-                  >
-                </div>
-              </div>
-
-              <div class="relative w-full">
-                <textarea
-                  name="message"
-                  rows="3"
-                  class="w-full border-b-2 border-black bg-transparent px-0 py-3 focus:outline-none focus:border-black transition-colors text-base md:text-lg placeholder-black text-black resize-none rounded-none font-medium"
-                  placeholder="Tell me about your project..."
-                  required></textarea>
-              </div>
-
-              <div class="mt-4 flex flex-col gap-4 items-start">
-                <button
-                  type="submit"
-                  class="bg-[#1A1A1A] text-white rounded-full py-4 px-12 font-sans font-medium text-[9px] md:text-xs uppercase tracking-[0.15em] hover:bg-black transition-colors block disabled:opacity-50"
-                  >SEND MESSAGE</button
-                >
-              </div>
-            </form>
-
-            <div
-              class="-mx-5 mt-10 w-[calc(100%+2.5rem)] overflow-hidden md:hidden"
-            >
-              <img
-                loading="lazy"
-                decoding="async"
-                src="/assets/bird-hd.webp"
-                alt="Pigeon carrying a message"
-                width="722"
-                height="628"
-                class="block h-auto w-full"
-              />
-            </div>
-          </div>
-
-          {/* Success State */}
-          <div
-            id="contact-success"
-            class="absolute inset-0 flex flex-col justify-center pointer-events-none opacity-0 transition-opacity duration-700 ease-in-out"
-          >
-            <h3
-              class="text-[70px] md:text-[90px] lg:text-[115px] xl:text-[130px] leading-[0.9] font-serif font-medium text-[#1A1A1A] tracking-tighter mb-6"
-            >
-              The pact<br />begins.
-            </h3>
-            <p
-              class="text-xl md:text-2xl font-serif font-medium text-[#1A1A1A]/70"
-            >
-              I'll be in touch soon.
-            </p>
-          </div>
-
-          <script is:inline>
-            const contactForm = document.getElementById("contact-form");
-            const contactContent = document.getElementById("contact-content");
-            const contactSuccess = document.getElementById("contact-success");
-            const submitBtn = contactForm
-              ? contactForm.querySelector('button[type="submit"]')
-              : null;
-
-            if (contactForm) {
-              contactForm.addEventListener("submit", async (e) => {
-                e.preventDefault();
-                if (submitBtn) {
-                  submitBtn.disabled = true;
-                  submitBtn.classList.add("opacity-50");
-                  submitBtn.textContent = "Sending...";
-                }
-
-                try {
-                  const response = await fetch(contactForm.action, {
-                    method: "POST",
-                    body: new FormData(contactForm),
-                    headers: { Accept: "application/json" },
-                  });
-
-                  if (response.ok) {
-                    // Crossfade
-                    contactContent.classList.remove("opacity-100");
-                    contactContent.classList.add("opacity-0");
-
-                    setTimeout(() => {
-                      contactContent.style.visibility = "hidden";
-                      contactContent.style.pointerEvents = "none";
-
-                      contactSuccess.classList.remove("opacity-0");
-                      contactSuccess.classList.add("opacity-100");
-                    }, 700);
-                  } else {
-                    throw new Error("Network response was not ok");
-                  }
-                } catch (error) {
-                  if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove("opacity-50");
-                    submitBtn.textContent = "SEND MESSAGE";
-                  }
-                  alert("Oops! There was a problem submitting your form.");
-                }
-              });
-            }
-          </script>
-        </div>
-      </div>
-
-      {/* Right Image Container */}
-      <div
-        class="absolute right-0 bottom-0 hidden md:flex md:w-[65%] h-[120%] justify-end items-end pointer-events-none z-10 overflow-hidden translate-y-0"
-      >
-        <img
-          loading="lazy"
-          decoding="async"
-          src="/assets/bird-hd.webp"
-          alt="Pigeon Carrier"
-          width="722"
-          height="628"
-          class="w-full max-w-[645px] xl:max-w-[815px] h-auto object-cover object-right-bottom translate-x-[5%]"
-        />
-      </div>
-    </section>
+    <ContactSection id="contact" home client:load />
 
     {/* Full-width Image Strip 2 */}
     <div
@@ -2619,9 +2515,9 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
       >
         <div class="flex flex-col items-center gap-4 mb-6">
           <h2
-            class="text-3xl md:text-5xl font-serif font-semibold tracking-[-0.045em] text-black"
+            class="text-3xl md:text-5xl font-serif font-normal tracking-[-0.045em] text-black"
           >
-            Yazid <span class="italic">Talbi</span>
+            Yazid Talbi
           </h2>
         </div>
 
@@ -2677,7 +2573,7 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
             <a
               href="#contact"
               class="inline-flex min-h-6 items-center font-medium hover:text-black transition-colors"
-              >Request Partnership</a
+              >Commission Me</a
             >
           </li>
         </ul>
@@ -2709,15 +2605,24 @@ import PhilosophyLayoutTool from "../components/PhilosophyLayoutTool";
         >
           <div class="w-full flex justify-start">
             <span class="bg-white px-4 py-1.5 w-fit"
-              >Website designed and developed by Yazid Talbi</span
+              >By Yazid Talbi</span
             >
           </div>
           <div class="w-full flex justify-end">
-            <span class="bg-white px-4 py-1.5 w-fit">Copyright 2026 ..</span>
+            <span class="bg-white px-4 py-1.5 w-fit">Copyright <span data-copyright-year>{new Intl.NumberFormat('ar-u-nu-arab', { useGrouping: false }).format(new Date().getFullYear())}</span></span>
           </div>
         </div>
       </div>
     </footer>
+
+    <script>
+      const copyrightYear = document.querySelector('[data-copyright-year]');
+      if (copyrightYear) {
+        copyrightYear.textContent = new Intl.NumberFormat('ar-u-nu-arab', {
+          useGrouping: false,
+        }).format(new Date().getFullYear());
+      }
+    </script>
 
     <script>
       import Lenis from "lenis";

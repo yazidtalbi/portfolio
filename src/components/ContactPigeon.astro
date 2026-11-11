@@ -1,0 +1,68 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const base = '/renaissance_pigeon_layers/';
+---
+
+<!-- All cutouts share the original canvas; never crop or reposition a layer. -->
+<svg
+  class:list={['contact-pigeon', className]}
+  viewBox="0 0 574 628"
+  width="574"
+  height="628"
+  role="img"
+  aria-label="Pigeon carrying a letter, perched on a hand, with gently swaying ribbons"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <g aria-hidden="true">
+    <image href={`${base}01_hand_and_sleeve.png`} width="574" height="628" />
+    <g>
+      <image href={`${base}02_pigeon_body.png`} width="574" height="628" />
+      <image href={`${base}03_pigeon_feet.png`} width="574" height="628" />
+    </g>
+    <image href={`${base}04_ribbon_bow.png`} width="574" height="628" />
+    <image href={`${base}05_ribbon_hanging.png`} width="574" height="628" />
+    <g class="ribbon-upper">
+      <image href={`${base}06_ribbon_upper_tail.png`} width="574" height="628" />
+    </g>
+    <g class="ribbon-lower">
+      <image href={`${base}07_ribbon_lower_tail.png`} width="574" height="628" />
+    </g>
+    <g class="envelope">
+      <image href={`${base}08_pink_envelope.png`} width="574" height="628" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .contact-pigeon { display: block; overflow: visible; pointer-events: none; }
+  .ribbon-upper, .ribbon-lower, .envelope {
+    transform-box: view-box;
+    animation-duration: 6s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .ribbon-upper { transform-origin: 48.3% 17.5%; animation-name: upper-sway; }
+  .ribbon-lower { transform-origin: 47.5% 19.2%; animation-name: lower-sway; }
+  .envelope { transform-origin: 30.5% 39%; animation-name: letter-sway; }
+  @keyframes upper-sway {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(1.3deg); }
+    70% { transform: rotate(-0.6deg); }
+  }
+  @keyframes lower-sway {
+    0%, 100% { transform: rotate(0deg); }
+    35% { transform: rotate(-1.4deg); }
+    70% { transform: rotate(0.5deg); }
+  }
+  @keyframes letter-sway {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(0.6deg); }
+    70% { transform: rotate(-0.3deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon-upper, .ribbon-lower, .envelope { animation: none; }
+  }
+</style>

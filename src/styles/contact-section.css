@@ -1,0 +1,56 @@
+.portfolio-contact {
+  position: relative;
+  z-index: 30;
+  order: 4;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 70vh;
+  margin-top: -1px;
+  overflow: hidden;
+  background: #f5f0e5;
+  color: #1a1a1a;
+  font-family: 'Instrument Sans', sans-serif;
+  text-align: left;
+}
+.portfolio-contact__ornament { pointer-events: none; position: absolute; inset: 0 0 auto; z-index: 40; width: 100%; }
+.portfolio-contact__strip { position: relative; height: 5vh; width: 100%; background: url('/assets/strip.webp') repeat-x 0 center / auto 100%; will-change: background-position; }
+.portfolio-contact__strip--animated { animation: contact-strip 18s linear infinite; }
+.portfolio-contact__form-panel { position: relative; z-index: 20; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; padding: calc(5vh + 2.5rem) 1.25rem 0; }
+.portfolio-contact__content { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 32rem; }
+.portfolio-contact__intro { margin-bottom: 2.5rem; width: 100%; }
+.portfolio-contact h3 { margin: 0; font-family: 'EB Garamond', serif; font-size: 44px; font-weight: 400; line-height: .88; letter-spacing: -.05em; color: #1a1a1a; }
+.portfolio-contact.portfolio-contact p { font-family: 'Instrument Sans', sans-serif; font-size: clamp(.95rem, 1.25vw, 1.15rem); line-height: 1.4; }
+.portfolio-contact__intro p { max-width: 36rem; margin: 1rem 0 0; padding-right: 1rem; color: #1a1a1ab3; }
+.portfolio-contact form { display: flex; flex-direction: column; gap: 2.5rem; width: 100%; }
+.portfolio-contact__field { position: relative; width: 100%; }
+.portfolio-contact input, .portfolio-contact textarea { display: block; width: 100%; border: 0; border-bottom: 2px solid #000; border-radius: 0; padding: .75rem 0; background: transparent; font-family: 'Instrument Sans', sans-serif; font-size: 1rem; font-weight: 500; line-height: 1.5; color: #000; }
+.portfolio-contact input { padding-right: 2rem; }
+.portfolio-contact textarea { resize: none; }
+.portfolio-contact input::placeholder, .portfolio-contact textarea::placeholder { color: #000; opacity: 1; }
+.portfolio-contact input:focus-visible, .portfolio-contact textarea:focus-visible { outline: 2px solid #a07630; outline-offset: 5px; }
+.portfolio-contact__mail { position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.portfolio-contact__submit { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 1rem; }
+.portfolio-contact__submit button { width: 100%; }
+.portfolio-contact__error { color: #953b2c; margin: 0; }
+.portfolio-contact__mobile-pigeon { margin: 2.5rem -1.25rem 0; width: calc(100% + 2.5rem); overflow: hidden; }
+.portfolio-contact__desktop-pigeon { display: none; }
+.portfolio-contact__success { padding-block: 3rem; }
+.portfolio-contact__success p { margin-top: 1.5rem; color: #1a1a1ab3; }
+@keyframes contact-strip { from { background-position-x: 0; } to { background-position-x: 400px; } }
+@media (min-width: 768px) {
+  .portfolio-contact { flex-direction: row; }
+  .portfolio-contact__strip { height: 6vh; }
+  .portfolio-contact__form-panel { width: 55%; padding: 8rem 0 4rem 4rem; }
+  .portfolio-contact__intro { margin-bottom: 3rem; }
+  .portfolio-contact h3 { font-size: 72px; line-height: .9; }
+  .portfolio-contact__intro p { margin-top: 1.25rem; }
+  .portfolio-contact input, .portfolio-contact textarea { font-size: 1.125rem; }
+  .portfolio-contact__mobile-pigeon { display: none; }
+  .portfolio-contact__desktop-pigeon { position: absolute; right: 0; bottom: 0; top: 7vh; z-index: 10; display: flex; justify-content: flex-end; align-items: flex-end; width: 65%; overflow: hidden; pointer-events: none; }
+  .portfolio-contact__desktop-pigeon svg { width: auto; height: auto; max-width: min(100%, 620px); max-height: 100%; object-fit: contain; object-position: right bottom; }
+  .portfolio-contact__success { min-height: 420px; display: flex; flex-direction: column; justify-content: center; }
+}
+@media (min-width: 1024px) { .portfolio-contact__strip { height: 7vh; } .portfolio-contact__form-panel { padding-left: 6rem; } .portfolio-contact h3 { font-size: 92px; } }
+@media (min-width: 1280px) { .portfolio-contact__form-panel { padding-left: 10rem; } .portfolio-contact h3 { font-size: 104px; } .portfolio-contact__desktop-pigeon svg { max-width: min(100%, 780px); } }
+@media (prefers-reduced-motion: reduce) { .portfolio-contact__strip--animated { animation: none; } }

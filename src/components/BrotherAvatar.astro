@@ -246,9 +246,9 @@
       if (document.fonts) {
         await Promise.race([
           Promise.all([
-            document.fonts.load('500 43px "Cormorant Garamond"').catch(() => null),
-            document.fonts.load('600 27px "Cormorant Garamond"').catch(() => null),
-            document.fonts.load('600 390px "Cormorant Garamond"').catch(() => null),
+            document.fonts.load('500 43px "EB Garamond"').catch(() => null),
+            document.fonts.load('600 27px "EB Garamond"').catch(() => null),
+            document.fonts.load('600 390px "EB Garamond"').catch(() => null),
             document.fonts.load('500 16px "Instrument Sans"').catch(() => null),
             document.fonts.load('600 17px "Instrument Sans"').catch(() => null),
             document.fonts.load('400 43px "Amiri"').catch(() => null),
@@ -318,9 +318,9 @@
 
       const conquestsTitleMain = new PIXI.Text("Conquests", {
         fill: 0xf2e3c6,
-        fontFamily: "Cormorant Garamond, serif",
+        fontFamily: "EB Garamond, serif",
         fontSize: 390,
-        fontWeight: "600",
+        fontWeight: "500",
         fontStyle: "normal",
         letterSpacing: -15,
       });
@@ -441,26 +441,15 @@
         card0Group,
       );
 
-      const featureEyebrow = new PIXI.Text("PRIMARY CASE STUDY", {
-        fill: accentGold,
-        fontFamily: "Instrument Sans, Arial, sans-serif",
-        fontSize: 13,
-        fontWeight: "600",
-        letterSpacing: 2,
-      });
-      featureEyebrow.anchor.set(0.5, 0);
-      featureEyebrow.position.set(card0Center, 38);
-      card0Group.addChild(featureEyebrow);
-
       const featureTitle = new PIXI.Text("VisitFootball", {
         fill: 0xffffff,
-        fontFamily: "Cormorant Garamond, serif",
+        fontFamily: "EB Garamond, serif",
         fontSize: 38,
-        fontWeight: "600",
+        fontWeight: "500",
         letterSpacing: -1,
       });
       featureTitle.anchor.set(0.5, 0);
-      featureTitle.position.set(card0Center, 57);
+      featureTitle.position.set(card0Center, 48);
       card0Group.addChild(featureTitle);
 
       const footerLabelStyle = {
@@ -499,9 +488,9 @@
 
       const afusTitle = new PIXI.Text("Afus", {
         fill: 0xffffff,
-        fontFamily: "Cormorant Garamond, serif",
+        fontFamily: "EB Garamond, serif",
         fontSize: 38,
-        fontWeight: "600",
+        fontWeight: "500",
       });
       afusTitle.anchor.set(0.5, 0);
       afusTitle.position.set(card1Center, 48);
@@ -530,9 +519,9 @@
 
       const archiveTitle = new PIXI.Text("The Archive", {
         fill: 0xffffff,
-        fontFamily: "Cormorant Garamond, serif",
+        fontFamily: "EB Garamond, serif",
         fontSize: 36,
-        fontWeight: "600",
+        fontWeight: "500",
       });
       archiveTitle.anchor.set(0.5, 0);
       archiveTitle.position.set(card2Center, 48);
@@ -2031,8 +2020,7 @@
           focalX * (1 - p) +
           q * -1500 +
           pan * 250 * (1 - p) +
-          conquestsMonitorOffsetX -
-          app.screen.width * 1.15 * scrollSceneSeparation;
+          conquestsMonitorOffsetX;
         const currentFocalY = focalY * (1 - p) + conquestsMonitorOffsetY;
 
         const scaledPcW =
@@ -2055,7 +2043,10 @@
 
         const effectiveFocalX =
           currentFocalX * (1 - conquestsOffsetProgress) +
-          focalXGlued * conquestsOffsetProgress;
+          focalXGlued * conquestsOffsetProgress -
+          // Apply after the glued-position blend so Scene 2 cannot cancel
+          // the monitor's exit while the portrait enters the Artisan Pact.
+          app.screen.width * 1.15 * scrollSceneSeparation;
 
         pc.position.set(
           effectiveFocalX - scaledPcW / 2,
@@ -2143,6 +2134,8 @@
         conquestsCardBlurFilter.blur = screenHoverBlur;
 
         const pcAlphaFromP = p > 0.8 ? Math.max(0, 1 - (p - 0.8) * 5) : 1;
+        // Fade the physical monitor while retaining its expanded project board
+        // behind the case-study overlay.
         const pcAlphaFromExpand = Math.max(0, 1 - expand);
         pc.alpha = Math.min(pcAlphaFromP, pcAlphaFromExpand);
 

@@ -1,3 +1,5 @@
+import CaseStudyHero from './CaseStudyHero';
+import ContactSection from './ContactSection';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import Lenis from 'lenis';
@@ -73,36 +75,7 @@ export default function AfusCaseStudy() {
 
   return (
     <div ref={caseStudyRef} className="afus-case w-full bg-white font-sans text-[#21152d]">
-      <section className="relative min-h-[760px] overflow-hidden bg-[#fbf5eb] text-[#241027] md:min-h-[900px]" aria-labelledby="afus-hero-title">
-        <div className="relative z-30 flex min-w-0 items-center gap-4 overflow-hidden px-5 pt-6 text-[9px] font-semibold uppercase tracking-[.22em] md:gap-6 md:px-10 md:pt-8 md:text-xs md:tracking-[.28em]">
-          <span className="shrink-0">Yazid Talbi</span>
-          <span className="h-px flex-1 bg-[#241027]/45" aria-hidden="true" />
-          <span className="hidden shrink-0 sm:inline">Selected work / 2026</span>
-          <span className="shrink-0 sm:hidden">2026</span>
-        </div>
-
-        <div className="relative mx-auto min-h-[700px] w-full max-w-[1600px] md:min-h-[830px]">
-          <h1 id="afus-hero-title" className="afus-hero-wordmark pointer-events-none absolute -bottom-[.05em] left-1/2 z-0 -translate-x-1/2 whitespace-nowrap !text-[8.5rem] font-normal leading-[.72] tracking-[-.055em] text-[#230b27] md:!text-[clamp(13rem,35vw,34rem)]">Afus</h1>
-
-          <div className="absolute left-1/2 top-0 z-20 h-[470px] w-[min(72vw,360px)] -translate-x-1/2 md:h-[650px] md:w-[min(34vw,520px)]" aria-hidden="true">
-            <span className="absolute -top-28 left-[12%] h-48 w-2 origin-bottom rotate-[39deg] bg-[#9d6b0b] shadow-[inset_1px_0_0_#f2c84f] md:-top-36 md:h-60" />
-            <span className="absolute -top-28 right-[12%] h-48 w-2 origin-bottom -rotate-[39deg] bg-[#9d6b0b] shadow-[inset_-1px_0_0_#f2c84f] md:-top-36 md:h-60" />
-            <div className="absolute left-1/2 top-7 z-20 h-5 w-[calc(100%+70px)] -translate-x-1/2 rounded-full border border-[#6c4307] bg-gradient-to-b from-[#f2c850] via-[#ad740f] to-[#6d4206] shadow-lg md:top-9 md:h-6 md:w-[calc(100%+110px)]">
-              <span className="absolute -left-4 top-1/2 h-9 w-9 -translate-y-1/2 rounded-full border border-[#6c4307] bg-[#b77b11] shadow-[inset_0_0_0_5px_#dca92d] md:-left-5 md:h-11 md:w-11" />
-              <span className="absolute -right-4 top-1/2 h-9 w-9 -translate-y-1/2 rounded-full border border-[#6c4307] bg-[#b77b11] shadow-[inset_0_0_0_5px_#dca92d] md:-right-5 md:h-11 md:w-11" />
-            </div>
-            <div className="absolute inset-x-5 bottom-0 top-11 bg-[#c99313] shadow-[0_20px_35px_rgba(67,37,4,.18),inset_18px_0_30px_rgba(255,220,90,.12),inset_-18px_0_30px_rgba(88,47,0,.12)] [clip-path:polygon(0_0,100%_0,100%_78%,50%_100%,0_78%)] md:inset-x-7 md:top-14">
-              <div className="absolute inset-3 border border-dashed border-[#f5d670]/75 [clip-path:polygon(0_0,100%_0,100%_77%,50%_100%,0_77%)]" />
-              <img src="/projects/menu/new/afus-renaissance-transparent.webp" alt="" className="absolute left-1/2 top-[43%] w-[85%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_12px_12px_rgba(50,26,0,.25)]" />
-            </div>
-          </div>
-
-          <div className="relative z-10 grid min-w-0 grid-cols-2 gap-4 px-5 pt-[485px] md:gap-8 md:px-[8vw] md:pt-[300px]">
-            <p className="min-w-0 max-w-[290px] !text-[.9rem] font-medium leading-[1.25] tracking-[-.025em] md:!text-[clamp(1rem,1.65vw,1.75rem)]">Giving Moroccan makers a digital home for their craft.</p>
-            <p className="ml-auto min-w-0 max-w-[330px] !text-[.9rem] font-medium leading-[1.25] tracking-[-.025em] md:!text-[clamp(1rem,1.65vw,1.75rem)]">A marketplace connecting independent artisans with modern customers.</p>
-          </div>
-        </div>
-      </section>
+      <CaseStudyHero project="afus" name="Afus" year="2026" leftCopy="Giving Moroccan makers a digital home for their craft." rightCopy="A marketplace connecting independent artisans with modern customers." />
 
       <section className="bg-[#c79eee] px-5 pb-12 pt-12 md:px-8 md:pb-20 md:pt-20" aria-label="Afus product and campaign reel">
         <div className="mx-auto max-w-[1440px] overflow-hidden bg-[#c79eee]"><video src="/afusvideo.mp4" autoPlay muted loop playsInline preload="metadata" className="block h-auto w-full" /></div>
@@ -118,7 +91,7 @@ export default function AfusCaseStudy() {
 
         <div className="mt-16 grid grid-cols-2 gap-3 md:mt-20 md:grid-cols-4 md:gap-5">
           {[['٨٠٪', 'Visitors used mobile'], ['+٦٠٪', 'Registrations after introducing an educational modal'], ['٢ months', 'Discovery before the first product direction']].map(([value, label]) => <div key={value} className="flex min-h-[230px] flex-col justify-between bg-[#f4f2f6] p-5 md:min-h-[300px] md:p-6"><span className="text-3xl font-semibold tracking-tight md:text-4xl">{value}</span><span className="text-xs leading-relaxed text-[#746b7c]">{label}</span></div>)}
-          <div className="relative flex min-h-[230px] flex-col justify-between overflow-hidden border border-[#241b2c]/15 bg-white p-5 md:min-h-[300px] md:p-6"><img src="/assets/bird-hd.webp" alt="Carrier pigeon illustration" className="pointer-events-none absolute bottom-[-2%] right-[-24%] h-[76%] w-[90%] object-contain object-right-bottom" /><h3 className="relative z-10 w-[82%] text-[18px] font-semibold leading-tight text-[#1F1A16] md:text-xl"><span className="block">Discuss</span><span className="block w-[68%]">your product</span><span className="block w-[48%]">with me</span></h3><a href="/#contact" className="relative z-10 w-fit rounded-full bg-[#D49D1D] px-5 py-3 text-sm font-semibold uppercase tracking-[.06em] text-[#1F1A16] transition-colors duration-300 hover:bg-[#e4b43a]">Book a call</a></div>
+          <div className="relative flex min-h-[230px] flex-col justify-between overflow-hidden border border-[#241b2c]/15 bg-white p-5 md:min-h-[300px] md:p-6"><img src="/assets/bird-hd.webp" alt="Carrier pigeon illustration" className="pointer-events-none absolute bottom-[-2%] right-[-24%] h-[76%] w-[90%] object-contain object-right-bottom" /><h3 className="relative z-10 w-[82%] text-[18px] font-semibold leading-tight text-[#1F1A16] md:text-xl"><span className="block">Discuss</span><span className="block w-[68%]">your product</span><span className="block w-[48%]">with me</span></h3><a href="/#contact" className="ornate-button ornate-button--primary ornate-button--booking relative z-10 w-fit rounded-full bg-[#D49D1D] px-5 py-3 text-sm font-semibold uppercase tracking-[.06em] text-[#1F1A16] transition-colors duration-300 hover:bg-[#e4b43a]">Book a call</a></div>
         </div>
 
         <div className="mt-16 grid gap-4 md:mt-20 md:grid-cols-[.8fr_1.8fr] md:gap-6"><Picture src="/projects/afus/djellaba.jpg" alt="Moroccan djellaba representing the craft and cultural context behind Afus" className="aspect-square" /><Picture src="/projects/afus/3.webp" alt="Afus marketplace experience" className="aspect-[1.45]" /></div>
@@ -152,7 +125,7 @@ export default function AfusCaseStudy() {
 
         <Picture src="/projects/afus/social.png" alt="Afus social media campaign and content system" className="mt-12 aspect-[112/75] [&_img]:object-contain md:mt-16" />
 
-        <div className="mt-20 md:mt-28"><Row title="Social media strategy"><div className="grid gap-8 md:grid-cols-2 md:gap-14"><p className="text-[#30263a]">Instagram gave Afus a public space to educate buyers, recruit artisans and make the marketplace feel active. Product education explained how the service works, while clear calls to action helped makers understand how to participate.</p><p className="text-[#30263a]">Maker stories, materials and creative processes brought a human voice to the brand. Campaign posts, carousels and short videos formed a flexible publishing system that stayed recognisable while adapting to launches, education and community growth.</p></div><a href="https://www.instagram.com/afus_ma/" target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-full border border-[#241b2c]/20 px-5 py-3 font-semibold transition-colors duration-300 hover:bg-[#f4f2f6]">Visit @afus_ma ↗</a><div className="mt-12 bg-[#280a29] p-6 sm:p-10 md:p-14"><Picture src="/projects/afus/social2.png" alt="Afus social media content and campaign system" className="aspect-[1110/1417] w-full !bg-transparent [&_img]:object-contain" /></div></Row></div>
+        <div className="mt-20 md:mt-28"><Row title="Social media strategy"><div className="grid gap-8 md:grid-cols-2 md:gap-14"><p className="text-[#30263a]">Instagram gave Afus a public space to educate buyers, recruit artisans and make the marketplace feel active. Product education explained how the service works, while clear calls to action helped makers understand how to participate.</p><p className="text-[#30263a]">Maker stories, materials and creative processes brought a human voice to the brand. Campaign posts, carousels and short videos formed a flexible publishing system that stayed recognisable while adapting to launches, education and community growth.</p></div><a href="https://www.instagram.com/afus_ma/" target="_blank" rel="noreferrer" className="ornate-button ornate-button--compact mt-8 inline-flex rounded-full border border-[#241b2c]/20 px-5 py-3 font-semibold transition-colors duration-300 hover:bg-[#f4f2f6]">Visit @afus_ma ↗</a><div className="mt-12 bg-[#280a29] p-6 sm:p-10 md:p-14"><Picture src="/projects/afus/social2.png" alt="Afus social media content and campaign system" className="aspect-[1110/1417] w-full !bg-transparent [&_img]:object-contain" /></div></Row></div>
 
         <section className="hidden"><div className="grid gap-8 md:grid-cols-[30%_1fr] md:gap-12"><h2 className="text-4xl font-semibold leading-tight tracking-tight text-[#21152d] md:text-5xl">Discovery &amp; Insights</h2><p className="max-w-2xl text-2xl leading-snug tracking-tight text-[#30263a]">What artisans and buyers needed before a marketplace like Afus could earn their attention and trust.</p></div><div className="mt-14 md:ml-[calc(30%+3rem)] md:mt-20"><div className="max-w-[960px]">{[
           ['١', 'Discovery was fragmented', 'Buyers moved between social feeds, classifieds, messages and personal recommendations. This made handmade work difficult to explore consistently and with intent.'],
@@ -164,7 +137,7 @@ export default function AfusCaseStudy() {
 
         <section className="mt-20 md:mt-28"><div className="grid gap-8 md:grid-cols-[30%_1fr] md:gap-12"><h2 className="text-4xl font-semibold leading-tight tracking-tight text-[#21152d] md:text-5xl">Results &amp; Reflections</h2><p className="max-w-2xl text-2xl leading-snug tracking-tight text-[#30263a]">What the work achieved, what real behaviour revealed and how those lessons shaped the product that followed.</p></div></section>
 
-        <div className="mt-20 md:mt-28"><Row title="Launch & growth" italic><article><p className="text-2xl leading-snug tracking-tight text-[#30263a]">The launch attracted attention. Helping visitors understand the marketplace became the next challenge.</p><p className="mt-7">As more artisans arrived, direct messages repeated the same question: “How does this work?” Afus already had an About page and an active social presence, yet those explanations lived away from the marketplace. People came to browse products and rarely interrupted that journey to learn the wider story.</p><p className="mt-6">Analytics showed where people stopped, while Hotjar heatmaps, messages and early user conversations explained why. Visitors were interested and needed more context before they could see the value of the model. The conventional marketplace structure expected that understanding too early in the journey.</p><Picture src="/projects/afus/modal.png" alt="Afus educational modal" className="mt-10 aspect-[1887/1216] w-full !bg-transparent [&_img]:object-contain" /><p className="mt-8">I introduced an immersive educational modal directly on the landing experience. It brought the purpose of Afus, social proof and the path for joining into the same context as the catalogue. Its depth gave the product enough space to explain a new marketplace model clearly.</p><p className="mt-6">Within the first hours of releasing it, registrations increased by <strong className="font-semibold text-[#7948aa]">٦٠٪</strong>. The result reinforced a broader product lesson: quantitative signals locate a break in the journey, while qualitative evidence reveals what people need to continue.</p><a href="https://www.linkedin.com/feed/update/urn:li:activity:7478740867374206976/" target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-full border border-[#241b2c]/20 px-5 py-3 font-semibold transition-colors duration-300 hover:bg-[#f4f2f6]">Read the launch reflection ↗</a></article></Row></div>
+        <div className="mt-20 md:mt-28"><Row title="Launch & growth" italic><article><p className="text-2xl leading-snug tracking-tight text-[#30263a]">The launch attracted attention. Helping visitors understand the marketplace became the next challenge.</p><p className="mt-7">As more artisans arrived, direct messages repeated the same question: “How does this work?” Afus already had an About page and an active social presence, yet those explanations lived away from the marketplace. People came to browse products and rarely interrupted that journey to learn the wider story.</p><p className="mt-6">Analytics showed where people stopped, while Hotjar heatmaps, messages and early user conversations explained why. Visitors were interested and needed more context before they could see the value of the model. The conventional marketplace structure expected that understanding too early in the journey.</p><Picture src="/projects/afus/modal.png" alt="Afus educational modal" className="mt-10 aspect-[1887/1216] w-full !bg-transparent [&_img]:object-contain" /><p className="mt-8">I introduced an immersive educational modal directly on the landing experience. It brought the purpose of Afus, social proof and the path for joining into the same context as the catalogue. Its depth gave the product enough space to explain a new marketplace model clearly.</p><p className="mt-6">Within the first hours of releasing it, registrations increased by <strong className="font-semibold text-[#7948aa]">٦٠٪</strong>. The result reinforced a broader product lesson: quantitative signals locate a break in the journey, while qualitative evidence reveals what people need to continue.</p><a href="https://www.linkedin.com/feed/update/urn:li:activity:7478740867374206976/" target="_blank" rel="noreferrer" className="ornate-button mt-8 inline-flex rounded-full border border-[#241b2c]/20 px-5 py-3 font-semibold transition-colors duration-300 hover:bg-[#f4f2f6]">Read the launch reflection ↗</a></article></Row></div>
 
         <div className="mt-20 md:mt-28"><Row title="Outcomes"><ul className="space-y-5">{['Marketplace and identity built around Moroccan makers and their work.', 'Mobile-first seller journey starts with the product and builds momentum toward opening a shop.', 'Contextual introduction increased registrations by ٦٠٪ in its first hours.', 'Growing artisan community supports a continuous loop of feedback, learning and improvement.'].map(item => <li key={item} className="flex gap-4"><span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#7948aa] text-white"><Check size={18} strokeWidth={3} aria-hidden="true" /></span><span>{item}</span></li>)}</ul></Row></div>
         <div className="mt-20 md:mt-28"><Row title="Reflection"><p>Afus expanded my understanding of product ownership. I worked across research, design, frontend optimisation, campaign planning, support and customer feedback, taking responsibility for the journey from the first hypothesis to adoption.</p><div className="mt-10">
@@ -189,31 +162,10 @@ export default function AfusCaseStudy() {
           </div>
         </div>
 
-        <div id="afus-contact" className="relative z-30 -mx-6 w-[calc(100%+3rem)] overflow-hidden md:-mx-12 md:w-[calc(100%+6rem)]">
-          <div className="afus-contact-strip relative z-30 h-8 w-full bg-[#f5f0e5] md:h-10 lg:h-12" />
-          <div className="relative min-h-[70vh] overflow-hidden bg-[#f5f0e5] font-sans">
-            <div className="relative z-20 mx-auto flex min-h-[70vh] w-full max-w-6xl flex-col px-6 md:flex-row md:px-0">
-              <div className="flex w-full flex-col items-start justify-center py-16 md:w-[55%] md:py-20 lg:py-24">
-                <div className="relative flex w-full max-w-lg flex-col">
-                  <h3 className="mb-12 font-serif text-[70px] font-medium leading-[0.9] tracking-tighter text-[#1A1A1A] md:text-[90px] lg:text-[115px] xl:text-[130px]">United<br />we thrive</h3>
-                  <form className="flex flex-col gap-10" action="https://formspree.io/f/xykroplw" method="POST">
-                    <div className="relative w-full">
-                      <input type="email" name="email" className="w-full rounded-none border-0 border-b-2 border-black bg-transparent px-0 py-3 pr-8 text-base font-medium text-black placeholder-black focus:border-black focus:outline-none md:text-lg" placeholder="Your Email" required />
-                      <svg className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-black" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
-                    </div>
-                    <div className="relative w-full"><textarea name="message" rows={3} className="w-full resize-none rounded-none border-0 border-b-2 border-black bg-transparent px-0 py-3 text-base font-medium text-black placeholder-black focus:border-black focus:outline-none md:text-lg" placeholder="Tell me about your project..." required /></div>
-                    <div className="mt-4 flex flex-col items-start gap-4"><button type="submit" className="block rounded-full bg-[#1A1A1A] px-12 py-4 text-sm font-medium text-white transition-colors hover:bg-black">Send Message</button></div>
-                  </form>
-                </div>
-              </div>
-            </div>
-            <div className="pointer-events-none absolute -bottom-7 -top-7 right-0 z-10 flex w-full items-end justify-end overflow-hidden md:w-[65%]"><img loading="lazy" decoding="async" src="/assets/bird-hd.webp" alt="Carrier pigeon" className="h-auto w-full max-w-[645px] translate-x-[5%] object-cover object-right-bottom xl:max-w-[815px]" /></div>
-          </div>
-        </div>
+
       </section>
+      <ContactSection />
       <style>{`
-        @font-face { font-family: 'Perfect Challenge'; src: url('/Perfect%20Challenge%20Font/Perfect%20Challenge%20Web-TTF/PerfectChallenge-Regular.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
-        .afus-hero-wordmark { font-family: 'Perfect Challenge', serif; }
         .afus-case p, .afus-case li { font-size: clamp(1.05rem, 1.5vw, 1.5rem); line-height: 1.5; }
         .afus-case summary { font-size: clamp(1.05rem, 1.5vw, 1.5rem); }
         .afus-case h2 { font-size: clamp(1.4rem, 2.1vw, 1.875rem); }
@@ -221,8 +173,6 @@ export default function AfusCaseStudy() {
         .afus-case span.text-xs, .afus-case div.text-xs, .afus-case a { font-size: clamp(.875rem, 1.05vw, 1.125rem); }
         .afus-case .max-w-\\[220px\\], .afus-case .max-w-\\[160px\\] { max-width: none; }
         .afus-case details { overflow-wrap: anywhere; }
-        @keyframes afusContactStrip { from { background-position-x: 0; } to { background-position-x: 400px; } }
-        .afus-contact-strip { background-image: url('/assets/strip.webp'); background-repeat: repeat-x; background-size: auto 100%; background-position: 0 center; animation: afusContactStrip 18s linear infinite; }
         .afus-product-frame {
           clip-path: polygon(14px 0, calc(100% - 14px) 0, calc(100% - 14px) 4px, calc(100% - 10px) 10px, calc(100% - 4px) 14px, 100% 14px, 100% calc(100% - 14px), calc(100% - 4px) calc(100% - 14px), calc(100% - 10px) calc(100% - 10px), calc(100% - 14px) calc(100% - 4px), calc(100% - 14px) 100%, 14px 100%, 14px calc(100% - 4px), 10px calc(100% - 10px), 4px calc(100% - 14px), 0 calc(100% - 14px), 0 14px, 4px 14px, 10px 10px, 14px 4px);
         }

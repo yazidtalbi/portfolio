@@ -6,7 +6,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Instrument Sans"', 'sans-serif'],
-        serif: ['"Cormorant Garamond"', 'serif'],
+        serif: ['"EB Garamond"', 'serif'],
       },
     },
   },

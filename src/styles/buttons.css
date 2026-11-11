@@ -1,0 +1,202 @@
+/* Carved gold frames use nine-slice borders so the ornament never stretches. */
+.ornate-button.ornate-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  min-height: 60px;
+  max-width: 100%;
+  height: auto;
+  padding: 0.1em 1.1em !important;
+  border: 24px solid transparent !important;
+  border-width: 22px 30px !important;
+  border-image: url('/assets/buttons/ornate-secondary.svg') 30 fill / 22px 30px / 0 stretch !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #29251e !important;
+  font-family: 'EB Garamond', Georgia, serif !important;
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  font-style: normal;
+  line-height: 1 !important;
+  letter-spacing: -0.025em !important;
+  text-align: center;
+  text-decoration: none !important;
+  text-transform: none !important;
+  text-shadow: 0 1px 0 #fff8e7;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: filter 180ms ease, opacity 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ornate-button.ornate-button--primary {
+  --ornate-texture-border-y: 19px;
+  --ornate-texture-border-x: 30px;
+  position: relative;
+  isolation: isolate;
+  border-image-source: url('/assets/buttons/ornate-primary.svg') !important;
+  border-width: 19px 30px !important;
+  border-image-width: 19px 30px !important;
+  min-height: 56px;
+  padding: 0.05em 1.4em !important;
+  color: #fff7e6 !important;
+  text-shadow: none;
+}
+
+/* A separate, noninteractive layer keeps bare text and arrow pseudo-elements
+   above the wear, without changing the button markup or gold border image. */
+.ornate-button--primary::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ornate-texture-border-y)) calc(-1 * var(--ornate-texture-border-x));
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url('/Texture%20grunge%20dore%CC%81e%20sur%20fond%20transparent.png');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  mask: url('/assets/buttons/ornate-texture-mask.svg') center / 100% 100% no-repeat;
+}
+
+/* Match the border image's corner sizing instead of stretching the silhouette. */
+@supports (-webkit-mask-box-image-source: url('')) {
+  .ornate-button--primary::before {
+    mask: none;
+    -webkit-mask-box-image: url('/assets/buttons/ornate-texture-mask.svg') 30 fill / var(--ornate-texture-border-y) var(--ornate-texture-border-x) / 0 stretch;
+  }
+}
+
+.ornate-button.ornate-button--contact {
+  font-family: 'EB Garamond', Georgia, serif !important;
+  font-size: clamp(24px, 2vw, 30px) !important;
+  font-weight: 500 !important;
+}
+
+/* The navbar CTA follows the same background theme as the navigation. */
+.ornate-button.ornate-button--nav {
+  border-image-source: url('/assets/buttons/ornate-light.svg') !important;
+  color: #29251e !important;
+}
+
+.ornate-button.ornate-button--nav[data-theme='dark'] {
+  border-image-source: url('/assets/buttons/ornate-primary.svg') !important;
+  color: #fff7e6 !important;
+}
+
+.ornate-button.ornate-button--sans {
+  font-family: 'Instrument Sans', sans-serif !important;
+}
+
+.ornate-button--primary:not(:has(span))::after {
+  content: '';
+}
+
+.ornate-button--primary:not(:has(span))::after,
+.ornate-button--primary .ornate-button__arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.25em;
+  height: 1.25em;
+  font-size: 0.88em !important;
+  color: transparent !important;
+  background: #ddca96;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h18m-6-6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.ornate-button--primary .ornate-button__arrow--diagonal {
+  transform: rotate(-45deg);
+}
+
+.ornate-button.ornate-button--compact {
+  min-height: 44px;
+  min-width: 44px;
+  border-width: 16px 22px !important;
+  border-image-width: 16px 22px !important;
+  padding: 0 0.5em !important;
+  font-size: 18px !important;
+}
+
+.ornate-button.ornate-button--primary.ornate-button--compact {
+  --ornate-texture-border-y: 14px;
+  --ornate-texture-border-x: 22px;
+  border-width: 14px 22px !important;
+  border-image-width: 14px 22px !important;
+  padding-inline: 0.75em !important;
+}
+
+.ornate-button.ornate-button--icon {
+  width: 72px !important;
+  min-width: 72px;
+  padding: 0 !important;
+}
+
+.ornate-button.ornate-button--scene-cue {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 14px !important;
+  padding: 0 !important;
+}
+
+.ornate-button.ornate-button--disclosure {
+  display: flex;
+  width: 100%;
+  margin-inline: 0;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.ornate-button--disclosure::-webkit-details-marker { display: none; }
+
+@media (max-width: 767px) {
+  .ornate-button.ornate-button--booking {
+    --ornate-texture-border-y: 14px;
+    --ornate-texture-border-x: 16px;
+    min-height: 44px;
+    border-width: 14px 16px !important;
+    border-image-width: 14px 16px !important;
+    padding: 0 !important;
+    gap: 0.25em;
+    font-size: 16px !important;
+    white-space: nowrap;
+  }
+}
+
+.ornate-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.ornate-button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.ornate-button:focus-visible {
+  outline: 2px solid #b58943 !important;
+  outline-offset: 4px;
+}
+
+.ornate-button:disabled,
+.ornate-button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Fade the complete rendered control, including its border image and arrow. */
+.ornate-button.ornate-button--contact:disabled {
+  opacity: 0.35 !important;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornate-button.ornate-button { transition: none; }
+}
+
+/* Match the project controls' dark backing to their carved button silhouette. */
+.project-modal-controls {
+  border: 6px solid transparent;
+  padding-inline: 12px;
+  border-image: url('/assets/buttons/ornate-dark.svg') 30 fill / 22px 30px / 0 stretch;
+  filter: drop-shadow(0 8px 10px #0003);
+}

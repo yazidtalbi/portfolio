@@ -1,0 +1,24 @@
+@font-face {
+  font-family: 'Perfect Challenge';
+  src: url('/Perfect%20Challenge%20Font/Perfect%20Challenge%20Web-TTF/PerfectChallenge-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.case-hero-wordmark {
+  font-family: 'Perfect Challenge', serif;
+  font-size: 8.5rem !important;
+}
+.case-hero-wordmark--vf { font-size: clamp(2.6rem, 12vw, 6rem) !important; }
+@media (min-width: 768px) {
+  .case-hero-wordmark { font-size: clamp(13rem, 35vw, 34rem) !important; }
+  .case-hero-wordmark--vf { font-size: clamp(6rem, 13vw, 15rem) !important; }
+}
+
+/* Offset downward as the header scrolls away, giving each layer its own pace. */
+.case-hero-flag { translate: 0 calc(var(--case-hero-scroll, 0px) * .32); }
+.case-hero-wordmark { translate: 0 calc(var(--case-hero-scroll, 0px) * .16); }
+.case-hero-copy { translate: 0 calc(var(--case-hero-scroll, 0px) * .08); }
+@media (prefers-reduced-motion: reduce) {
+  .case-hero-flag, .case-hero-wordmark, .case-hero-copy { translate: none; }
+}

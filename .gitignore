@@ -29,3 +29,6 @@ pnpm-debug.log*
 
 # Resume HTML files
 public/resume*.html
+
+# Oversized source model; use the optimized GLB on the website.
+/public/classical bust 3d model/tripo_convert_fa1cdc1e-6d8f-4c84-866f-cae0ef059935.obj

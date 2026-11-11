@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="88" viewBox="0 0 480 88">
+  <!-- Stay inside the inset gold frame; use the button's same 30px nine-slice. -->
+  <path d="M32 3H448L451 13Q466 15 465 28L477 44L465 59Q467 73 451 75L448 85H32L29 75Q13 73 15 59L3 44L15 28Q14 15 29 13Z" transform="translate(9 14) scale(.9625 .681818)" fill="white"/>
+</svg>
