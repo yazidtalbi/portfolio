@@ -1,0 +1,374 @@
+---
+import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
+import ServicesLayout from '../../layouts/ServicesLayout.astro';
+import CaseStudyThumbnail from '../../components/CaseStudyThumbnail.astro';
+import TechnologyList from '../../components/TechnologyList.astro';
+import { servicePath, services } from '../../data/services';
+import { approvedTestimonials, draftTestimonials, serviceWork } from '../../data/service-work';
+import { projectTechnologies, serviceToolkits } from '../../data/technologies';
+
+const title = 'Website & Mobile App Redesign Studio ⬩ Yazid Talbi';
+const description = 'Independent design studio for established businesses. Explore website and mobile app redesign, website design and development, and website UX audits.';
+
+const projectMarks = [
+  { name: 'VisitFootball', asset: 'visitfootball', width: 291, height: 88 },
+  { name: 'Allied Home', asset: 'allied-home', width: 232, height: 66 },
+  { name: 'Le Casablanca Hotel', asset: 'le-casablanca-hotel', width: 415, height: 91 },
+];
+
+const featuredWork = [
+  {
+    id: 'vf',
+    live: { href: 'https://www.visitfootball.com/request-quote', label: 'View the live quote flow' },
+  },
+  { id: 'casablanca', src: '/assets/studio-work/casablanca.webp' },
+  {
+    id: 'afus',
+    live: { href: 'https://www.afus.ma/en', label: 'Browse the live marketplace' },
+  },
+  { id: 'allied' },
+].map((feature) => ({ ...feature, project: serviceWork.find(({ id }) => id === feature.id)! }));
+
+const process = [
+  ['Discovery', 'We talk through your business, where customers get stuck and what the project needs to achieve.'],
+  ['Scope and proposal', 'We agree on deliverables, investment, timing and what each of us needs to provide.'],
+  ['Collaboration', 'You see the work at agreed milestones and give feedback before decisions are carried forward.'],
+  ['Delivery', 'I finalise the work, walk you through the handoff and prepare the site for launch when development is in scope.'],
+];
+
+const questions = [
+  ['How much does a project cost?', 'Price depends on the pages, customer journeys and implementation involved. I’ll confirm a fixed scope and price in your proposal.'],
+  ['How long does a project take?', 'Allow one to two weeks for a focused audit and two to four weeks for a small site or a defined redesign. Larger projects are scheduled around scope and content readiness.'],
+  ['Can you redesign an existing website?', 'Yes. I review what’s already working and focus on the pages and customer journeys that need to change. We can carry forward the brand, content and platform where they fit.'],
+  ['Can you develop the website after designing it?', 'Yes, when we agree on the platform and build scope up front. I can also hand off the design to your existing developer.'],
+  ['Do you work with international clients?', 'Yes. I’m based in Morocco and work remotely with clients internationally. We agree on meeting times and handle feedback in writing between reviews.'],
+  ['How are payments structured?', 'The proposal sets out the payment schedule before work begins. For larger engagements, we can discuss payments tied to milestones.'],
+  ['Can we discuss ongoing design support?', 'Yes. Tell me what needs ongoing attention, and we can agree on a separate scope for updates or future releases.'],
+  ['What happens after I submit an inquiry?', 'I’ll review your brief and reply by email. If it’s a fit, we’ll discuss your priorities and agree on what to scope.'],
+];
+
+const showTestimonialDrafts = import.meta.env.DEV && approvedTestimonials.length === 0;
+const testimonials = showTestimonialDrafts ? draftTestimonials : approvedTestimonials;
+---
+
+<ServicesLayout {title} {description}>
+  <section class="services-hero">
+    <div class="services-wrap services-hero-grid">
+      <div class="services-hero-copy">
+        <p class="services-kicker">Independent website &amp; product designer</p>
+        <h1>Design that gives customers a reason to <i>choose you.</i></h1>
+        <p class="services-lead">I help established businesses design and redesign websites and digital products that make it easier for customers to understand, trust and choose their business.</p>
+        <div class="services-actions">
+          <a href="/inquire/" class="ornate-button ornate-button--primary">Start a project</a>
+          <a href="/inquire/?request=website-review" class="services-text-link">Request a website review <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <figure class="services-portrait">
+        <img src="/assets/services-studio.webp" alt="Yazid working at his desk beneath a red studio curtain" width="1280" height="960" fetchpriority="high" />
+        <figcaption>Yazid Talbi <span>Independent design studio · Morocco</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="clients" class="services-proof" aria-label="Client logos">
+    <div class="services-marquee" tabindex="0">
+      <div class="services-marquee-track">
+        {[false, true, true].map((duplicate) => (
+          <ul class="services-marquee-group" role="list" aria-hidden={duplicate ? 'true' : undefined}>
+            {projectMarks.map(({ asset, width, height, name }) => (
+              <li>
+                <img src={`/assets/service-clients/${asset}.webp`} alt={duplicate ? '' : name} {width} {height} />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="mission" class="services-section services-mission" aria-labelledby="studio-mission">
+    <div class="services-wrap">
+      <h2 id="studio-mission" class="services-kicker">My mission</h2>
+      <p>You’ve built a business worth choosing. I design websites and products that help people see that value for themselves.</p>
+      <p>We start with what your customers need to know, what helps them trust you, and what makes it easier to take the next step.</p>
+    </div>
+  </section>
+
+  <section id="packages" class="services-section services-offers">
+    <div class="services-wrap">
+      <header class="services-section-header">
+        <h2>Services</h2>
+      </header>
+      <div class="services-packages">
+        {services.map((service) => (
+          <article class="services-package">
+            <img class="services-package-art" src={`/assets/studio-work/${service.slug}.webp`} alt="" loading="lazy" decoding="async" />
+            <h3>{service.cardTitle[0]}{' '}<br />{service.cardTitle[1]}</h3>
+            <p class="services-package-benefit">{service.benefit}</p>
+            <div class="services-package-tools">
+              <p class="services-package-tools-label">Technologies</p>
+              <TechnologyList items={serviceToolkits[service.slug]} variant="icons" label={`${service.cardTitle.join(' ')} technologies`} />
+            </div>
+            <p class="services-package-estimate"><CalendarDays size={15} aria-hidden="true" />Est. {service.duration}</p>
+            <div class="services-package-actions">
+              <a class="ornate-button ornate-button--compact" href={servicePath(service.slug)} aria-label={`View details for ${service.cardTitle.join(' ')}`}>View details <ArrowRight size={14} aria-hidden="true" /></a>
+            </div>
+          </article>
+        ))}
+        <aside class="services-package services-package-contact" aria-labelledby="custom-project-title">
+          <img class="services-package-art" src="/assets/pigeon.webp" alt="" loading="lazy" decoding="async" />
+          <h3 id="custom-project-title">Custom <br />project</h3>
+          <p class="services-package-benefit">Have something else in mind? Tell me what you’re working on and we’ll scope it together.</p>
+          <div class="services-package-tools">
+            <p class="services-package-tools-label">Technologies</p>
+            <p class="services-package-custom-tools">Chosen for your project</p>
+          </div>
+          <p class="services-package-estimate"><CalendarDays size={15} aria-hidden="true" />Timeline to be defined</p>
+          <div class="services-package-actions">
+            <a class="ornate-button ornate-button--compact" href="/inquire/">Contact <ArrowRight size={14} aria-hidden="true" /></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section id="testimonials" class="services-section services-testimonials" aria-labelledby="client-testimonials">
+      <div class="services-wrap">
+        <h2 id="client-testimonials" class="services-kicker">Kind words from clients</h2>
+        {showTestimonialDrafts && <p class="services-testimonial-placeholder">Preview only · sample copy</p>}
+        <testimonial-carousel class="services-testimonial-carousel">
+          {testimonials.length > 1 && (
+            <>
+              <button class="services-testimonial-control services-testimonial-playback" type="button" data-playback hidden>Pause</button>
+              <button class="services-testimonial-control services-testimonial-prev" type="button" data-step="-1" aria-label="Previous testimonial" aria-controls="testimonial-slides" hidden><ArrowLeft size={22} aria-hidden="true" /></button>
+            </>
+          )}
+          <div id="testimonial-slides" class="services-testimonial-slides">
+            {testimonials.map(({ quote, name, attribution }) => (
+              <figure>
+                <blockquote><p>“{quote}”</p></blockquote>
+                <figcaption><strong>{name}</strong> · {attribution}</figcaption>
+              </figure>
+            ))}
+          </div>
+          {testimonials.length > 1 && (
+            <button class="services-testimonial-control services-testimonial-next" type="button" data-step="1" aria-label="Next testimonial" aria-controls="testimonial-slides" hidden><ArrowRight size={22} aria-hidden="true" /></button>
+          )}
+          <p class="sr-only" role="status"></p>
+        </testimonial-carousel>
+      </div>
+    </section>
+  )}
+
+  <section id="work" class="services-section services-featured" aria-labelledby="selected-work-heading">
+    <header class="services-wrap services-featured-intro">
+      <p class="services-kicker">Selected work</p>
+      <h2 id="selected-work-heading">Good design. Meaningful results.</h2>
+    </header>
+    <div class="services-feature-list">
+      {featuredWork.map(({ project, src, live }) => (
+        <article class="services-feature">
+          <div class="services-feature-copy">
+            <h3>{project.title}</h3>
+            <p class="services-kicker">{project.type}</p>
+            <p>{project.summary}</p>
+            {projectTechnologies[project.id] && (
+              <TechnologyList items={projectTechnologies[project.id]} variant="names" label={`Tools used for ${project.title}`} />
+            )}
+            <div class="services-feature-links">
+              <a class="ornate-button ornate-button--compact" href={project.href} aria-label={`View project: ${project.title}`}>View project <ArrowRight size={14} aria-hidden="true" /></a>
+              {live && <a class="services-text-link services-live-link" href={live.href}>{live.label} <span aria-hidden="true">↗</span></a>}
+            </div>
+          </div>
+          <CaseStudyThumbnail
+            class="services-feature-image"
+            title={project.title}
+            href={project.href}
+            after={{ ...project.images[0], src: src ?? project.images[0].src }}
+            before={project.before}
+            width={960}
+            height={600}
+            autoplay
+          />
+        </article>
+      ))}
+    </div>
+    <div class="services-wrap">
+      <div class="services-feature-archive">
+        <a href="/archive" class="services-text-link">Explore the archive <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="services-section services-about">
+    <div class="services-wrap services-about-grid">
+      <figure>
+        <img src="/assets/studio-work/meet-yazid.webp" alt="Studio portrait of Yazid Talbi seated in a carved wooden chair" width="1320" height="831" loading="lazy" decoding="async" />
+      </figure>
+      <div>
+        <p class="services-kicker">Meet Yazid</p>
+        <h2>Hi, I’m <i>Yazid.</i></h2>
+        <p>I’m an independent designer and web developer based in Morocco, with <strong>7+ years of experience</strong> designing websites and digital products for clients internationally.</p>
+        <p>I can take a website from strategy and UX/UI design through development and launch, or work with your existing developers on a clear handoff.</p>
+        <a class="services-text-link" href="#packages">Explore services <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="services-section services-steps">
+    <div class="services-wrap">
+      <header class="services-section-header"><h2>Working together</h2></header>
+      <ol class="services-process" role="list">
+        {process.map(([name, detail]) => (
+          <li>
+            <h3>{name}</h3>
+            <p>{detail}</p>
+            {name === 'Collaboration' && (
+              <div class="services-collaboration-tags">
+                <span><img src="/assets/collaboration/slack.svg" alt="" width="16" height="16" />Slack</span>
+                <span><img src="/assets/collaboration/whatsapp.svg" alt="" width="16" height="16" />WhatsApp</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="services-section services-faq">
+    <div class="services-wrap services-two-columns">
+      <h2>Frequently asked questions</h2>
+      <div>
+        {questions.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="services-section services-close">
+    <div class="services-wrap services-section-header">
+      <div>
+        <h2>Let’s make your next digital experience better.</h2>
+        <p>Tell me about your business, what you want to improve and where you want to go next.</p>
+      </div>
+      <a href="/inquire/" class="ornate-button ornate-button--primary">Start a project</a>
+    </div>
+  </section>
+</ServicesLayout>
+
+<script>
+  class TestimonialCarousel extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      const stage = this.querySelector<HTMLElement>('.services-testimonial-slides');
+      const playback = this.querySelector<HTMLButtonElement>('[data-playback]');
+      const status = this.querySelector<HTMLElement>('[role="status"]');
+      if (!stage || !playback || !status || this.cleanup) return;
+
+      const slides = [...stage.querySelectorAll('figure')];
+      const arrows = this.querySelectorAll<HTMLButtonElement>('[data-step]');
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const controller = new AbortController();
+      const { signal } = controller;
+      let index = 0;
+      let timer: number | undefined;
+      let visible = false;
+      let hovering = false;
+      let paused = false;
+      let resumeRequested = false;
+
+      const show = (step: number, announce = false) => {
+        index = (index + step + slides.length) % slides.length;
+        slides.forEach((slide, position) => {
+          slide.toggleAttribute('data-current', position === index);
+          slide.setAttribute('aria-hidden', String(position !== index));
+        });
+        if (announce) status.textContent = `Testimonial ${index + 1} of ${slides.length}. ${slides[index].textContent?.trim()}`;
+      };
+
+      const schedule = () => {
+        window.clearTimeout(timer);
+        const focusPauses = this.matches(':focus-within') &&
+          !(resumeRequested && document.activeElement === playback);
+        if (!visible || hovering || paused || motion.matches || document.hidden || focusPauses) return;
+        timer = window.setTimeout(() => {
+          show(1);
+          schedule();
+        }, 6000);
+      };
+
+      const updatePlayback = () => {
+        playback.textContent = paused ? 'Play' : 'Pause';
+        playback.setAttribute('aria-label', paused ? 'Play testimonials' : 'Pause testimonials');
+        playback.hidden = motion.matches;
+        schedule();
+      };
+
+      this.setAttribute('data-ready', '');
+      show(0);
+      for (const arrow of arrows) {
+        arrow.hidden = false;
+        arrow.addEventListener('click', () => {
+          show(Number(arrow.dataset.step), true);
+          schedule();
+        }, { signal });
+      }
+
+      let observer: IntersectionObserver | undefined;
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          schedule();
+        });
+        observer.observe(stage);
+
+        playback.addEventListener('click', () => {
+          paused = !paused;
+          resumeRequested = !paused;
+          updatePlayback();
+        }, { signal });
+        stage.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          hovering = true;
+          schedule();
+        }, { signal });
+        stage.addEventListener('pointerleave', () => {
+          hovering = false;
+          schedule();
+        }, { signal });
+        this.addEventListener('focusin', schedule, { signal });
+        this.addEventListener('focusout', () => queueMicrotask(() => {
+          if (!signal.aborted) schedule();
+        }), { signal });
+        document.addEventListener('visibilitychange', schedule, { signal });
+        motion.addEventListener('change', updatePlayback, { signal });
+        updatePlayback();
+      }
+
+      this.cleanup = () => {
+        controller.abort();
+        observer?.disconnect();
+        window.clearTimeout(timer);
+        this.removeAttribute('data-ready');
+        for (const slide of slides) slide.removeAttribute('aria-hidden');
+        for (const arrow of arrows) arrow.hidden = true;
+        playback.hidden = true;
+        this.cleanup = undefined;
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  if (!customElements.get('testimonial-carousel')) {
+    customElements.define('testimonial-carousel', TestimonialCarousel);
+  }
+</script>

@@ -1,0 +1,121 @@
+---
+import ServicesLayout from '../layouts/ServicesLayout.astro';
+import { services } from '../data/services';
+
+const title = 'Start a Design Project ⬩ Yazid Talbi';
+const description = 'Tell Yazid Talbi about your website or mobile app redesign, new website or website UX audit, and what you want to achieve.';
+---
+
+<ServicesLayout {title} {description}>
+  <section class="services-section services-inquiry">
+    <div class="services-wrap services-inquiry-grid">
+      <div class="services-inquiry-intro">
+        <a href="/services/" class="services-text-link">← All services</a>
+        <h1><span data-project-heading>Tell me about <i>your project.</i></span><span data-review-heading hidden>Request a <i>website review.</i></span></h1>
+        <p class="services-lead">What should your website or product help customers do? A short brief is enough to start.</p>
+        <h2>What happens next?</h2>
+        <p>I’ll review your inquiry and reply by email. If the work looks like a fit, we can discuss scope, timing and a proposal.</p>
+        <img src="/assets/pigeon.webp" alt="" width="1086" height="1448" loading="lazy" decoding="async" />
+      </div>
+      <div class="services-form-panel">
+        <form id="services-inquiry-form" action="https://formspree.io/f/xykroplw" method="POST">
+          <input type="hidden" name="source" value="Design services inquiry" />
+          <div class="services-field-pair">
+            <label>Your name <span data-review-optional hidden>(optional)</span><input type="text" name="name" autocomplete="name" maxlength="120" required /></label>
+            <label>Email <input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+          </div>
+          <label>
+            Which service are you interested in?
+            <select name="service">
+              <option value="">Help me choose</option>
+              {services.map((service) => <option value={service.name} data-slug={service.slug}>{service.name}</option>)}
+            </select>
+          </label>
+          <label>Current website <span data-project-optional>(optional)</span><input type="text" inputmode="url" name="website" autocomplete="url" maxlength="300" /></label>
+          <label>
+            What would you like to improve?
+            <span data-message-hint>Include any goals, obstacles or timing you already have in mind.</span>
+            <textarea name="message" rows="5" maxlength="3000" required></textarea>
+          </label>
+          <div>
+            <button type="submit" class="ornate-button ornate-button--primary"><span>Send inquiry</span></button>
+            <p id="services-inquiry-error" class="services-form-error" role="alert"></p>
+          </div>
+        </form>
+        <section class="services-success" id="services-inquiry-success" hidden>
+          <h2 tabindex="-1">Your inquiry was sent.</h2>
+          <p>I’ll reply to the email address you provided.</p>
+          <a class="services-text-link" href="/services/#work">Explore case studies ↗</a>
+        </section>
+        <p class="services-email">Prefer email? <a href="mailto:yxzidtalbi@gmail.com">yxzidtalbi@gmail.com</a></p>
+      </div>
+    </div>
+  </section>
+</ServicesLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#services-inquiry-form')!;
+  const service = form.querySelector<HTMLSelectElement>('[name="service"]')!;
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const label = submit.querySelector('span')!;
+  const error = document.querySelector<HTMLElement>('#services-inquiry-error')!;
+  const success = document.querySelector<HTMLElement>('#services-inquiry-success')!;
+
+  const params = new URLSearchParams(window.location.search);
+  const isReview = params.get('request') === 'website-review';
+  const requestedService = params.get('service');
+  const match = Array.from(service.options).find((option) => option.dataset.slug === requestedService);
+  if (match) service.value = match.value;
+
+  const submitLabel = isReview ? 'Send review request' : 'Send inquiry';
+  if (isReview) {
+    const intro = document.querySelector<HTMLElement>('.services-inquiry-intro')!;
+    intro.querySelector<HTMLElement>('[data-project-heading]')!.hidden = true;
+    intro.querySelector<HTMLElement>('[data-review-heading]')!.hidden = false;
+    intro.querySelector<HTMLElement>('.services-lead')!.textContent =
+      'Share your website and email. You can ask for a review before deciding whether to start a project.';
+    intro.querySelector<HTMLElement>('h2 + p')!.textContent =
+      'I’ll take a look at your site and reply by email about what I’d review and the next step.';
+    form.querySelector<HTMLInputElement>('[name="source"]')!.value = 'Website review request';
+    form.querySelector<HTMLInputElement>('[name="name"]')!.required = false;
+    form.querySelector<HTMLInputElement>('[name="website"]')!.required = true;
+    form.querySelector<HTMLTextAreaElement>('[name="message"]')!.required = false;
+    form.querySelector<HTMLElement>('[data-review-optional]')!.hidden = false;
+    form.querySelector<HTMLElement>('[data-project-optional]')!.hidden = true;
+    form.querySelector<HTMLElement>('[data-message-hint]')!.textContent = 'Optional. Share anything you’d like me to focus on.';
+    service.closest('label')!.hidden = true;
+    service.disabled = true;
+    success.querySelector('h2')!.textContent = 'Your review request was sent.';
+    label.textContent = submitLabel;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+
+    const data = new FormData(form);
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    label.textContent = 'Sending…';
+    error.textContent = '';
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error('Inquiry delivery failed');
+
+      form.hidden = true;
+      success.hidden = false;
+      success.querySelector('h2')?.focus();
+    } catch {
+      error.textContent = 'Your inquiry couldn’t be sent. Try again or use the email link below.';
+    } finally {
+      submit.disabled = false;
+      form.removeAttribute('aria-busy');
+      label.textContent = submitLabel;
+    }
+  });
+</script>

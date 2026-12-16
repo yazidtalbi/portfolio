@@ -1,0 +1,108 @@
+---
+import ServicesLayout from '../../layouts/ServicesLayout.astro';
+import ServiceProjectCard from '../../components/ServiceProjectCard.astro';
+import { inquiryPath, pricingApproved, services, servicePath, showServicePricing } from '../../data/services';
+import { serviceWork } from '../../data/service-work';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const relatedWork = service.projectIds.map((id) => serviceWork.find((project) => project.id === id)!);
+const pageURL = new URL(servicePath(service.slug), Astro.site).href;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.name,
+    description: service.description,
+    url: pageURL,
+    provider: { '@type': 'Person', name: 'Yazid Talbi', url: Astro.site!.href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Services', item: new URL('/services/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: service.name, item: pageURL },
+    ],
+  },
+];
+---
+
+<ServicesLayout title={`${service.title} ⬩ Yazid Talbi`} description={service.description} {structuredData}>
+  <section class="services-section services-detail-hero">
+    <div class="services-wrap">
+      <a href="/services/" class="services-text-link">← All services</a>
+      <p class="services-kicker">{service.headline}</p>
+      <h1>{service.name}</h1>
+      <p class="services-lead">{service.description}</p>
+      <div class="services-actions">
+        <a href={inquiryPath(service.slug)} class="ornate-button ornate-button--primary">Start a project</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section">
+    <div class="services-wrap services-two-columns">
+      <div>
+        <h2>Is it a fit?</h2>
+        <p>{service.fit}</p>
+        <p id="pricing">
+          <strong>{showServicePricing ? `${service.proposedPrice} USD` : 'Quoted by scope'}</strong>
+          {showServicePricing && !pricingApproved && <small class="services-price-note">Proposed starting price pending approval</small>}
+          <br />Plan for {service.duration}{service.timingNote ? ` ${service.timingNote}` : ''}.
+        </p>
+        <p>I’ll confirm the final scope, price and timing after reviewing your brief.</p>
+      </div>
+      <div>
+        <h2>What’s included</h2>
+        <ul class="services-detail-list" role="list">
+          {service.deliverables.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section services-work">
+    <div class="services-wrap">
+      <header class="services-section-header"><h2>How it works</h2></header>
+      <ol class="services-process" role="list">
+        {service.process.map(([name, detail]) => (
+          <li><h3>{name}</h3><p>{detail}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="services-section">
+    <div class="services-wrap">
+      <header class="services-section-header"><h2>Related work</h2></header>
+      <div class="services-projects">
+        {relatedWork.map((project) => <ServiceProjectCard {project} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section services-faq">
+    <div class="services-wrap services-two-columns">
+      <h2>Frequently asked questions</h2>
+      <div>
+        {service.faq.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section services-close">
+    <div class="services-wrap services-section-header">
+      <h2>Tell me what you’d like to improve.</h2>
+      <a href={inquiryPath(service.slug)} class="ornate-button ornate-button--primary">Start a project</a>
+    </div>
+  </section>
+</ServicesLayout>

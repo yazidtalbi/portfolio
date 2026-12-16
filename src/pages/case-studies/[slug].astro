@@ -1,0 +1,74 @@
+---
+import ServicesLayout from '../../layouts/ServicesLayout.astro';
+import { caseStudies } from '../../data/service-work';
+import { servicePath } from '../../data/services';
+
+export function getStaticPaths() {
+  return caseStudies.map((study) => ({ params: { slug: study.slug }, props: { study } }));
+}
+
+const { study } = Astro.props;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: study.title,
+  description: study.summary,
+  url: new URL(study.href, Astro.site).href,
+  image: new URL(study.images[0].src, Astro.site).href,
+  creator: { '@type': 'Person', name: 'Yazid Talbi', url: Astro.site!.href },
+};
+---
+
+<ServicesLayout title={`${study.title} Case Study ⬩ Yazid Talbi`} description={study.summary} {structuredData}>
+  <article>
+    <header class="services-section services-detail-hero">
+      <div class="services-wrap">
+        <a href="/services/#work" class="services-text-link">← Selected work</a>
+        <p class="services-kicker">{study.type}</p>
+        <h1>{study.title}</h1>
+        <p class="services-lead">{study.summary}</p>
+        <dl class="services-study-meta">
+          <div><dt>Year</dt><dd>{study.date}</dd></div>
+          <div><dt>Scope</dt><dd>{study.scope}</dd></div>
+        </dl>
+      </div>
+    </header>
+    <div class="services-wrap services-study-content">
+      <figure>
+        <img src={study.images[0].src} alt={study.images[0].caption} width={study.images[0].width} height={study.images[0].height} fetchpriority="high" decoding="async" />
+      </figure>
+      <section class="services-study-copy">
+        <h2>The brief</h2>
+        <p>{study.context}</p>
+      </section>
+      {study.decisions.map(([heading, copy], index) => (
+        <section class="services-study-chapter">
+          <div class="services-study-copy">
+            <h2>{heading}</h2>
+            <p>{copy}</p>
+          </div>
+          <figure>
+            <img
+              src={study.images[index + 1].src}
+              alt={study.images[index + 1].caption}
+              width={study.images[index + 1].width}
+              height={study.images[index + 1].height}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </section>
+      ))}
+      <section class="services-study-copy">
+        <h2>The result</h2>
+        <p>{study.outcome}</p>
+      </section>
+    </div>
+  </article>
+  <section class="services-section services-close">
+    <div class="services-wrap services-section-header">
+      <h2>Have a similar project?</h2>
+      <a class="ornate-button ornate-button--primary" href={servicePath(study.service)}>Explore the service</a>
+    </div>
+  </section>
+</ServicesLayout>

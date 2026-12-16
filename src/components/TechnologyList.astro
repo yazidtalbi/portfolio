@@ -1,0 +1,50 @@
+---
+import { technologyMarks, type TechnologyId } from '../data/technologies';
+
+interface Props {
+  items: TechnologyId[];
+  variant: 'icons' | 'names';
+  label: string;
+}
+
+const { items, variant, label } = Astro.props;
+const iconsOnly = variant === 'icons';
+const tools = items
+  .map((id) => ({ id, ...technologyMarks[id] }))
+  .filter((tool) => import.meta.env.DEV || !tool.confirmationPending);
+---
+
+{tools.length > 0 && (
+  <ul class:list={['services-tool-list', `services-tool-list--${variant}`]} role="list" aria-label={label}>
+    {tools.map(({ id, name, monochrome, keepBrandColor, confirmationPending }) => {
+      const tooltip = confirmationPending ? `${name} · Pending confirmation` : name;
+      return (
+        <li class="services-tool">
+          <span
+            class:list={['services-tool-mark', { 'is-fixed-color': keepBrandColor }]}
+            tabindex={iconsOnly ? 0 : undefined}
+            role={iconsOnly ? 'img' : undefined}
+            aria-label={iconsOnly ? tooltip : undefined}
+            aria-hidden={iconsOnly ? undefined : 'true'}
+          >
+            {monochrome && <img class="services-tool-mono" src={`/assets/technology/${monochrome}`} alt="" width="24" height="24" loading="lazy" decoding="async" />}
+            <img class:list={{ 'services-tool-color': monochrome }} src={`/assets/technology/${id}.svg`} alt="" width="24" height="24" loading="lazy" decoding="async" />
+          </span>
+          {iconsOnly ? <span class="services-tool-tooltip" aria-hidden="true">{tooltip}</span> : <span>{name}</span>}
+        </li>
+      );
+    })}
+  </ul>
+)}
+
+<script>
+  for (const tool of document.querySelectorAll('.services-tool-list--icons .services-tool')) {
+    tool.addEventListener('keydown', (event) => {
+      if (event instanceof KeyboardEvent && event.key === 'Escape') {
+        tool.setAttribute('data-tooltip-dismissed', '');
+      }
+    });
+    tool.addEventListener('focusout', () => tool.removeAttribute('data-tooltip-dismissed'));
+    tool.addEventListener('pointerleave', () => tool.removeAttribute('data-tooltip-dismissed'));
+  }
+</script>

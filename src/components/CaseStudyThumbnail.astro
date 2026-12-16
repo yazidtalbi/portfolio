@@ -1,0 +1,264 @@
+---
+interface Image {
+  src: string;
+  caption: string;
+}
+
+interface Props {
+  title: string;
+  href: string;
+  after: Image;
+  before?: Image;
+  width: number;
+  height: number;
+  class?: string;
+  autoplay?: boolean;
+}
+
+const { title, href, after, before, width, height, class: className, autoplay } = Astro.props;
+---
+
+<case-study-thumbnail class={className} style={`--thumbnail-ratio: ${width} / ${height}`}>
+  <a class="thumbnail-link" href={href} aria-label={`View ${title} case study`}>
+    <span class="thumbnail-frame">
+      <img class="thumbnail-after" src={after.src} alt={after.caption} {width} {height} loading="lazy" decoding="async" />
+      {before && (
+        <>
+          <img class="thumbnail-before" src={before.src} alt={before.caption} aria-hidden="true" loading="lazy" decoding="async" />
+        </>
+      )}
+    </span>
+  </a>
+  {before && (
+    <div class="thumbnail-controls" inert>
+      <p class="thumbnail-instructions">
+        <span class="thumbnail-hover-hint">Hover the image or select Before / After.</span>
+        <span class="thumbnail-touch-hint">Tap Before / After to switch views.</span>
+      </p>
+      <button type="button" class="thumbnail-toggle thumbnail-compare" aria-label={`Before / After: show original ${title} design`} aria-pressed="false">
+        <span aria-hidden="true">Before</span><span aria-hidden="true">After</span>
+      </button>
+      {autoplay && <button type="button" class="thumbnail-toggle thumbnail-autoplay" hidden>Pause</button>}
+      <span class="sr-only" role="status"></span>
+    </div>
+  )}
+</case-study-thumbnail>
+
+<script>
+  class CaseStudyThumbnail extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      const before = this.querySelector<HTMLImageElement>('.thumbnail-before');
+      const controls = this.querySelector<HTMLElement>('.thumbnail-controls');
+      if (!before || !controls || this.hasAttribute('data-ready')) return;
+
+      const link = this.querySelector<HTMLAnchorElement>('.thumbnail-link')!;
+      const after = this.querySelector<HTMLImageElement>('.thumbnail-after')!;
+      const toggle = controls.querySelector<HTMLButtonElement>('.thumbnail-compare')!;
+      const playback = controls.querySelector<HTMLButtonElement>('.thumbnail-autoplay');
+      const status = controls.querySelector<HTMLElement>('[role="status"]')!;
+      const controller = new AbortController();
+      const { signal } = controller;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let visible = false;
+      let hovering = false;
+      let paused = false;
+      let playbackRequested = false;
+      let timer: number | undefined;
+      let requestedBefore = false;
+      let revision = 0;
+      let decoded: Promise<void> | undefined;
+
+      this.setAttribute('data-ready', '');
+      controls.inert = false;
+
+      const select = async (showBefore: boolean, announce = false) => {
+        const request = ++revision;
+        requestedBefore = showBefore;
+        if (showBefore) {
+          before.loading = 'eager';
+          try {
+            await (decoded ??= before.decode());
+          } catch {
+            if (request !== revision) return;
+            requestedBefore = false;
+            if (announce) status.textContent = 'The original image is unavailable.';
+            return;
+          }
+        }
+        if (request !== revision) return;
+
+        this.toggleAttribute('data-show-before', showBefore);
+        toggle.setAttribute('aria-pressed', String(showBefore));
+        before.setAttribute('aria-hidden', String(!showBefore));
+        after.setAttribute('aria-hidden', String(showBefore));
+        if (announce) status.textContent = showBefore ? 'Showing the original design.' : 'Showing the redesigned version.';
+      };
+
+      const schedule = () => {
+        window.clearTimeout(timer);
+        const focusPausesPlayback = this.matches(':focus-within') &&
+          !(playbackRequested && document.activeElement === playback);
+        if (!visible || hovering || paused || motion.matches || document.hidden || focusPausesPlayback) return;
+
+        timer = window.setTimeout(async () => {
+          await select(!requestedBefore);
+          if (!signal.aborted) schedule();
+        }, 4000);
+      };
+
+      const updatePlayback = () => {
+        if (!playback) return;
+        playback.textContent = paused ? 'Play' : 'Pause';
+        playback.setAttribute('aria-label', paused ? 'Play automatic comparison' : 'Pause automatic comparison');
+        playback.hidden = motion.matches;
+        schedule();
+      };
+
+      link.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        hovering = true;
+        schedule();
+        void select(true);
+      }, { signal });
+      link.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        hovering = false;
+        void select(false);
+        schedule();
+      }, { signal });
+      toggle.addEventListener('click', () => {
+        paused = true;
+        updatePlayback();
+        void select(!requestedBefore, true);
+      }, { signal });
+
+      let observer: IntersectionObserver | undefined;
+      if (playback && 'IntersectionObserver' in window) {
+        observer = new IntersectionObserver(([entry]) => {
+          visible = entry.intersectionRatio >= .35;
+          schedule();
+        }, { threshold: .35 });
+        observer.observe(link);
+
+        playback.addEventListener('click', () => {
+          paused = !paused;
+          playbackRequested = !paused;
+          updatePlayback();
+        }, { signal });
+        this.addEventListener('focusin', schedule, { signal });
+        this.addEventListener('focusout', () => queueMicrotask(() => {
+          if (!signal.aborted) schedule();
+        }), { signal });
+        document.addEventListener('visibilitychange', schedule, { signal });
+        motion.addEventListener('change', updatePlayback, { signal });
+        updatePlayback();
+      }
+
+      this.cleanup = () => {
+        controller.abort();
+        observer?.disconnect();
+        window.clearTimeout(timer);
+        void select(false);
+        this.removeAttribute('data-ready');
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  if (!customElements.get('case-study-thumbnail')) {
+    customElements.define('case-study-thumbnail', CaseStudyThumbnail);
+  }
+</script>
+
+<style>
+  case-study-thumbnail,
+  .thumbnail-link { display: block; min-width: 0; }
+
+  .thumbnail-frame {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--thumbnail-ratio);
+    background: #e0d6c4;
+  }
+
+  .thumbnail-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .thumbnail-before {
+    opacity: 0;
+    transition: opacity 400ms ease-in-out;
+  }
+
+  [data-show-before] .thumbnail-before { opacity: 1; }
+
+  .thumbnail-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .2rem .75rem;
+    margin-top: .35rem;
+    font-size: .8rem;
+  }
+
+  .thumbnail-controls[inert] { visibility: hidden; }
+
+  .thumbnail-hover-hint { display: none; }
+
+  .thumbnail-toggle {
+    min-height: 2.75rem;
+    padding-inline: .15rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .24em;
+  }
+
+  .thumbnail-toggle.thumbnail-compare {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: .3rem;
+    color: #571d22;
+    background: #fbf7ed;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  .thumbnail-compare span {
+    padding: .3rem .6rem;
+    border-radius: inherit;
+  }
+
+  .thumbnail-compare[aria-pressed="true"] span:first-child,
+  .thumbnail-compare[aria-pressed="false"] span:last-child {
+    background: #571d22;
+    color: #fbf7ed;
+    font-weight: 600;
+  }
+
+  .thumbnail-link:focus-visible,
+  .thumbnail-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  @media (any-hover: hover) {
+    .thumbnail-hover-hint { display: inline; }
+    .thumbnail-touch-hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thumbnail-before { transition: none; }
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import '../styles/services.css';
+
+interface Props {
+  title: string;
+  description: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, structuredData } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="services-document">
+  <head>
+    <BaseHead title={title} description={description} structuredData={structuredData} />
+  </head>
+  <body class="services-site">
+    <a class="services-skip" href="#main">Skip to content</a>
+    <header class="services-header">
+      <div class="services-wrap services-header-inner">
+        <a class="services-signature" href="/services/" aria-label="Yazid Talbi design studio">Yazid <i>Talbi</i></a>
+        <nav aria-label="Design services">
+          <a href="/services/#packages">Services</a>
+          <a href="/services/#work">Work</a>
+          <a href="/services/#about">About</a>
+          <a href="/services/#contact">Contact</a>
+          <a class="ornate-button ornate-button--primary ornate-button--compact" href="/inquire/"><span>Start a project</span></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="services-main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="services-footer">
+      <div class="services-wrap services-footer-inner">
+        <p>Yazid Talbi <span>·</span> Independent product &amp; UI/UX designer</p>
+        <nav aria-label="Footer">
+          <a href="/">Original portfolio ↗</a>
+          <a href="/archive">Project archive ↗</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

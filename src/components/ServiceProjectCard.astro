@@ -1,0 +1,26 @@
+---
+import CaseStudyThumbnail from './CaseStudyThumbnail.astro';
+import type { ServiceWorkProject } from '../data/service-work';
+
+interface Props {
+  project: ServiceWorkProject;
+}
+const { project } = Astro.props;
+---
+
+<article class="services-project">
+  <CaseStudyThumbnail
+    class="services-project-image"
+    title={project.title}
+    href={project.href}
+    after={project.images[0]}
+    before={project.before}
+    width={960}
+    height={600}
+  />
+  <a href={project.href} class="services-project-link">
+    <p class="services-kicker">{project.type}</p>
+    <h3>{project.title} <span aria-hidden="true">↗</span></h3>
+  </a>
+  <p>{project.summary}</p>
+</article>
