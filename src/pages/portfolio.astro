@@ -12,8 +12,8 @@ const title = 'Yazid Talbi — Website & Product Designer';
 const description = 'Independent digital designer with 7+ years of experience. Explore selected website and product redesigns and book a free 15-minute website review.';
 const bookingLabel = 'Book a free review';
 const emailHref = 'mailto:yxzidtalbi@gmail.com?subject=Free%20website%20review';
-// TODO: point this at the 15-minute Calendly event once it is live.
-const bookingUrl = 'https://calendly.com/yxzidtalbi/30min';
+// The 15-minute website review event.
+const bookingUrl = 'https://calendly.com/yxzidtalbi/website-review';
 const embedUrl = new URL(bookingUrl);
 embedUrl.searchParams.set('embed_domain', Astro.site?.hostname ?? Astro.url.hostname);
 embedUrl.searchParams.set('embed_type', 'Inline');

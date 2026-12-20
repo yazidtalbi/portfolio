@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, 
 import ServiceIllustration from '../components/ServiceIllustration.astro';
 import SectionBadge from '../components/SectionBadge.astro';
 import { introductionMedia } from '../data/introduction-media';
-import { approvedTestimonials, draftTestimonials } from '../data/service-work';
+import { posterTestimonials } from '../data/service-work';
 import { inquiryEndpoint } from '../data/services';
 import { defaultFeaturedProject, type PosterAudience } from '../data/poster-campaigns';
 import { allStudioWork, studioWork } from '../data/studio-work';
@@ -21,16 +21,16 @@ const { featured = defaultFeaturedProject, variant = 'default', audience } = Ast
 // Drafts can be featured (their campaign link is only built locally), but are never listed as other work.
 const featuredWork = allStudioWork.find(({ project }) => project.id === featured);
 if (!featuredWork) throw new Error(`No project with the id "${featured}". Check src/data/poster-campaigns.ts.`);
-// Client work comes first. Afus is my own product, so it goes last unless a campaign features it.
-const selfFounded = new Set(['afus']);
+// The order the other projects appear in; anything not listed follows in its usual order.
+const workOrder = ['afus', 'eleveight', 'vf'];
+const rank = (id: string) => (workOrder.includes(id) ? workOrder.indexOf(id) : workOrder.length);
 const otherWork = studioWork
   .filter((entry) => entry !== featuredWork)
-  .sort((a, b) => Number(selfFounded.has(a.project.id)) - Number(selfFounded.has(b.project.id)));
+  .sort((a, b) => rank(a.project.id) - rank(b.project.id));
 
-const showTestimonialSamples = approvedTestimonials.length === 0;
-// Sample quotes are a local design aid and must never reach prospects.
-const showTestimonials = !showTestimonialSamples || import.meta.env.DEV;
-const testimonials = (showTestimonialSamples ? draftTestimonials : approvedTestimonials).slice(0, 3);
+// Approved client quotes only.
+const testimonials = posterTestimonials.slice(0, 4);
+const showTestimonials = testimonials.length > 0;
 
 // One per service card, in the same order, so each problem sits above the service that answers it.
 const defaultProblems = [
@@ -61,14 +61,14 @@ const defaultServiceCards = [
 ] as const;
 
 const defaultCopy = {
-  heroHeading: 'Make it easier for <em>customers to choose you.</em>',
+  heroHeading: 'Make your website <em>as good as your work.</em>',
   heroDescription: 'I design and redesign websites, mobile apps and digital products to improve customer trust, usability and conversion.',
   problems: defaultProblems,
   serviceCards: defaultServiceCards as readonly { title: string; description: string; illustration: 'design' | 'redesign' | 'audit'; features: readonly string[] }[],
   // About section. Only facts that are true of me: keep it that way when editing.
   aboutRole: 'Independent designer in Tetouan, Morocco.',
-  aboutIntro: 'I’ve been designing websites and apps for over 8 years, and I still can’t visit a website without noticing where it makes people work too hard. That’s often how my projects start. I also built my own marketplace, Afus, so I know how much it matters when it’s your name on it.',
-  aboutDetails: 'You’d work with me directly, start to finish. I built websites before I designed them, so your developers get something they can build, not just pictures. We can talk in English, French or Arabic.',
+  aboutIntro: 'I’ve spent the past 8 years helping businesses turn outdated websites into experiences that earn trust, communicate their value and win more customers.',
+  aboutDetails: 'When we collaborate, you work directly with me from start to finish. With a background in both design and development, I create result-driven websites that look great and are built to work.',
   reviewSubject: 'your website or app',
 };
 
@@ -103,8 +103,6 @@ const audienceCopy: Record<PosterAudience, Partial<typeof defaultCopy>> = {
         features: ['Website review', 'The path to a quote request', 'Prioritised list of fixes'],
       },
     ],
-    aboutIntro: 'I’ve been designing websites for over 8 years, and I still can’t visit one without noticing where it makes people work too hard. On established businesses, it’s usually the same story: the expertise is real, but customers have to dig to understand what you offer, then pick up the phone to ask for a quote.',
-    aboutDetails: 'You’d work with me directly, start to finish. I built websites before I designed them, so your developers get something they can build, not just pictures. I’m a few hours ahead of New York, so we can talk in your morning, and the rest happens by email or short video.',
     reviewSubject: 'your website',
   },
 };
@@ -116,7 +114,7 @@ const video = introductionMedia.sources.length ? introductionMedia : {
   label: 'Portfolio introduction preview',
 };
 // The video plays as soon as it opens, so the light hero copy is enough as its cover.
-const videoPoster = '/media/poster/hero.webp';
+const videoPoster = '/media/poster/hero-intro.webp';
 
 // One short line each, with the sector and type of work, which this page doesn't list separately.
 const projectDescriptions: Record<string, string> = {
@@ -124,7 +122,8 @@ const projectDescriptions: Record<string, string> = {
   casablanca: 'Hotel website, from venue tour to booking.',
   afus: 'My own marketplace for Moroccan artisans.',
   allied: 'Website for a home textiles company.',
-  tpg: 'Transforming an outdated generator installation website into a credible, conversion-focused digital storefront built to generate more qualified customer inquiries.',
+  eleveight: 'Website redesign for a tech consultancy in Paris and Casablanca.',
+  tpg: 'A complete website redesign for a South Florida generator company, built to strengthen customer trust and generate more quote requests.',
 };
 
 // Every number here comes from the project's own case study. Keep the two in step.
@@ -140,30 +139,40 @@ const lighter: Record<string, { feature?: string; card?: string }> = {
   '/assets/studio-work/casablanca.webp': { feature: '/media/poster/casablanca-feature.webp', card: '/media/poster/casablanca-card.webp' },
   '/projects/afus/2.webp': { feature: '/media/poster/afus-feature.webp', card: '/media/poster/afus-card.webp' },
   '/projects/allied/1.webp': { feature: '/media/poster/allied-feature.webp', card: '/media/poster/allied-card.webp' },
+  '/media/selected-work/eleveight/preview.webp': { card: '/media/poster/eleveight-card.webp' },
+  '/media/selected-work/afus/preview.webp': { card: '/media/poster/afus-new-card.webp' },
   '/projects/artisan/vf/Image%20placeholder%20Original%20website.webp': { feature: '/media/poster/vf-old.webp' },
   '/projects/artisan/vf/ticket%20selection%20experience/before.webp': { feature: '/media/poster/vf-ticket-old.webp' },
   '/projects/artisan/vf/ticket%20selection%20experience/after.webp': { feature: '/media/poster/vf-ticket-new.webp' },
 };
 const sized = (src: string, use: 'feature' | 'card') => lighter[src]?.[use] ?? src;
 
+// A soft backdrop for each project card, taken from the project's own colours. The screenshot sits inside it.
+const shotBackdrops: Record<string, string> = {
+  afus: '#e6d9f3',
+  eleveight: '#efe1c3',
+  vf: '#d3e4fb',
+  casablanca: '#d5e1d0',
+  allied: '#f1d8d3',
+  tpg: '#f1d9c6',
+};
+
 // A project without a case study links to its live site instead, opened in a new tab.
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 const linkTarget = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
-// One line of evidence on each smaller card, always led by a figure: a result where there is one,
-// otherwise a concrete fact about what was made (both come from the project's own case study).
-const cardEvidence: Record<string, { lead: string; detail: string }> = {
-  vf: { lead: '−30% support tickets', detail: statContext.vf },
-  casablanca: { lead: '3 steps to a table', detail: 'Guests explore the venue, choose a time and reserve' },
-  afus: { lead: '+60% registrations', detail: statContext.afus },
-  allied: { lead: '2 pages of proof', detail: 'Sustainability and certifications, each easy to scan and check' },
-};
 
 const logos = [
-  { name: 'VisitFootball', asset: 'visitfootball', width: 291, height: 88 },
-  { name: 'Allied Home', asset: 'allied-home', width: 232, height: 66 },
-  { name: 'Le Casablanca Hotel', asset: 'le-casablanca-hotel', width: 415, height: 91 },
+  { name: 'Total Power Generators', src: '/assets/service-clients/total-power.svg', width: 689, height: 240 },
+  { name: 'Eleveight', src: '/assets/service-clients/eleveight.webp', width: 298, height: 92 },
+  { name: 'Zemium', src: '/assets/service-clients/zemium.webp', width: 852, height: 170, scale: 0.6 },
+  { name: 'VisitFootball', src: '/assets/service-clients/visitfootball.webp', width: 291, height: 88 },
+  { name: 'Allied Home', src: '/assets/service-clients/allied-home.webp', width: 232, height: 66 },
+  { name: 'Le Casablanca Hotel', src: '/assets/service-clients/le-casablanca-hotel.webp', width: 415, height: 91 },
 ];
+// The strip scrolls endlessly: each half repeats the logos twice so it's always wider than the screen,
+// and the second half is a copy screen readers skip.
+const logoLoop = [...logos, ...logos];
 
 // Shown in the hero. Change the numbers and the date together whenever a project starts or ends.
 const projectSlots = { booked: 2, total: 4, updated: 'December 2026' };
@@ -171,8 +180,8 @@ const openSlots = projectSlots.total - projectSlots.booked;
 
 // Call length shown in the copy.
 const callMinutes = 15;
-// TODO: point this at the 15-minute Calendly event once it is live.
-const bookingUrl = 'https://calendly.com/yxzidtalbi/30min';
+// The 15-minute website review event.
+const bookingUrl = 'https://calendly.com/yxzidtalbi/website-review';
 const pageTitle = 'Yazid Talbi — Independent digital designer';
 const pageDescription = 'Portfolio of Yazid Talbi, an independent designer of websites and digital products.';
 const pageUrl = new URL('/poster/', Astro.site ?? Astro.url).href;
@@ -211,7 +220,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
     <script is:inline>
       if (new URLSearchParams(location.search).get('ref') === 'loom') document.documentElement.dataset.ref = 'loom';
     </script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=EB+Garamond:ital,wght@0,400..700;1,400&family=Instrument+Sans:wght@400..700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=EB+Garamond:ital,wght@0,400..700;1,400&family=Instrument+Sans:wght@400..700&family=Caveat:wght@500&display=swap" />
   </head>
   <body data-variant={variant}>
     <main class="page">
@@ -234,7 +243,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
             aria-haspopup="dialog"
             aria-controls="poster-video-dialog"
           >
-            <img src={videoPoster} alt="" width="760" height="570" fetchpriority="high" />
+            <img src={videoPoster} alt="" width="1122" height="1402" fetchpriority="high" />
             <span class="video-play"><span class="video-play-icon" aria-hidden="true"><Play size={22} fill="currentColor" /></span>Watch my intro</span>
           </button>
         </div>
@@ -249,7 +258,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
           {/* For Loom visitors the button offers to go through their review together. */}
           <script is:inline>
             if (document.documentElement.dataset.ref === 'loom') {
-              document.querySelector('[data-hero-cta]').textContent = 'Talk through my review';
+              document.querySelector('[data-hero-cta]').textContent = 'Book a free 15-min call';
             }
           </script>
         </div>
@@ -269,11 +278,23 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
       <section class="client-logos" aria-labelledby="client-logos-heading">
         <h2 id="client-logos-heading">Selected clients</h2>
-        <ul class="logo-row" role="list">
-          {logos.map(({ name, asset, width, height }) => (
-            <li><img src={`/assets/service-clients/${asset}.webp`} alt={name} {width} {height} /></li>
-          ))}
-        </ul>
+        <!-- Recolours the logos to the headings' #19150f, keeping their shapes and edges. -->
+        <svg class="logo-ink" aria-hidden="true" focusable="false">
+          <filter id="logo-ink" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 .098  0 0 0 0 .082  0 0 0 0 .059  0 0 0 1 0" />
+          </filter>
+        </svg>
+        <div class="logo-marquee">
+          <div class="logo-track">
+            {[false, true].map((copy) => (
+              <ul class="logo-row" role="list" aria-hidden={copy ? 'true' : undefined}>
+                {logoLoop.map(({ name, src, width, height, scale }, i) => (
+                  <li><img {src} alt={copy || i >= logos.length ? '' : name} {width} {height} style={scale ? `--logo-scale: ${scale}` : undefined} /></li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section class="selected-work" id="work" data-track-area="Work" aria-labelledby="selected-work-heading">
@@ -286,14 +307,14 @@ embedUrl.searchParams.set('primary_color', '861f19');
             </header>
             <div class="work-project-summary">
               <p>{projectDescriptions[project.id] ?? project.summary}</p>
-              {isExternal(project.href)
+              {!project.href ? null : isExternal(project.href)
                 ? (
                   <a class="work-project-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`See the ${project.title} website live`}>
                     See it live <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 )
                 : (
-                  <a class="work-project-link" href={project.href} aria-label={`View ${project.title} case study`}>
+                  <a class="work-project-link" href={project.href} data-case-study aria-label={`View ${project.title} case study`}>
                     View case study <ArrowRight size={16} aria-hidden="true" />
                   </a>
                 )}
@@ -413,29 +434,31 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
         <div class="work-more-carousel" data-work-carousel>
         <ul class="work-more" id="work-more" role="list" aria-label="More projects">
-          {otherWork.map(({ project, preview, live }) => (
+          {otherWork.map(({ project, preview, live, proof, status }) => (
             <li class="work-card">
-              <img src={sized(preview.src, 'card')} alt={preview.caption} loading="lazy" decoding="async" />
+              <div class="work-card-shot" style={`--shot-bg: ${shotBackdrops[project.id] ?? '#e6e1d8'}`}>
+                <img src={sized(preview.src, 'card')} alt={preview.caption} loading="lazy" decoding="async" />
+              </div>
               <h3>{project.title}</h3>
               <p>{projectDescriptions[project.id] ?? project.summary}</p>
-              {cardEvidence[project.id] && (
-                <div class="work-evidence">
-                  <strong>{cardEvidence[project.id].lead}</strong>
-                  <span>{cardEvidence[project.id].detail}</span>
-                </div>
-              )}
               <div class="work-card-links">
-                {isExternal(project.href)
+                {status && <span class="work-card-status">{status}</span>}
+                {!project.href ? null : isExternal(project.href)
                   ? (
                     <a class="service-card-link" href={project.href} {...linkTarget(project.href)} aria-label={`See the ${project.title} website live`}>
                       See it live <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   )
                   : (
-                    <a class="service-card-link" href={project.href} aria-label={`View ${project.title} case study`}>
+                    <a class="service-card-link" href={project.href} data-case-study aria-label={`View ${project.title} case study`}>
                       View case study <ArrowRight size={16} aria-hidden="true" />
                     </a>
                   )}
+                {!project.href && proof && (
+                  <a class="service-card-link" href={proof.href} target="_blank" rel="noopener noreferrer" aria-label={`${proof.label}: ${project.title}`}>
+                    {proof.label} <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
                 {live && (
                   <a class="service-card-link" href={live.href} target="_blank" rel="noopener noreferrer" aria-label={`See ${project.title} live`}>
                     See it live <ArrowUpRight size={16} aria-hidden="true" />
@@ -503,7 +526,24 @@ embedUrl.searchParams.set('primary_color', '861f19');
         </header>
 
         <div class="about-body">
-          <img class="about-portrait" src="/media/about/portrait.webp" alt="Yazid Talbi walking along a seaside promenade" width="754" height="1010" loading="lazy" decoding="async" />
+          <div class="about-portrait-wrap">
+            <img class="about-portrait" src="/media/about/portrait.webp" alt="Yazid Talbi walking along a seaside promenade" width="754" height="1010" loading="lazy" decoding="async" />
+            <div class="about-signature" aria-hidden="true">
+              <svg class="about-sparkles" viewBox="0 0 90 56" width="90" height="56">
+                <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M26 5c1.5 13 5 18.5 19 22.5-13.5 3-17 8.5-19.5 23-2-14-6-19-20-22.5C19.5 24 23.5 18.5 26 5z" />
+                  <path d="M66 6c.8 7 2.6 10 10 12-7.2 1.7-9 4.6-10.4 12.2-1-7.5-3.2-10.2-10.6-12C62.4 16.3 64.6 13 66 6z" />
+                  <path d="M80 36l3.5 3.2M84.5 32.5l-1 6" />
+                </g>
+              </svg>
+              <span>Me, pretending not<br />to notice the camera<svg class="about-arrow" viewBox="0 0 90 72" width="90" height="72">
+                <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12C24 3 55 9 70 46" />
+                  <path d="M56 41.5l15.5 11 4-19" />
+                </g>
+              </svg></span>
+            </div>
+          </div>
           <div class="about-inset">
             <img src="/media/about/working.webp" alt="Yazid writing notes at his desk, beside a screen showing an interface design" width="900" height="978" loading="lazy" decoding="async" />
           </div>
@@ -529,7 +569,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
           <header class="testimonials-heading">
             <SectionBadge number={4} centered />
             <h2 id="testimonials-heading">Testimonials</h2>
-            {showTestimonialSamples && <p>Preview with sample quotes</p>}
           </header>
 
           <testimonial-carousel class="testimonial-carousel">
@@ -550,10 +589,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
             <p class="testimonial-status" role="status"></p>
           </testimonial-carousel>
 
-          <div class="testimonials-signature">
-            <img src="/assets/yzd6.svg" alt="Yazid Talbi" width="1606" height="574" loading="lazy" />
-            <p>Independent design studio</p>
-          </div>
         </div>
         <div class="calligraphy-band" data-band="1" aria-hidden="true"><div></div></div>
       </section>
@@ -562,16 +597,9 @@ embedUrl.searchParams.set('primary_color', '861f19');
       <section class="booking" id="book" aria-labelledby="booking-heading">
         <header class="booking-heading">
           <SectionBadge number={showTestimonials ? 5 : 4} centered />
-          <p class="booking-arabic" lang="ar" dir="rtl">موعد لمراجعة تصميمك</p>
-          <h2 id="booking-heading" data-booking-title>Book a free <em>design review</em></h2>
-          <p class="booking-description" data-booking-description>A {callMinutes}-minute call to review {copy.reviewSubject}, identify quick wins, and discuss how to improve it.</p>
-          <script is:inline define:vars={{ callMinutes }}>
-            if (document.documentElement.dataset.ref === 'loom') {
-              document.querySelector('[data-booking-title]').innerHTML = 'Talk through <em>your review</em>';
-              document.querySelector('[data-booking-description]').textContent =
-                `A ${callMinutes}-minute call to go through the video I sent you, answer your questions, and agree on what to fix first.`;
-            }
-          </script>
+          <p class="booking-arabic" lang="ar" dir="rtl">لنتحدث عن موقعك</p>
+          <h2 id="booking-heading">Let’s talk about <em>your website.</em></h2>
+          <p class="booking-description">We’ll spend {callMinutes} minutes discussing my review, exploring opportunities and identifying what would make the biggest difference to your business.</p>
         </header>
 
         <div class="booking-card">
@@ -636,9 +664,17 @@ embedUrl.searchParams.set('primary_color', '861f19');
     {/* The same swap as in the hero, for the other main buttons. */}
     <script is:inline>
       if (document.documentElement.dataset.ref === 'loom') {
-        document.querySelectorAll('[data-review-cta]').forEach((label) => { label.textContent = 'Talk through my review'; });
+        document.querySelectorAll('[data-review-cta]').forEach((label) => { label.textContent = 'Book a free 15-min call'; });
       }
     </script>
+
+    {/* Case studies open here, over the page, instead of taking the visitor away from it. */}
+    <dialog class="case-dialog" id="case-study-dialog" aria-label="Case study">
+      <form method="dialog">
+        <button class="video-close case-close" type="submit" aria-label="Close case study"><X size={22} aria-hidden="true" /></button>
+      </form>
+      <iframe title="Case study" loading="lazy"></iframe>
+    </dialog>
 
     <dialog class="video-dialog" id="poster-video-dialog" aria-label={video.label}>
       <form method="dialog">
@@ -656,6 +692,48 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
 <script>
   import '../scripts/testimonial-carousel';
+
+  // "View case study" opens the case study in a modal over the page. The link still works on its own
+  // (new tab, middle click, or without JavaScript).
+  const caseDialog = document.querySelector<HTMLDialogElement>('#case-study-dialog');
+  const caseFrame = caseDialog?.querySelector('iframe');
+  document.querySelectorAll<HTMLAnchorElement>('a[data-case-study]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (!caseDialog || !caseFrame || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      caseFrame.src = link.href;
+      caseFrame.title = link.getAttribute('aria-label') ?? 'Case study';
+      caseDialog.showModal();
+      document.documentElement.style.overflow = 'hidden';
+      watchForPage();
+    });
+  });
+  caseDialog?.addEventListener('click', (event) => { if (event.target === caseDialog) caseDialog.close(); });
+    // Inside the modal, the case study's own navigation (site header, ← Portfolio, ← Selected work) would load
+  // other pages in the panel, so it's hidden there; the pages themselves are unchanged. Added as soon as the
+  // case study's page exists, not when its images have finished loading.
+  let hideTimer: number | undefined;
+  const hideBackLinks = () => {
+    const doc = caseFrame?.contentDocument;
+    if (!doc?.head || doc.location.href === 'about:blank' || doc.getElementById('poster-modal-style')) return Boolean(doc?.getElementById('poster-modal-style'));
+    const style = doc.createElement('style');
+    style.id = 'poster-modal-style';
+    style.textContent = 'a[aria-label="Return to portfolio"], a.services-text-link[href="/services/#work"], header.services-header { display: none !important; }';
+    doc.head.append(style);
+    return true;
+  };
+  caseFrame?.addEventListener('load', hideBackLinks);
+  const watchForPage = () => {
+    window.clearInterval(hideTimer);
+    let tries = 0;
+    hideTimer = window.setInterval(() => {
+      if (hideBackLinks() || ++tries > 100) window.clearInterval(hideTimer);
+    }, 50);
+  };
+  caseDialog?.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    if (caseFrame) caseFrame.src = 'about:blank';
+  });
   import '../scripts/poster-analytics';
   import { connectInquiryForm } from '../scripts/inquiry-form';
 
@@ -781,9 +859,21 @@ embedUrl.searchParams.set('primary_color', '861f19');
     --poster-serif: 'EB Garamond', Georgia, serif;
     --poster-sans: 'Instrument Sans', system-ui, sans-serif;
     --poster-muted: #1a1a1ab3;
+    --poster-paper: #f7f1e6;
     margin: 0;
-    background: #fff;
+    background: var(--poster-paper);
     font-family: var(--poster-serif);
+  }
+  /* The whole page sits on the same cream paper as the hero, with a fine grain held in place behind it. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .42;
+    mix-blend-mode: multiply;
   }
 
   body:has(.video-dialog[open]) {
@@ -799,6 +889,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
     padding: clamp(0.75rem, 2vw, 2rem) var(--page-gutter) var(--page-bottom);
     position: relative;
     isolation: isolate;
+    container-type: inline-size;
   }
   /* The first screen: warm cream light with a fine paper grain, fading into the white page below. */
   .page::before,
@@ -817,7 +908,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
       radial-gradient(ellipse 70% 55% at 50% 38%, #fffdf8 0%, #fffdf800 70%),
       radial-gradient(ellipse 60% 50% at 8% 0%, #f1e3c8 0%, #f1e3c800 70%),
       radial-gradient(ellipse 55% 45% at 95% 10%, #f3dfd2 0%, #f3dfd200 70%),
-      linear-gradient(#f8f1e4, #fbf7ef 60%, #fff);
+      linear-gradient(#f8f1e4, #fbf7ef 60%, var(--poster-paper));
   }
   .page::after {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -894,6 +985,8 @@ embedUrl.searchParams.set('primary_color', '861f19');
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Keeps the face in frame as the cover widens on scroll. */
+    object-position: 50% 25%;
   }
 
   .video-close {
@@ -949,6 +1042,26 @@ embedUrl.searchParams.set('primary_color', '861f19');
     outline-offset: 3px;
   }
 
+  .case-dialog {
+    width: min(calc(100vw - 2rem), 80rem);
+    max-width: none;
+    height: calc(100dvh - 2rem);
+    max-height: none;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--poster-paper);
+    box-shadow: 0 24px 80px #19150f59;
+  }
+  .case-dialog::backdrop { background: #19150fb3; }
+  .case-dialog iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .case-close { border-radius: 0; }
   .video-dialog {
     width: min(calc(100vw - 2rem), 34rem, 74dvh);
     max-width: none;
@@ -1135,6 +1248,9 @@ embedUrl.searchParams.set('primary_color', '861f19');
     margin-block: clamp(2rem, 5vw, 5rem);
   }
 
+  /* One warm near-black for every heading, italic second lines included. */
+  :is(h2, h3, h4) { color: #19150f; }
+
   .client-logos h2 {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -1152,24 +1268,50 @@ embedUrl.searchParams.set('primary_color', '861f19');
     content: '';
   }
 
+  /* An endless strip that fades out at both edges. */
+  .logo-marquee {
+    --logo-gap: clamp(2.5rem, 6vw, 5.5rem);
+    overflow: hidden;
+    padding: clamp(.5rem, 1.5vw, 1.25rem) 0 .25rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  .logo-track {
+    display: flex;
+    width: max-content;
+    animation: logo-scroll 45s linear infinite;
+  }
+
+  .logo-marquee:hover .logo-track { animation-play-state: paused; }
+
+  @keyframes logo-scroll { to { transform: translateX(-50%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-track { animation: none; }
+  }
+
   .logo-row {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
     align-items: center;
-    justify-content: center;
-    gap: 1.5rem clamp(2rem, 7vw, 6.5rem);
+    gap: var(--logo-gap);
     margin: 0;
-    padding: clamp(.5rem, 1.5vw, 1.25rem) 0 0;
+    padding: 0 var(--logo-gap) 0 0;
     list-style: none;
   }
 
-  /* The files are semi-transparent brown. Black plus a shadow in the same place makes them solid. */
+  /* The files are semi-transparent brown. Black plus a shadow in the same place makes them solid,
+     then the filter tints them the headings' warm near-black. */
   .logo-row img {
     display: block;
     width: auto;
-    height: clamp(2.2rem, 4vw, 3.25rem);
-    filter: brightness(0) drop-shadow(0 0 0 #000);
+    /* `scale` evens out logos that are bolder or wider than the rest. */
+    height: calc(clamp(2.2rem, 4vw, 3.25rem) * var(--logo-scale, 1));
+    filter: brightness(0) drop-shadow(0 0 0 #000) url(#logo-ink);
   }
+
+  .logo-ink { position: absolute; width: 0; height: 0; overflow: hidden; }
 
   .selected-work {
     --project-gap: clamp(1rem, 2.5vw, 2.25rem);
@@ -1251,20 +1393,38 @@ embedUrl.searchParams.set('primary_color', '861f19');
   .work-more-steps button:disabled { opacity: .35; cursor: default; }
 
   .work-card {
+    --card-pad: clamp(1.25rem, 1.8vw, 1.75rem);
+    /* The screenshot sits closer to the card's edge than the text does. */
+    --card-image-pad: clamp(.5rem, .8vw, .75rem);
     display: flex;
     flex-direction: column;
     align-items: start;
-    padding: clamp(1.25rem, 1.8vw, 1.75rem);
+    padding: var(--card-pad);
     background: #f2f1ef;
     font-family: var(--poster-sans);
   }
 
+  /* The coloured backdrop, close to the card's edge, with the whole interface framed inside it. */
+  .work-card-shot {
+    box-sizing: border-box;
+    width: calc(100% + 2 * (var(--card-pad) - var(--card-image-pad)));
+    margin: calc(var(--card-image-pad) - var(--card-pad)) calc(var(--card-image-pad) - var(--card-pad)) 0;
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    padding: 7%;
+    overflow: hidden; /* holds every backdrop to exactly this shape, whatever the screenshot's size */
+    aspect-ratio: 16 / 10.5;
+    background: var(--shot-bg);
+  }
   .work-card img {
     display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    box-shadow: 0 8px 22px #19150f29, 0 1px 3px #19150f1f;
+    object-fit: contain;
   }
 
   .work-card h3 {
@@ -1281,32 +1441,37 @@ embedUrl.searchParams.set('primary_color', '861f19');
   }
 
   /* Evidence and links sit at the bottom, so they line up across the three cards. */
-  .work-evidence {
-    display: grid;
-    align-content: start;
-    gap: .3rem;
-    box-sizing: border-box;
+
+
+
+  /* The note and its link share one line. */
+  .work-card-links:has(.work-card-status) {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
     width: 100%;
-    min-height: 6.1rem;
-    margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid #d8d5cf;
+    gap: .75rem;
   }
-
-  .work-evidence strong {
-    font: 400 clamp(1.35rem, 1.9vw, 1.7rem) / 1.1 var(--poster-serif);
-    letter-spacing: -.03em;
-  }
-
-  .work-evidence span {
-    color: #544d47;
+  .work-card .work-card-status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .4rem;
+    color: #19150f;
     font-size: .85rem;
-    line-height: 1.35;
-    text-wrap: balance;
+    white-space: nowrap;
   }
-
+  .work-card-links:has(.work-card-status) a { white-space: nowrap; }
+  .work-card-status::before {
+    content: '';
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: #861f19;
+  }
   .work-card-links {
     display: flex;
+    margin-top: auto; /* every card's buttons sit on the same line, at the bottom */
     flex-wrap: wrap;
     gap: 0 1.25rem;
   }
@@ -1377,18 +1542,17 @@ embedUrl.searchParams.set('primary_color', '861f19');
     margin: 0;
   }
   .work-results .work-figures div { padding-top: 0; border-top: 0; }
-  /* The impact reads first, then the figures behind a vertical rule. */
+  /* The impact reads first, then the figures. */
   .work-results .work-problem {
     flex: 1 1 0;
     align-self: center;
     margin: 0;
     padding-right: clamp(1.25rem, 3vw, 2.75rem);
-    border-right: 1px solid #d8d5cf;
   }
   @media (max-width: 60rem) {
     .work-results { flex-direction: column; }
     .work-results .work-figures { flex: none; }
-    .work-results .work-problem { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid #d8d5cf; }
+    .work-results .work-problem { padding: 0 0 .5rem; }
   }
   .visually-hidden {
     position: absolute;
@@ -1634,8 +1798,18 @@ embedUrl.searchParams.set('primary_color', '861f19');
   }
 
   .services {
+    position: relative;
     width: var(--feature-width);
     margin: 0 auto;
+  }
+  /* A white band, edge to edge, running between the rules above and below the section. */
+  .services::before {
+    content: '';
+    position: absolute;
+    /* 100cqw is the page's content width (see .page), so the band reaches both edges without overflowing. */
+    inset: calc(-1 * clamp(3.5rem, 7vw, 6.5rem)) calc(50% - 50cqw - var(--page-gutter));
+    z-index: -1;
+    background: #fff;
   }
 
   /* Runs edge to edge, past the page padding. */
@@ -1672,9 +1846,19 @@ embedUrl.searchParams.set('primary_color', '861f19');
   }
 
   .about {
+    position: relative;
     width: var(--feature-width);
     margin: 0 auto;
   }
+  /* A lighter wash of the paper behind About, from the rule above down to the next section. */
+  .about::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * clamp(3.5rem, 7vw, 6.5rem)) calc(50% - 50cqw - var(--page-gutter)) 0;
+    z-index: -1;
+    background: #fcfaf6;
+  }
+  .about:has(+ .testimonials)::before { bottom: calc(-1 * clamp(4rem, 9vw, 8.5rem)); }
 
   /* The columns follow the edges of the two overlapping photos, so the text steps in
      where the smaller one sticks out. The second row starts at that photo's top edge. */
@@ -1685,10 +1869,49 @@ embedUrl.searchParams.set('primary_color', '861f19');
     grid-template-rows: 1fr auto;
   }
 
-  .about-portrait {
-    display: block;
+  .about-portrait-wrap {
+    position: relative;
     grid-area: 1 / 1 / 3 / 3;
     align-self: end;
+  }
+  /* A tilted, hand-signed note over the top-left of the portrait, with two roughly drawn pigeons. */
+  .about-signature {
+    position: absolute;
+    /* Straddles the photo's top-left corner: half on the paper, half over the picture. */
+    top: 0;
+    left: clamp(-3rem, -4vw, -.75rem);
+    color: #211a16;
+    transform: translateY(-48%) rotate(-9deg);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+  .about-signature span {
+    display: block;
+    margin-top: .1em;
+    font-family: 'Caveat', cursive;
+    font-weight: 500;
+    font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+    line-height: 1.05;
+  }
+  /* Bold hand-drawn doodles: sparkles above the name, an arrow swooping toward the photo. */
+  .about-sparkles {
+    display: block;
+    width: clamp(3.4rem, 6vw, 5rem);
+    height: auto;
+    margin: 0 0 -.1em .2em;
+  }
+  .about-signature span { position: relative; width: max-content; }
+  .about-arrow {
+    position: absolute;
+    /* Hangs from under the end of the caption and curls down-right toward the face. */
+    left: 76%;
+    top: 108%;
+    width: clamp(2.8rem, 4.6vw, 3.8rem);
+    height: auto;
+    transform: rotate(-4deg);
+  }
+  .about-portrait {
+    display: block;
     width: 100%;
     height: auto;
     /* Slightly shorter than the file, trimmed so the head and hand both stay in frame. */
@@ -1716,19 +1939,18 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
   .about-copy { font-family: var(--poster-sans); }
 
-  /* The second paragraph and the links line up with the top and bottom of the smaller photo.
-     The first block sits just above, so the two paragraphs read as one text. */
+  /* Each block sits the same distance from its own photo. The intro is centred beside the portrait; the second block starts level with the top of the smaller photo. */
   .about-intro {
     grid-area: 1 / 3 / 2 / 5;
-    align-self: end;
-    padding: 0 0 clamp(.75rem, 1.2vw, 1.1rem) clamp(1.75rem, 5vw, 5rem);
+    align-self: center;
+    padding: 0 0 clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4.3vw, 4.4rem);
   }
 
   .about-details {
     display: flex;
     grid-area: 2 / 4 / 3 / 5;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     margin-bottom: clamp(-4rem, -4.2vw, -2.5rem);
     padding: clamp(.35rem, .7vw, .6rem) 0 clamp(.35rem, .7vw, .6rem) clamp(1.5rem, 4.3vw, 4.4rem);
   }
@@ -1792,7 +2014,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
     flex-direction: column;
     gap: clamp(1.1rem, 1.8vw, 1.6rem);
     padding: clamp(1.25rem, 1.8vw, 1.75rem);
-    background: #f2f1ef;
+    background: var(--poster-paper); /* the page's cream, so the cards read on the white band */
   }
 
   .service-card-copy {
@@ -1886,6 +2108,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
     position: relative;
     overflow: hidden;
     margin: clamp(4rem, 9vw, 8.5rem) calc(-1 * var(--page-gutter)) 0;
+    background: #fff;
   }
 
   /* The inner strip is 400px wider on each side, so it can slide without showing an edge. */
@@ -1906,7 +2129,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
   .testimonials-inner {
     max-width: 84rem;
     margin-inline: auto;
-    padding: clamp(2rem, 3.2vw, 3rem) var(--page-gutter);
+    padding: clamp(4rem, 8vw, 7.5rem) var(--page-gutter);
   }
 
   .testimonials-heading { margin-bottom: clamp(1.1rem, 2vw, 1.75rem); text-align: center; }
@@ -1946,7 +2169,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
   .testimonial-slides blockquote {
     margin-inline: auto;
-    font-size: clamp(1.6rem, 3.4vw, 2.9rem);
+    font-size: clamp(1.3rem, 2.3vw, 2rem);
     letter-spacing: -.035em;
     line-height: 1.08;
     text-wrap: balance;
@@ -2006,24 +2229,14 @@ embedUrl.searchParams.set('primary_color', '861f19');
     .testimonial-carousel[data-ready] .testimonial-slides figure { transition: none; }
   }
 
-  .testimonials-signature {
-    display: grid;
-    justify-items: center;
-    gap: .3rem;
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
-    font-size: .95rem;
-    text-align: center;
-  }
 
-  .testimonials-signature img { display: block; width: 3.2rem; height: auto; }
-  .testimonials-signature p { margin: 0; }
 
   .booking {
     position: relative;
     margin: 0 calc(-1 * var(--page-gutter)) calc(-1 * var(--page-bottom));
     padding: clamp(3rem, 7vw, 6rem) var(--page-gutter) clamp(2.5rem, 5vw, 4.5rem);
     overflow: hidden;
-    background: #f2f1ef;
+    background: #c8ac7f1f; /* a deeper wash of the paper, so the grain shows through */
   }
 
   .about + .booking { margin-top: clamp(4rem, 9vw, 8.5rem); }
@@ -2227,6 +2440,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
   .service-card,
   .work-project,
   .work-card,
+  .work-card-shot,
   .about-portrait,
   .about-inset,
   .about-inset img,
@@ -2244,7 +2458,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
     gap: .75rem;
     padding: .75rem clamp(1rem, 5vw, 6rem);
     border-block-start: 1px solid #e2e0dc;
-    background: #f2f1ef;
+    background: #c8ac7f1f; /* a deeper wash of the paper, so the grain shows through */
     color: var(--poster-muted);
     font: 400 clamp(.8rem, 3.6vw, .9rem) / 1.4 var(--poster-sans);
     white-space: nowrap;

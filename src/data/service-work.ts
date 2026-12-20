@@ -104,21 +104,30 @@ type Testimonial = {
 
 export const approvedTestimonials: Testimonial[] = [];
 
-// Sample copy for the local preview. Replace with approved client wording and attribution.
-export const draftTestimonials: Testimonial[] = [
+// Client testimonials for the /poster outreach page, each approved by the client (confirmed 20 December 2026).
+// Only add a quote here once the client has approved its exact wording.
+export const posterTestimonials: Testimonial[] = [
   {
-    quote: 'Yazid helped us see where people were getting stuck and gave us a clear plan for what to fix first.',
-    name: 'Client name',
-    attribution: 'Founder, Company name',
+    quote: 'What sets Yazid apart is his ability to understand a business beyond its initial brief. He asks the right questions, identifies problems we hadn’t considered, and translates complex ideas into a clear, compelling digital experience. His strategic thinking was just as valuable as his design skills.',
+    name: 'Zine M.',
+    attribution: 'Eleveight',
   },
   {
-    quote: 'It’s easier to find your way around the redesigned app. During reviews, we could see how each change helped the people using it.',
-    name: 'Client name',
-    attribution: 'Product manager, Company name',
+    quote: 'We came in with a rough idea, and Yazid turned it into something that exceeded our expectations. His creativity, attention to detail, and clear communication made the entire process effortless.',
+    name: 'Charles A.',
+    attribution: 'Total Power',
   },
   {
-    quote: 'We came in with a rough idea of what the site needed. Yazid helped us turn it into something we felt confident sharing.',
-    name: 'Client name',
-    attribution: 'Marketing manager, Company name',
+    quote: 'Yazid has a remarkable ability to make complex experiences feel simple and intuitive. He doesn’t settle for obvious solutions and consistently brings fresh ideas to the table. What I particularly appreciated was his ability to explain the reasoning behind his decisions and remain receptive to feedback without losing sight of the bigger picture.',
+    name: 'Paul E.',
+    attribution: 'VisitFootball',
+  },
+  {
+    quote: 'Working with Yazid felt like having a genuine product partner rather than an external designer. He’s proactive, communicates exceptionally well, and often anticipates problems before they arise. His ability to combine original thinking with practical solutions made him an invaluable part of our product development.',
+    name: 'Mohammed E.',
+    attribution: 'Respar.link',
   },
 ];
+
+// Local preview copy for /services until it has approved testimonials of its own.
+export const draftTestimonials: Testimonial[] = posterTestimonials;

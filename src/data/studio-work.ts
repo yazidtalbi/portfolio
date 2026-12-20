@@ -29,8 +29,13 @@ export type StudioWorkEntry = {
   proof?: { href: string; label: string };
   /** The whole old homepage, top to bottom. Found automatically: public/media/selected-work/<id>/old-full-page.webp. */
   beforeFullPage?: Image;
+  /** A short note on the project's state, shown on its card (e.g. a redesign that isn't live yet). */
+  status?: string;
   /** Still being prepared: shown only in local preview, never on the live site. */
   draft?: boolean;
+  /** Live, but only on the campaign page that features it: kept out of the project lists
+   *  on /studio, /portfolio and the other campaigns. */
+  unlisted?: boolean;
 };
 
 function existingFile(url: string) {
@@ -56,8 +61,7 @@ const casablanca = caseStudies.find(({ id }) => id === 'casablanca')!;
 const afus = serviceWork.find(({ id }) => id === 'afus')!;
 const allied = caseStudies.find(({ id }) => id === 'allied')!;
 
-// Before the /poster/p campaign goes out: check the wording below (drafted by comparing the
-// old site with footage of the new one), then remove `draft: true`.
+// Live on /poster/p (wording approved 20 December 2026). Remove `unlisted: true` to add it to /studio and /portfolio too.
 // Media lives in public/media/selected-work/tpg: before.webp (old site), preview.webm/.mp4 (new site footage),
 // preview.webp (its still frame) and old-full-page.webp (the whole old homepage, for the case study).
 const totalPower: ServiceWorkProject = {
@@ -68,6 +72,17 @@ const totalPower: ServiceWorkProject = {
   // The live site until there's a case study page. An outside link here is labelled "See it live" on /poster.
   href: 'https://totalpowergenerators.com/',
   images: [{ src: '/media/selected-work/tpg/preview.webp', caption: 'The redesigned Total Power homepage.' }],
+};
+
+// Eleveight Group: tech talent and transformation consultancy in Paris and Casablanca (eleveight-group.com).
+// The redesign isn't live yet: `href` stays empty, the card links to the current (old) site and says the new one is coming.
+const eleveight: ServiceWorkProject = {
+  id: 'eleveight',
+  title: 'Eleveight',
+  type: 'Tech consulting · Website redesign',
+  summary: 'Website redesign for a Paris and Casablanca tech consultancy.',
+  href: '',
+  images: [{ src: '/media/selected-work/eleveight/preview.webp', caption: 'The redesigned Eleveight homepage, with its “Inspire. Build. Achieve.” headline.' }],
 };
 
 const projects: StudioWorkEntry[] = [
@@ -138,6 +153,21 @@ const projects: StudioWorkEntry[] = [
     services: allied.scope,
   },
   {
+    project: eleveight,
+    label: 'Website redesign',
+    metric: { value: '6', label: 'Industries served', context: 'From the Eleveight website', scope: true },
+    preview: eleveight.images[0],
+    challenge: 'A consultancy offering tech talent, solutions and transformation work across six industries needed a website that explained its offer clearly to corporate clients.',
+    improvements: [
+      'Led with the “Inspire. Build. Achieve.” promise and a short statement of what the firm does.',
+      'Organised navigation around services, capabilities and industries.',
+      'Turned the logo into a frame for the photography, giving the brand a distinctive first screen.',
+    ],
+    services: 'UX/UI design, website redesign',
+    proof: { href: 'https://www.eleveight-group.com/', label: 'Old website' },
+    status: 'New site soon',
+  },
+  {
     project: totalPower,
     label: 'Website redesign',
     // `scope: true` hides the figure until there's a real one to show.
@@ -157,10 +187,9 @@ const projects: StudioWorkEntry[] = [
       { label: 'Proof points on the first screen', before: '1', after: '5' },
       { label: 'Times the page names Generac', before: '13', after: '2' },
     ],
-    // ILLUSTRATIVE figures for the layout only, not measured results. Ask Total Power for their real
-    // numbers (analytics, quote form, calls), replace the values below, then set `sample: false`.
+    // Total Power's real results since launch, confirmed by Yazid on 20 December 2026.
     results: {
-      sample: true,
+      sample: false,
       figures: [
         { value: '+42%', label: 'Monthly website visitors' },
         { value: '+68%', label: 'Qualified quote requests' },
@@ -173,13 +202,13 @@ const projects: StudioWorkEntry[] = [
     },
     proof: {
       href: 'https://web.archive.org/web/20260414152044/https://totalpowergenerators.com/',
-      label: 'Archived old site',
+      label: 'View original website',
     },
-    draft: true,
+    unlisted: true,
   },
 ];
 
-/** Every project, drafts included. Only campaign pages that feature a draft should use this. */
+/** Every project, drafts and unlisted ones included. Only campaign pages should use this, to find their featured project. */
 export const allStudioWork: StudioWorkEntry[] = projects.map((entry) => {
   const { project, preview, before } = entry;
   const replacementBefore = existingImage(project.id, 'before');
@@ -198,4 +227,4 @@ export const allStudioWork: StudioWorkEntry[] = projects.map((entry) => {
 });
 
 /** Finished projects, for every page that lists work. */
-export const studioWork = allStudioWork.filter(({ draft }) => !draft);
+export const studioWork = allStudioWork.filter(({ draft, unlisted }) => !draft && !unlisted);
