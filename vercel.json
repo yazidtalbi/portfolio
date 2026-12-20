@@ -1,4 +1,17 @@
 {
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ref",
+          "value": "loom"
+        }
+      ],
+      "destination": "/poster/p/"
+    }
+  ],
   "headers": [
     {
       "source": "/_astro/(.*)",

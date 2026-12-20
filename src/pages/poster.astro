@@ -61,7 +61,7 @@ const defaultServiceCards = [
 ] as const;
 
 const defaultCopy = {
-  heroHeading: 'Make your website <em>as good as your work.</em>',
+  heroHeading: 'Make your website <em>as good as your business.</em>',
   heroDescription: 'I design and redesign websites, mobile apps and digital products to improve customer trust, usability and conversion.',
   problems: defaultProblems,
   serviceCards: defaultServiceCards as readonly { title: string; description: string; illustration: 'design' | 'redesign' | 'audit'; features: readonly string[] }[],
@@ -1125,7 +1125,8 @@ embedUrl.searchParams.set('primary_color', '861f19');
     text-wrap: balance;
   }
 
-  :is(.hero-intro, .booking-heading) h2 em { display: block; }
+  /* :global because the hero heading is injected with set:html, so its <em> isn't scoped. */
+  :is(.hero-intro, .booking-heading) h2 :global(em) { display: block; }
 
   .hero-intro p {
     max-width: 60ch;
