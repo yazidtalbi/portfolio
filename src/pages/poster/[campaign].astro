@@ -1,0 +1,18 @@
+---
+import { posterCampaigns } from '../../data/poster-campaigns';
+import { allStudioWork } from '../../data/studio-work';
+import Poster from '../poster.astro';
+
+export function getStaticPaths() {
+  // A draft project's campaign is only built for local preview, never for the live site.
+  const isDraft = (id: string) => allStudioWork.find(({ project }) => project.id === id)?.draft;
+  return Object.entries(posterCampaigns)
+    .filter(([, { featured }]) => import.meta.env.DEV || !isDraft(featured))
+    .map(([campaign, { featured, audience }]) => ({
+      params: { campaign },
+      props: { featured, audience, variant: campaign },
+    }));
+}
+---
+
+<Poster featured={Astro.props.featured} audience={Astro.props.audience} variant={Astro.props.variant} />

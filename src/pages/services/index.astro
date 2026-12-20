@@ -1,11 +1,13 @@
 ---
-import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import ServicesLayout from '../../layouts/ServicesLayout.astro';
 import CaseStudyThumbnail from '../../components/CaseStudyThumbnail.astro';
 import TechnologyList from '../../components/TechnologyList.astro';
-import { servicePath, services } from '../../data/services';
+import TestimonialCarousel from '../../components/TestimonialCarousel.astro';
+import ServiceOffers from '../../components/ServiceOffers.astro';
+import { servicePricingAnswer } from '../../data/services';
 import { approvedTestimonials, draftTestimonials, serviceWork } from '../../data/service-work';
-import { projectTechnologies, serviceToolkits } from '../../data/technologies';
+import { projectTechnologies } from '../../data/technologies';
 
 const title = 'Website & Mobile App Redesign Studio ⬩ Yazid Talbi';
 const description = 'Independent design studio for established businesses. Explore website and mobile app redesign, website design and development, and website UX audits.';
@@ -37,8 +39,8 @@ const process = [
 ];
 
 const questions = [
-  ['How much does a project cost?', 'Price depends on the pages, customer journeys and implementation involved. I’ll confirm a fixed scope and price in your proposal.'],
-  ['How long does a project take?', 'Allow one to two weeks for a focused audit and two to four weeks for a small site or a defined redesign. Larger projects are scheduled around scope and content readiness.'],
+  ['How much does a project cost?', servicePricingAnswer],
+  ['How long does a project take?', 'Allow one to two weeks for a focused audit, two to four weeks for a small website build, three to four weeks for a website redesign, or four to six weeks for a product redesign. Timing depends on scope and content readiness.'],
   ['Can you redesign an existing website?', 'Yes. I review what’s already working and focus on the pages and customer journeys that need to change. We can carry forward the brand, content and platform where they fit.'],
   ['Can you develop the website after designing it?', 'Yes, when we agree on the platform and build scope up front. I can also hand off the design to your existing developer.'],
   ['Do you work with international clients?', 'Yes. I’m based in Morocco and work remotely with clients internationally. We agree on meeting times and handle feedback in writing between reviews.'],
@@ -51,24 +53,22 @@ const showTestimonialDrafts = import.meta.env.DEV && approvedTestimonials.length
 const testimonials = showTestimonialDrafts ? draftTestimonials : approvedTestimonials;
 ---
 
-<ServicesLayout {title} {description}>
-  <section class="services-hero">
-    <div class="services-wrap services-hero-grid">
-      <div class="services-hero-copy">
-        <p class="services-kicker">Independent website &amp; product designer</p>
-        <h1>Design that gives customers a reason to <i>choose you.</i></h1>
-        <p class="services-lead">I help established businesses design and redesign websites and digital products that make it easier for customers to understand, trust and choose their business.</p>
+<ServicesLayout {title} {description} editorial>
+  <section class="services-wrap editorial-hero" aria-labelledby="editorial-hero-heading">
+    <div class="editorial-hero-copy">
+      <h1 id="editorial-hero-heading">Design that gives customers a reason to <i>choose you.</i></h1>
+      <div>
+        <p>I help established businesses design and redesign websites and digital products that make it easier for customers to understand, trust and choose their business.</p>
         <div class="services-actions">
-          <a href="/inquire/" class="ornate-button ornate-button--primary">Start a project</a>
+          <a href="/inquire/" class="services-text-link">Start a project <ArrowRight size={16} aria-hidden="true" /></a>
           <a href="/inquire/?request=website-review" class="services-text-link">Request a website review <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
-      <figure class="services-portrait">
-        <img src="/assets/services-studio.webp" alt="Yazid working at his desk beneath a red studio curtain" width="1280" height="960" fetchpriority="high" />
-        <figcaption>Yazid Talbi <span>Independent design studio · Morocco</span></figcaption>
-      </figure>
     </div>
+    <img class="editorial-hero-image" src="/vfvfvf.webp" alt="Yazid working at his desk beneath a red studio curtain" width="2896" height="2172" fetchpriority="high" />
   </section>
+
+  <ServiceOffers reviewHref="/inquire/?request=website-review" editorial />
 
   <section id="clients" class="services-proof" aria-label="Client logos">
     <div class="services-marquee" tabindex="0">
@@ -94,72 +94,7 @@ const testimonials = showTestimonialDrafts ? draftTestimonials : approvedTestimo
     </div>
   </section>
 
-  <section id="packages" class="services-section services-offers">
-    <div class="services-wrap">
-      <header class="services-section-header">
-        <h2>Services</h2>
-      </header>
-      <div class="services-packages">
-        {services.map((service) => (
-          <article class="services-package">
-            <img class="services-package-art" src={`/assets/studio-work/${service.slug}.webp`} alt="" loading="lazy" decoding="async" />
-            <h3>{service.cardTitle[0]}{' '}<br />{service.cardTitle[1]}</h3>
-            <p class="services-package-benefit">{service.benefit}</p>
-            <div class="services-package-tools">
-              <p class="services-package-tools-label">Technologies</p>
-              <TechnologyList items={serviceToolkits[service.slug]} variant="icons" label={`${service.cardTitle.join(' ')} technologies`} />
-            </div>
-            <p class="services-package-estimate"><CalendarDays size={15} aria-hidden="true" />Est. {service.duration}</p>
-            <div class="services-package-actions">
-              <a class="ornate-button ornate-button--compact" href={servicePath(service.slug)} aria-label={`View details for ${service.cardTitle.join(' ')}`}>View details <ArrowRight size={14} aria-hidden="true" /></a>
-            </div>
-          </article>
-        ))}
-        <aside class="services-package services-package-contact" aria-labelledby="custom-project-title">
-          <img class="services-package-art" src="/assets/pigeon.webp" alt="" loading="lazy" decoding="async" />
-          <h3 id="custom-project-title">Custom <br />project</h3>
-          <p class="services-package-benefit">Have something else in mind? Tell me what you’re working on and we’ll scope it together.</p>
-          <div class="services-package-tools">
-            <p class="services-package-tools-label">Technologies</p>
-            <p class="services-package-custom-tools">Chosen for your project</p>
-          </div>
-          <p class="services-package-estimate"><CalendarDays size={15} aria-hidden="true" />Timeline to be defined</p>
-          <div class="services-package-actions">
-            <a class="ornate-button ornate-button--compact" href="/inquire/">Contact <ArrowRight size={14} aria-hidden="true" /></a>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  {testimonials.length > 0 && (
-    <section id="testimonials" class="services-section services-testimonials" aria-labelledby="client-testimonials">
-      <div class="services-wrap">
-        <h2 id="client-testimonials" class="services-kicker">Kind words from clients</h2>
-        {showTestimonialDrafts && <p class="services-testimonial-placeholder">Preview only · sample copy</p>}
-        <testimonial-carousel class="services-testimonial-carousel">
-          {testimonials.length > 1 && (
-            <>
-              <button class="services-testimonial-control services-testimonial-playback" type="button" data-playback hidden>Pause</button>
-              <button class="services-testimonial-control services-testimonial-prev" type="button" data-step="-1" aria-label="Previous testimonial" aria-controls="testimonial-slides" hidden><ArrowLeft size={22} aria-hidden="true" /></button>
-            </>
-          )}
-          <div id="testimonial-slides" class="services-testimonial-slides">
-            {testimonials.map(({ quote, name, attribution }) => (
-              <figure>
-                <blockquote><p>“{quote}”</p></blockquote>
-                <figcaption><strong>{name}</strong> · {attribution}</figcaption>
-              </figure>
-            ))}
-          </div>
-          {testimonials.length > 1 && (
-            <button class="services-testimonial-control services-testimonial-next" type="button" data-step="1" aria-label="Next testimonial" aria-controls="testimonial-slides" hidden><ArrowRight size={22} aria-hidden="true" /></button>
-          )}
-          <p class="sr-only" role="status"></p>
-        </testimonial-carousel>
-      </div>
-    </section>
-  )}
+  <TestimonialCarousel testimonials={testimonials} previewNote={showTestimonialDrafts ? 'Preview only · sample copy' : undefined} />
 
   <section id="work" class="services-section services-featured" aria-labelledby="selected-work-heading">
     <header class="services-wrap services-featured-intro">
@@ -177,7 +112,7 @@ const testimonials = showTestimonialDrafts ? draftTestimonials : approvedTestimo
               <TechnologyList items={projectTechnologies[project.id]} variant="names" label={`Tools used for ${project.title}`} />
             )}
             <div class="services-feature-links">
-              <a class="ornate-button ornate-button--compact" href={project.href} aria-label={`View project: ${project.title}`}>View project <ArrowRight size={14} aria-hidden="true" /></a>
+              <a class="services-text-link" href={project.href} aria-label={`View project: ${project.title}`}>View project <ArrowRight size={14} aria-hidden="true" /></a>
               {live && <a class="services-text-link services-live-link" href={live.href}>{live.label} <span aria-hidden="true">↗</span></a>}
             </div>
           </div>
@@ -256,119 +191,83 @@ const testimonials = showTestimonialDrafts ? draftTestimonials : approvedTestimo
         <h2>Let’s make your next digital experience better.</h2>
         <p>Tell me about your business, what you want to improve and where you want to go next.</p>
       </div>
-      <a href="/inquire/" class="ornate-button ornate-button--primary">Start a project</a>
+      <a href="/inquire/" class="services-text-link">Start a project <ArrowRight size={16} aria-hidden="true" /></a>
     </div>
   </section>
 </ServicesLayout>
 
-<script>
-  class TestimonialCarousel extends HTMLElement {
-    private cleanup?: () => void;
-
-    connectedCallback() {
-      const stage = this.querySelector<HTMLElement>('.services-testimonial-slides');
-      const playback = this.querySelector<HTMLButtonElement>('[data-playback]');
-      const status = this.querySelector<HTMLElement>('[role="status"]');
-      if (!stage || !playback || !status || this.cleanup) return;
-
-      const slides = [...stage.querySelectorAll('figure')];
-      const arrows = this.querySelectorAll<HTMLButtonElement>('[data-step]');
-      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const controller = new AbortController();
-      const { signal } = controller;
-      let index = 0;
-      let timer: number | undefined;
-      let visible = false;
-      let hovering = false;
-      let paused = false;
-      let resumeRequested = false;
-
-      const show = (step: number, announce = false) => {
-        index = (index + step + slides.length) % slides.length;
-        slides.forEach((slide, position) => {
-          slide.toggleAttribute('data-current', position === index);
-          slide.setAttribute('aria-hidden', String(position !== index));
-        });
-        if (announce) status.textContent = `Testimonial ${index + 1} of ${slides.length}. ${slides[index].textContent?.trim()}`;
-      };
-
-      const schedule = () => {
-        window.clearTimeout(timer);
-        const focusPauses = this.matches(':focus-within') &&
-          !(resumeRequested && document.activeElement === playback);
-        if (!visible || hovering || paused || motion.matches || document.hidden || focusPauses) return;
-        timer = window.setTimeout(() => {
-          show(1);
-          schedule();
-        }, 6000);
-      };
-
-      const updatePlayback = () => {
-        playback.textContent = paused ? 'Play' : 'Pause';
-        playback.setAttribute('aria-label', paused ? 'Play testimonials' : 'Pause testimonials');
-        playback.hidden = motion.matches;
-        schedule();
-      };
-
-      this.setAttribute('data-ready', '');
-      show(0);
-      for (const arrow of arrows) {
-        arrow.hidden = false;
-        arrow.addEventListener('click', () => {
-          show(Number(arrow.dataset.step), true);
-          schedule();
-        }, { signal });
-      }
-
-      let observer: IntersectionObserver | undefined;
-      if ('IntersectionObserver' in window) {
-        observer = new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting;
-          schedule();
-        });
-        observer.observe(stage);
-
-        playback.addEventListener('click', () => {
-          paused = !paused;
-          resumeRequested = !paused;
-          updatePlayback();
-        }, { signal });
-        stage.addEventListener('pointerenter', (event) => {
-          if (event.pointerType !== 'mouse') return;
-          hovering = true;
-          schedule();
-        }, { signal });
-        stage.addEventListener('pointerleave', () => {
-          hovering = false;
-          schedule();
-        }, { signal });
-        this.addEventListener('focusin', schedule, { signal });
-        this.addEventListener('focusout', () => queueMicrotask(() => {
-          if (!signal.aborted) schedule();
-        }), { signal });
-        document.addEventListener('visibilitychange', schedule, { signal });
-        motion.addEventListener('change', updatePlayback, { signal });
-        updatePlayback();
-      }
-
-      this.cleanup = () => {
-        controller.abort();
-        observer?.disconnect();
-        window.clearTimeout(timer);
-        this.removeAttribute('data-ready');
-        for (const slide of slides) slide.removeAttribute('aria-hidden');
-        for (const arrow of arrows) arrow.hidden = true;
-        playback.hidden = true;
-        this.cleanup = undefined;
-      };
-    }
-
-    disconnectedCallback() {
-      this.cleanup?.();
-    }
+<style>
+  .editorial-hero {
+    width: min(100% - clamp(2rem, 6vw, 6rem), 72rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
 
-  if (!customElements.get('testimonial-carousel')) {
-    customElements.define('testimonial-carousel', TestimonialCarousel);
+  .editorial-hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1rem, 4vw, 4rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
   }
-</script>
+
+  .editorial-hero-copy h1 {
+    max-width: 19ch;
+    font-size: clamp(2.55rem, 5.2vw, 5rem);
+    line-height: .97;
+    text-wrap: balance;
+  }
+
+  .editorial-hero-copy p {
+    max-width: 36ch;
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    line-height: 1.28;
+  }
+
+  .editorial-hero-copy .services-actions {
+    gap: 0 1.25rem;
+    margin-top: .75rem;
+  }
+
+  .editorial-hero-image {
+    display: block;
+    width: 100%;
+    height: clamp(7rem, 18vw, 13rem);
+    object-fit: cover;
+    object-position: center 38%;
+  }
+
+  @media (max-width: 44rem) {
+    .editorial-hero-copy { grid-template-columns: 1fr; }
+  }
+</style>
+
+<style is:global>
+  .services-editorial {
+    --services-paper: #fffdf8;
+    --services-paper-light: #fffdf8;
+    --services-ink: #23201d;
+    --services-muted: #514843;
+    --services-line: #bcb1a4;
+    font-family: var(--services-serif);
+  }
+
+  .services-editorial :is(.services-about, .services-featured, .services-close) {
+    border-top: 1px dashed var(--services-line);
+    background: var(--services-paper);
+    color: var(--services-ink);
+  }
+
+  .services-editorial .services-feature {
+    min-height: 0;
+    border-color: var(--services-line);
+  }
+
+  .services-editorial :is(.services-featured-intro, .services-feature-copy) .services-kicker,
+  .services-editorial .services-feature-links .services-live-link {
+    color: var(--services-rust);
+  }
+
+  .services-editorial :is(.services-steps, .services-faq) {
+    border-top: 1px dashed var(--services-line);
+  }
+</style>

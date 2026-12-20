@@ -1,31 +1,90 @@
 export const services = [
   {
     slug: 'website-redesign',
-    name: 'Website & mobile app redesign',
-    cardTitle: ['Product', 'Redesign'],
-    title: 'Website & Mobile App Redesign Services',
-    headline: 'Make your website or app easier to use.',
-    description: 'Website and mobile app redesign for established businesses that need clearer navigation and simpler booking, checkout, onboarding or inquiry flows.',
-    fit: 'Your existing website or mobile app has become harder to navigate as your business has grown.',
-    benefit: 'Make your website or mobile app easier for customers to navigate and use.',
+    name: 'Website redesign',
+    cardTitle: ['Website', 'Redesign'],
+    title: 'Website Redesign Services',
+    headline: 'Make it easier for visitors to become customers.',
+    description: 'A redesign for businesses that want a clearer website and more enquiries or bookings.',
+    fit: 'Your existing website is outdated, hard to navigate or generating too few enquiries.',
+    benefit: 'Make your website easier to use, more trustworthy and more likely to bring in enquiries.',
     proposedPrice: 'From $1,500',
-    duration: '2–4 weeks',
-    timingNote: 'for priority pages or one app workflow',
+    duration: '3–4 weeks',
+    timingNote: 'for agreed priority pages',
     deliverables: [
-      'Review of your existing website or app and its priority customer tasks',
-      'A revised sitemap or app flow with a clear path to the main action',
-      'Designs for agreed website pages or mobile app screens and an interactive prototype',
-      'Developer handoff with website SEO notes or mobile app interaction states',
+      'Review your website and competitors',
+      'Redesign pages around what customers need',
+      'Designs that work on phones and are ready to build',
+      'A clearer path from visit to enquiry or booking',
     ],
     process: [
-      ['Find what gets in the way', 'Review the existing site or app, available analytics and common customer questions. Agree on the pages or tasks to improve first.'],
-      ['Restructure the experience', 'Map navigation and key journeys, then use wireframes to agree what customers need to see and in what order.'],
-      ['Design and hand off', 'Design the agreed pages or screens, prototype key interactions and document decisions for implementation.'],
+      ['Find what gets in the way', 'Review your website, available analytics and competitor experiences to agree on priority pages.'],
+      ['Restructure the experience', 'Clarify messaging, navigation and important customer journeys.'],
+      ['Design and hand off', 'Design responsive pages and provide a developer-ready handoff with SEO notes.'],
     ],
     faq: [
-      ['Can we keep our current brand or platform?', 'Yes. We agree early on what should carry forward and what your platform can support. Mention in your brief if you also need implementation.'],
+      ['Can we keep our current brand or platform?', 'Yes. We agree early on what should carry forward and what your platform can support. Development can be scoped separately.'],
       ['What happens to pages that already rank in search?', 'I identify priority URLs during the review. If they need to change, the handoff includes redirect recommendations for your developer.'],
-      ['Can we start with one mobile app workflow?', 'Yes. We can focus on a flow such as onboarding, search or checkout, then hand over the designs and interaction states to your app developer.'],
+      ['Can you redesign a mobile app?', 'Yes. Digital product and app redesign starts at $2,500 and focuses on priority workflows and interfaces.'],
+    ],
+    projectIds: ['casablanca', 'allied'],
+  },
+  {
+    slug: 'product-redesign',
+    name: 'Digital product & app redesign',
+    cardTitle: ['Digital Product &', 'App Redesign'],
+    title: 'Digital Product & Mobile App Redesign Services',
+    headline: 'Make it easier for users to complete tasks and return.',
+    description: 'Product and app redesign for established businesses that want clearer onboarding, booking, checkout and other priority workflows.',
+    fit: 'Users struggle with complex flows, abandon tasks or have trouble finding value in your product.',
+    benefit: 'Make your app easier to use and give customers more reasons to come back.',
+    proposedPrice: 'From $2,500',
+    duration: '4–6 weeks',
+    timingNote: 'for one agreed priority workflow',
+    deliverables: [
+      'Find where people get stuck in your app',
+      'Make the steps customers take simpler',
+      'Finished screen designs and reusable components',
+      'Make signing up, buying and returning easier',
+    ],
+    process: [
+      ['Review the product', 'Use existing analytics and user feedback to map where important tasks become difficult.'],
+      ['Redesign priority journeys', 'Agree on revised flows and prototype changes around the most important customer tasks.'],
+      ['Deliver a scalable design', 'Prepare high-fidelity screens, reusable components and developer handoff.'],
+    ],
+    faq: [
+      ['Can we start with one workflow?', 'Yes. The starting scope can focus on onboarding, search, booking or checkout.'],
+      ['Will you work with our product team?', 'Yes. I collaborate with your team and prepare handoff documentation for implementation.'],
+    ],
+    projectIds: ['vf', 'afus'],
+  },
+  {
+    slug: 'design-partnership',
+    name: 'Ongoing design partnership',
+    cardTitle: ['Ongoing Design', 'Partnership'],
+    title: 'Monthly Design Partnership',
+    headline: 'Get ongoing design support as your business grows.',
+    description: 'A monthly design partnership for businesses that need a dependable designer for improvements, new features and ongoing product work.',
+    fit: 'You have a regular design backlog and need flexible part-time support before hiring a full-time designer.',
+    benefit: 'Work with a designer who knows your business and can help whenever new design work is needed.',
+    proposedPrice: 'From $2,000',
+    billing: '/ month',
+    duration: 'Monthly',
+    timingNote: 'with priorities agreed at the start of each month',
+    deliverables: [
+      'Up to 24 hours of design work each month',
+      'One task at a time, starting with what matters most',
+      'An initial update within two business days',
+      'Regular improvements your team can build',
+    ],
+    process: [
+      ['Set monthly priorities', 'Agree on a backlog and the scope that fits the reserved hours.'],
+      ['Work through requests', 'I focus on one active request at a time and share progress directly with your team.'],
+      ['Review progress', 'We review what shipped and plan the next month around remaining priorities.'],
+    ],
+    faq: [
+      ['What is included in the monthly price?', 'Up to 24 hours of design work and collaboration per month. Larger requests can be spread across months or quoted separately.'],
+      ['How fast can I expect a response?', 'I aim to provide an initial update within two business days. Delivery timing depends on the size of each request.'],
     ],
     projectIds: ['vf', 'afus'],
   },
@@ -43,9 +102,9 @@ export const services = [
     timingNote: 'with content ready',
     deliverables: [
       'A page plan organised around your services and your customers’ questions',
-      'Responsive design and implementation on an agreed platform',
+      'A website built to work on phones and computers',
       'Contact or inquiry setup, page titles and descriptions, and launch checks',
-      'A handoff covering how to update the pages',
+      'A handoff covering how to update the pages and a clear enquiry path',
     ],
     process: [
       ['Agree what the site needs', 'Decide on the core pages, the action visitors should take and the content you have ready.'],
@@ -66,14 +125,14 @@ export const services = [
     headline: 'Find where customers get stuck.',
     description: 'A focused website UX audit for businesses that need to identify friction in an inquiry, checkout or booking journey and prioritise fixes.',
     fit: 'People reach your website but struggle to find the right information or complete a key action.',
-    benefit: 'Find where customers get stuck and get a prioritised list of fixes.',
+    benefit: 'Find where customers get stuck and get a list of what to fix first.',
     proposedPrice: 'From $350',
     duration: '1–2 weeks',
     deliverables: [
-      'Walkthrough of one priority journey on mobile and desktop',
-      'Annotated findings on navigation, messaging, trust and interaction',
-      'A prioritised list of fixes, with examples where they clarify the recommendation',
-      'A review session to walk through what to tackle first',
+      'Review one important customer task on phones and computers',
+      'Clear notes showing what confuses customers',
+      'A list of what to fix first, with examples',
+      'A walkthrough and a plan to help more customers finish the task',
     ],
     process: [
       ['Choose one journey', 'Agree on what customers are trying to do and where the business needs better answers. Use analytics or customer feedback when available.'],
@@ -88,7 +147,8 @@ export const services = [
   },
 ];
 
+export const servicePricingAnswer = `Starting prices are ${services.map((service) => `${service.name.toLowerCase()} ${service.proposedPrice.toLowerCase()}${service.billing ? ' per month' : ''}`).join(', ')}. The free video review is an initial assessment. The paid UX audit includes a deeper analysis and prioritised recommendations. I’ll confirm the final scope and price in your proposal.`;
+
 export const servicePath = (slug: string) => `/services/${slug}/`;
+export const inquiryEndpoint = 'https://formspree.io/f/xykroplw';
 export const inquiryPath = (slug: string) => `/inquire/?service=${slug}`;
-export const pricingApproved = import.meta.env.PUBLIC_SERVICE_PRICING_APPROVED === 'true';
-export const showServicePricing = import.meta.env.DEV || pricingApproved;

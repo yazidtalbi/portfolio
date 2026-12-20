@@ -1,0 +1,69 @@
+---
+interface Props {
+  name: 'design' | 'redesign' | 'audit';
+}
+
+const { name } = Astro.props;
+const star = 'M40 4L51 15H65V29L76 40L65 51V65H51L40 76L29 65H15V51L4 40L15 29V15H29Z';
+---
+
+<svg class:list={['service-illustration', `service-illustration--${name}`]} viewBox="0 0 300 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {name === 'design' && (
+    <>
+      <path class="paper" d="M55 30H245V190H55Z" />
+      <path class="line" d="M55 52H245" />
+      <path class="ink" d="M65 38h6v6h-6zM77 38h6v6h-6zM89 38h6v6h-6z" />
+      <path class="wine" d="M78 190V118a32 32 0 0 1 64 0V190Z" />
+      <circle class="gold" cx="192" cy="92" r="24" />
+      <path class="ink" d="M164 134h58v6h-58zM164 148h42v6h-42z" />
+      <path class="wine" d="M164 165h32v12h-32z" />
+    </>
+  )}
+  {name === 'redesign' && (
+    <>
+      <path class="dashed" d="M40 28H175V142H40Z" />
+      <path class="faded" d="M52 42h40v8h-40zM52 60h62v34h-62zM52 104h28v8h-28zM52 120h46v8h-46z" />
+      <path class="paper" d="M112 66H262V194H112Z" />
+      <path class="line" d="M112 86H262" />
+      <path class="ink" d="M121 73h6v6h-6zM132 73h6v6h-6zM143 73h6v6h-6z" />
+      <path class="wine" d={star} transform="translate(122 104) scale(.8)" />
+      <path class="ink" d="M200 112h46v6h-46zM200 126h34v6h-34z" />
+      <path class="gold" d="M200 146h30v12h-30z" />
+    </>
+  )}
+  {name === 'audit' && (
+    <g transform="translate(15 0)">
+      <path class="paper" d="M50 30H220V190H50Z" />
+      <path class="line" d="M50 52H220" />
+      <path class="ink" d="M60 38h6v6h-6zM72 38h6v6h-6zM84 38h6v6h-6zM66 70h60v6H66zM66 84h42v6H66zM66 150h34v6H66zM66 164h48v6H66z" />
+      <path class="wine" d="M66 106h26v26H66z" />
+      <path class="handle" d="M207 155L246 194" />
+      <circle class="lens" cx="176" cy="124" r="42" />
+      <path class="wine" d={star} transform="translate(148 96) scale(.7)" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .service-illustration {
+    --scoop: clamp(.8rem, 1.4vw, 1.15rem);
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 300 / 220;
+    -webkit-mask: radial-gradient(circle var(--scoop) at var(--scoop) var(--scoop), #0000 96%, #000) calc(-1 * var(--scoop)) calc(-1 * var(--scoop));
+    mask: radial-gradient(circle var(--scoop) at var(--scoop) var(--scoop), #0000 96%, #000) calc(-1 * var(--scoop)) calc(-1 * var(--scoop));
+  }
+  .service-illustration--design { background: #d3a24c; }
+  .service-illustration--redesign { background: #861f19; }
+  .service-illustration--audit { background: #2c4257; }
+  .paper { fill: #faf4e9; }
+  .ink { fill: #211a16; }
+  .wine { fill: #861f19; }
+  .gold { fill: #d3a24c; }
+  .faded { fill: #faf4e9; opacity: .4; }
+  .line { stroke: #211a16; stroke-width: 1.5; }
+  .dashed { fill: none; stroke: #faf4e9; stroke-width: 2; stroke-dasharray: 6 5; opacity: .7; }
+  .lens { fill: #faf4e9; stroke: #d3a24c; stroke-width: 9; }
+  .handle { stroke: #d3a24c; stroke-width: 13; }
+</style>

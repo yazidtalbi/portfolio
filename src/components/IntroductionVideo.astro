@@ -1,0 +1,251 @@
+---
+import { Captions, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import type { introductionMedia } from '../data/introduction-media';
+
+interface Props {
+  media: typeof introductionMedia;
+}
+
+const { media } = Astro.props;
+const playable = media.sources.length > 0;
+---
+
+<introduction-video
+  id="introduction"
+  style={{
+    '--intro-ratio': media.aspectRatio,
+    '--intro-focal-x': media.focalX,
+    '--intro-focal-y': media.focalY,
+  }}
+>
+  <div class="intro-frame" data-intro-frame>
+    <div class="intro-picture">
+      <img src={media.poster} alt={media.posterAlt} fetchpriority="high" width="1280" height="960" />
+      {!playable && (
+        <span class="intro-start intro-start-placeholder" aria-hidden="true">
+          <Play size={23} fill="currentColor" aria-hidden="true" />
+        </span>
+      )}
+      {playable && (
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          poster={media.poster}
+          aria-label={media.label}
+        >
+          {media.sources.map(({ src, type }) => <source {src} {type} />)}
+          {media.captions && (
+            <track kind="captions" src={media.captions} srclang={media.captionLanguage} label={media.captionLabel} />
+          )}
+        </video>
+        <button type="button" class="intro-start" data-intro-start aria-label={`Play ${media.label}`} hidden>
+          <Play size={23} fill="currentColor" aria-hidden="true" />
+        </button>
+        <div class="intro-controls" data-intro-controls role="group" aria-label="Video controls" hidden>
+          <input type="range" data-intro-seek aria-label="Playback position" min="0" max="1000" value="0" disabled />
+          <div class="intro-control-row">
+            <button type="button" data-intro-toggle aria-label="Pause video">
+              <Play className="intro-icon-play" size={17} aria-hidden="true" />
+              <Pause className="intro-icon-pause" size={17} aria-hidden="true" />
+            </button>
+            <span data-intro-time></span>
+            <button type="button" data-intro-mute aria-label="Mute video">
+              <Volume2 className="intro-icon-audible" size={17} aria-hidden="true" />
+              <VolumeX className="intro-icon-muted" size={17} aria-hidden="true" />
+            </button>
+            {media.captions && (
+              <button type="button" data-intro-captions aria-label={`${media.captionLabel} captions`} aria-pressed="false" hidden>
+                <Captions size={17} aria-hidden="true" />
+              </button>
+            )}
+            <button type="button" data-intro-fullscreen aria-label="Enter fullscreen" hidden>
+              <Maximize className="intro-icon-expand" size={17} aria-hidden="true" />
+              <Minimize className="intro-icon-contract" size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <p class="intro-error" data-intro-error role="status" hidden>The introduction video is unavailable.</p>
+      )}
+    </div>
+  </div>
+</introduction-video>
+
+<script>
+  import { connectIntroductionVideo } from '../scripts/introduction-video';
+
+  class IntroductionVideo extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup ??= connectIntroductionVideo(this);
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.cleanup = undefined;
+    }
+  }
+
+  if (!customElements.get('introduction-video')) {
+    customElements.define('introduction-video', IntroductionVideo);
+  }
+</script>
+
+<style>
+  introduction-video {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 42rem;
+  }
+
+  .intro-frame {
+    aspect-ratio: var(--intro-ratio);
+    overflow: hidden;
+    border: var(--intro-frame-border, 1px solid #ba9365);
+    padding: var(--intro-frame-padding, clamp(.35rem, .58vw, .6rem));
+    background: #39151a;
+  }
+
+  .intro-frame:fullscreen {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #181211;
+  }
+
+  .intro-picture {
+    --intro-controls-height: 4.25rem;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: #211512;
+    color: #fbf7ed;
+    container-type: inline-size;
+  }
+
+  .intro-picture img,
+  .intro-picture video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--intro-focal-x) var(--intro-focal-y);
+  }
+
+  .intro-picture video::cue {
+    font-size: clamp(.875rem, 2.8cqi, 1.25rem);
+  }
+
+  [data-started] video {
+    height: calc(100% - var(--intro-controls-height));
+    object-fit: contain;
+    background: #211512;
+  }
+
+  .intro-frame:fullscreen img,
+  .intro-frame:fullscreen video {
+    object-fit: contain;
+  }
+
+  [data-player-ready]:not([data-started]) video,
+  [data-player-error] video { visibility: hidden; }
+
+  .intro-start,
+  .intro-controls button {
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .intro-start {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    min-width: 3rem;
+    width: clamp(3rem, 13cqi, 4rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid #f4e4ce;
+    border-radius: 50%;
+    background: rgb(31 18 16 / 83%);
+  }
+
+  button.intro-start:hover { background: #39151a; }
+  .intro-start-placeholder { pointer-events: none; }
+  .intro-start svg { margin-left: 2px; }
+
+  .intro-controls {
+    position: absolute;
+    inset: auto 0 0;
+    background: #211512;
+    padding-inline: .25rem;
+  }
+
+  .intro-control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .intro-controls button {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .intro-controls button:hover,
+  .intro-controls button[aria-pressed='true'] { background: #61342c; }
+
+  .intro-controls button:focus-visible { outline-offset: -4px; }
+
+  .intro-controls input {
+    display: block;
+    width: calc(100% - 1rem);
+    min-height: 1.5rem;
+    margin: 0 .5rem;
+    accent-color: #f1d3a3;
+    cursor: pointer;
+  }
+
+  .intro-controls input:focus-visible { outline-offset: -3px; }
+
+  [data-intro-time] {
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-inline-end: auto;
+  }
+
+  [data-intro-time]:empty { display: none; }
+  @container (width <= 310px) {
+    [data-started] video { height: calc(100% - 2.75rem); }
+    .intro-controls { display: flex; align-items: center; }
+    .intro-controls input { flex: 1; min-width: 0; margin-inline: .25rem; }
+    .intro-control-row { flex: none; }
+    [data-intro-time] { display: none; }
+  }
+
+  .intro-error {
+    position: absolute;
+    inset: auto 0 0;
+    padding: .55rem;
+    background: #211512;
+    font-size: .75rem;
+  }
+
+  [data-playing] :global(.intro-icon-play),
+  introduction-video:not([data-playing]) :global(.intro-icon-pause),
+  [data-muted] :global(.intro-icon-audible),
+  introduction-video:not([data-muted]) :global(.intro-icon-muted),
+  [data-fullscreen] :global(.intro-icon-expand),
+  introduction-video:not([data-fullscreen]) :global(.intro-icon-contract) { display: none; }
+
+  [hidden] { display: none !important; }
+</style>

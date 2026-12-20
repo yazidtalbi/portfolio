@@ -1,7 +1,7 @@
 ---
 import ServicesLayout from '../../layouts/ServicesLayout.astro';
 import ServiceProjectCard from '../../components/ServiceProjectCard.astro';
-import { inquiryPath, pricingApproved, services, servicePath, showServicePricing } from '../../data/services';
+import { inquiryPath, services, servicePath } from '../../data/services';
 import { serviceWork } from '../../data/service-work';
 
 export function getStaticPaths() {
@@ -50,9 +50,8 @@ const structuredData = [
         <h2>Is it a fit?</h2>
         <p>{service.fit}</p>
         <p id="pricing">
-          <strong>{showServicePricing ? `${service.proposedPrice} USD` : 'Quoted by scope'}</strong>
-          {showServicePricing && !pricingApproved && <small class="services-price-note">Proposed starting price pending approval</small>}
-          <br />Plan for {service.duration}{service.timingNote ? ` ${service.timingNote}` : ''}.
+          <strong>{service.proposedPrice} USD {service.billing ?? '/ project'}</strong>
+          <br />{service.billing ? `Monthly engagement${service.timingNote ? ` ${service.timingNote}` : ''}.` : `Plan for ${service.duration}${service.timingNote ? ` ${service.timingNote}` : ''}.`}
         </p>
         <p>I’ll confirm the final scope, price and timing after reviewing your brief.</p>
       </div>

@@ -1,0 +1,285 @@
+---
+import { ArrowRight, CalendarDays, CheckCircle2 } from 'lucide-react';
+import { servicePath, services } from '../data/services';
+
+interface Props {
+  reviewHref: string;
+  outreach?: boolean;
+  editorial?: boolean;
+}
+
+const { reviewHref, outreach = false, editorial = false } = Astro.props;
+const offers = [
+  {
+    slug: 'website-redesign',
+    problem: 'My website isn’t bringing me enough clients.',
+    proof: 'Clearer restaurant booking journey',
+    proofContext: 'Le Casablanca Hotel · featured design work',
+    action: 'Improve my website',
+  },
+  {
+    slug: 'product-redesign',
+    problem: 'People use my product, but they don’t stick around.',
+    proof: '−30% support tickets',
+    proofContext: 'VisitFootball · portfolio-reported result',
+    action: 'Improve my product',
+  },
+  {
+    slug: 'design-partnership',
+    problem: 'I need a designer, but I’m not ready to hire one.',
+    proof: '24 hours of design work each month',
+    proofContext: 'Proposed monthly package · one task at a time',
+    action: 'Find my design partner',
+  },
+].map((offer) => ({ ...offer, service: services.find(({ slug }) => slug === offer.slug)! }));
+
+const additionalOffers = [
+  { slug: 'website-design-build', proof: 'Allied Home · website design', action: 'Explore website build' },
+  { slug: 'ux-audit', proof: 'Paid audit · detailed findings and prioritised fixes', action: 'Explore UX audit' },
+].map((offer) => ({ ...offer, service: services.find(({ slug }) => slug === offer.slug)! }));
+---
+
+<section id="packages" class:list={['services-section service-offers', { 'offer-editorial': editorial }]} aria-labelledby="service-offers-heading">
+  <div class="services-wrap offer-wrap">
+    <header class="offer-heading">
+      {editorial ? <h2 id="service-offers-heading">Services</h2> : (
+        <>
+          <p class="services-kicker">Ways to work together</p>
+          <h2 id="service-offers-heading">What’s holding <span>your business</span> back?</h2>
+          <p>Different challenges require different solutions. Find the right one for your business.</p>
+        </>
+      )}
+    </header>
+    <ul class="offer-grid" role="list">
+      {offers.map(({ service, problem, proof, proofContext, action }, index) => (
+        <li class:list={['services-package', 'offer-card', { 'offer-featured': !editorial && index === 1 }]}>
+          {editorial ? (
+            <>
+              <h3>{service.name}</h3>
+              <p class="offer-problem">“{problem}”</p>
+            </>
+          ) : (
+            <>
+              {index === 1 && <span class="offer-popular">Most popular</span>}
+              <p class="offer-label">{service.name}</p>
+              <h3>“{problem}”</h3>
+            </>
+          )}
+          <div class="offer-proof">
+            <strong>{proof}</strong>
+            <span>{proofContext}</span>
+          </div>
+          <p class="offer-benefit">{service.benefit}</p>
+          <ul class="offer-deliverables" role="list">
+            {service.deliverables.map((deliverable, position) => (
+              <li class:list={{ 'offer-outcome': position === service.deliverables.length - 1 }}><CheckCircle2 size={19} aria-hidden="true" /><span>{deliverable}</span></li>
+            ))}
+          </ul>
+          <div class="offer-footer">
+            <div class="offer-price">
+              <strong>{service.proposedPrice}</strong><span>{service.billing ?? '/ project'}</span>
+            </div>
+            <p class="offer-timeline"><CalendarDays size={16} aria-hidden="true" />{service.duration}</p>
+            <a href={servicePath(service.slug)} class:list={[editorial ? 'services-text-link' : 'offer-button ornate-button ornate-button--compact', { 'ornate-button--primary': !editorial && index !== 1 }]}><span>{action}</span><ArrowRight size={16} aria-hidden="true" /></a>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="offer-additional">
+      {additionalOffers.map(({ service, proof, action }) => (
+        <article class="services-package offer-entry">
+          <div>
+            <h3>{service.name}</h3>
+            <p>{service.benefit}</p>
+            <p class="offer-entry-proof">{proof}</p>
+          </div>
+          <div class="offer-entry-price">
+            <strong>{service.proposedPrice}</strong>
+            <span><CalendarDays size={15} aria-hidden="true" />{service.duration}</span>
+            <a href={servicePath(service.slug)} class="offer-entry-link">{action}<ArrowRight size={15} aria-hidden="true" /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="services-package offer-review">
+      <div><h3>{outreach ? 'Ready to put the review into action?' : 'Not sure what needs fixing?'}</h3><p>{outreach ? 'Let’s talk about the changes I showed you and agree on a next step.' : 'Start with a free video review. I’ll help you figure out where to focus.'}</p></div>
+      <a href={reviewHref} class={editorial ? 'services-text-link' : 'offer-button ornate-button ornate-button--primary'}><span>{outreach ? 'Request a 15-minute call' : 'Get my free review'}</span><ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .service-offers { background: var(--services-paper-light); border-top: 1px solid var(--services-line); }
+  .service-offers .offer-wrap { width: min(100% - clamp(2rem, 5vw, 5rem), 80rem); }
+  .offer-heading { text-align: center; margin: 0 auto clamp(2rem, 4vw, 3.25rem); }
+  .offer-heading h2 { color: var(--services-wine); font-size: clamp(2.65rem, 5.2vw, 5.1rem); font-weight: 500; line-height: 1; }
+  .offer-heading h2 span { background: linear-gradient(transparent 14%, #dfc9c1 14% 88%, transparent 88%); }
+  .offer-heading > p:last-child { color: var(--services-muted); font-size: clamp(1rem, 1.7vw, 1.3rem); margin-top: .9rem; }
+  .offer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 1.4vw, 1.25rem); }
+  .offer-card { --offer-accent: var(--services-wine); --offer-text: var(--services-ink); --offer-secondary: var(--services-muted); --offer-rule: #d4bcb2; --offer-button-background: var(--services-wine); --offer-button-color: var(--services-paper-light); display: flex; flex-direction: column; min-width: 0; gap: 1.05rem; padding: clamp(1.3rem, 2.65vw, 2.45rem); grid-row: auto; --package-fill: var(--services-paper-light); --package-edge: var(--services-line); color: var(--offer-text); }
+  .offer-card.offer-featured { --offer-accent: #fff4e5; --offer-text: #fff4e5; --offer-secondary: #f3d8cf; --offer-rule: #b77e79; --offer-button-background: var(--services-paper-light); --offer-button-color: var(--services-wine); --package-fill: var(--services-wine); --package-edge: #a67159; }
+  .offer-popular {
+    position: absolute;
+    z-index: 2;
+    inset: -.85rem auto auto 50%;
+    transform: translateX(-50%);
+    min-width: max-content;
+    padding: .28rem 1.2rem;
+    border: 1px solid #b28d57;
+    background: #f3e1b9;
+    color: var(--services-wine);
+    font: 600 .78rem/1.4 var(--services-serif);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .offer-card .offer-label { font-size: .77rem; font-weight: 700; color: var(--offer-accent); text-transform: uppercase; letter-spacing: .075em; }
+  .offer-card h3 { font: italic 500 clamp(2rem, 3.4vw, 3.1rem)/1 var(--services-serif); color: var(--offer-accent); min-height: 3em; letter-spacing: -.035em; }
+  .offer-proof { display: grid; gap: .22rem; padding: .75rem .85rem; border-left: 2px solid var(--offer-accent); background: color-mix(in srgb, var(--offer-accent) 7%, transparent); }
+  .offer-proof strong { font-size: .95rem; color: var(--offer-accent); line-height: 1.25; }
+  .offer-proof span { font-size: .75rem; color: var(--offer-secondary); }
+  .offer-benefit { font-size: .97rem; line-height: 1.5; }
+  .offer-deliverables { display: grid; align-content: start; gap: .7rem; padding-top: 1rem; border-top: 1px solid var(--offer-rule); }
+  .offer-deliverables li { display: flex; align-items: flex-start; gap: .65rem; font-size: .93rem; line-height: 1.4; }
+  .offer-deliverables svg { flex: none; color: var(--offer-accent); margin-top: .1rem; }
+  .offer-outcome { font-weight: 650; }
+  .offer-footer { margin-top: auto; padding-top: 1.1rem; display: grid; gap: .5rem; border-top: 1px solid var(--offer-rule); }
+  .offer-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .55rem; color: var(--offer-accent); }
+  .offer-price strong { font: 600 clamp(1.95rem, 3vw, 2.75rem)/1 var(--services-serif); letter-spacing: -.035em; }
+  .offer-price span { font-size: .82rem; color: var(--offer-secondary); }
+  .offer-footer .offer-timeline { display: flex; align-items: center; gap: .45rem; color: var(--offer-secondary); font-weight: 600; font-size: .9rem; }
+  .offer-button { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; background: var(--offer-button-background, var(--services-wine)); color: var(--offer-button-color, var(--services-paper-light)); border-radius: 2rem; padding: .75rem 1.15rem; min-height: 2.8rem; font-weight: 650; font-size: .95rem; text-align: center; }
+  .offer-card .offer-button { margin-top: .6rem; width: 100%; color: var(--offer-button-color); }
+  .offer-button:hover { filter: brightness(.93); }
+  .offer-button svg, .offer-timeline svg { flex: none; }
+  .offer-additional { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 1.4vw, 1.25rem); margin-top: clamp(.8rem, 1.4vw, 1.25rem); }
+  .offer-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.1rem; grid-row: auto; padding: clamp(1.1rem, 2.2vw, 1.8rem); }
+  .offer-entry h3 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); color: var(--services-wine); }
+  .offer-entry p { margin-top: .5rem; color: var(--services-muted); font-size: .92rem; }
+  .offer-entry .offer-entry-proof { font-size: .77rem; font-weight: 600; }
+  .offer-entry-price { display: grid; gap: .35rem; color: var(--services-wine); }
+  .offer-entry-price strong { font: 600 1.75rem/1 var(--services-serif); white-space: nowrap; }
+  .offer-entry-price > span { display: flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--services-muted); }
+  .offer-entry-link { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; min-height: 2.75rem; }
+  .offer-review { margin: clamp(1.5rem, 3vw, 2.5rem) auto 0; display: flex; grid-row: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; padding: clamp(1.3rem, 2.8vw, 2.35rem); --package-fill: #eadbd0; --package-edge: #c5a99b; max-width: 64rem; }
+  .offer-review h3 { color: var(--services-wine); font-style: italic; font-size: clamp(1.9rem, 3vw, 2.7rem); }
+  .offer-review p { margin-top: .35rem; color: var(--services-muted); }
+  .offer-review .offer-button { color: var(--services-paper-light); padding: .95rem 1.75rem; min-height: 3.4rem; flex: none; }
+  @media (max-width: 1000px) {
+    .offer-grid { grid-template-columns: minmax(0, 1fr); max-width: 44rem; margin-inline: auto; }
+    .offer-card h3 { min-height: unset; }
+    .offer-card.offer-featured { margin-top: .65rem; }
+    .offer-additional { max-width: 44rem; margin-inline: auto; grid-template-columns: minmax(0, 1fr); }
+    .offer-review { max-width: 44rem; }
+  }
+  @media (max-width: 550px) {
+    .offer-entry { grid-template-columns: minmax(0, 1fr); }
+    .offer-review { align-items: stretch; flex-direction: column; text-align: center; }
+  }
+
+  .offer-editorial {
+    padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(2.5rem, 5vw, 4rem);
+    border: 0;
+  }
+
+  .offer-editorial .offer-wrap { width: min(100% - clamp(2rem, 6vw, 6rem), 72rem); }
+
+  .offer-editorial .offer-heading {
+    margin: 0 0 .75rem;
+    padding-block: .7rem;
+    border-block: 1px dashed var(--services-line);
+    text-align: left;
+  }
+
+  .offer-editorial .offer-heading h2 {
+    color: var(--services-ink);
+    font-size: 1.25rem;
+    letter-spacing: 0;
+  }
+
+  .offer-editorial .offer-grid {
+    max-width: none;
+    gap: 0;
+    counter-reset: offer;
+  }
+
+  .offer-editorial .services-package::before,
+  .offer-editorial .services-package::after { content: none; }
+
+  .offer-editorial .offer-card {
+    --offer-accent: var(--services-ink);
+    --offer-rule: var(--services-line);
+    gap: .75rem;
+    padding: clamp(.9rem, 2vw, 1.5rem) clamp(.9rem, 2.7vw, 2.5rem);
+    counter-increment: offer;
+  }
+
+  .offer-editorial .offer-card h3 {
+    min-height: auto;
+    font: 600 clamp(1.4rem, 2.45vw, 2.2rem)/1 var(--services-serif);
+    text-wrap: balance;
+  }
+
+  .offer-editorial .offer-card h3::before {
+    content: counter(offer, decimal-leading-zero) " — ";
+    font-size: .7em;
+    white-space: nowrap;
+  }
+
+  .offer-editorial .offer-problem {
+    color: var(--services-muted);
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .offer-editorial .offer-proof {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .offer-editorial .offer-proof strong,
+  .offer-editorial .offer-benefit,
+  .offer-editorial .offer-deliverables li { font-size: 1rem; }
+
+  .offer-editorial .offer-proof span { font-size: .875rem; }
+  .offer-editorial .offer-footer { border-top-style: dashed; }
+
+  .offer-editorial .offer-additional {
+    max-width: none;
+    gap: 0;
+    margin-top: 0;
+    border-top: 1px dashed var(--services-line);
+  }
+
+  .offer-editorial .offer-entry {
+    padding: clamp(.9rem, 2vw, 1.5rem) clamp(.9rem, 2.7vw, 2.5rem);
+  }
+
+  .offer-editorial :is(.offer-entry h3, .offer-entry-price, .offer-review h3) { color: var(--services-ink); }
+
+  .offer-editorial .offer-review {
+    max-width: none;
+    margin-top: 0;
+    padding-inline: clamp(.9rem, 2.7vw, 2.5rem);
+    border-block: 1px dashed var(--services-line);
+  }
+
+  @media (min-width: 46rem) {
+    .offer-editorial .offer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .offer-editorial .offer-additional { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .offer-editorial :is(.offer-card + .offer-card, .offer-entry + .offer-entry) {
+      border-inline-start: 1px dashed var(--services-line);
+    }
+  }
+
+  @media (max-width: 46rem) {
+    .offer-editorial .offer-entry { grid-template-columns: minmax(0, 1fr); }
+
+    .offer-editorial :is(.offer-card + .offer-card, .offer-entry + .offer-entry) {
+      border-block-start: 1px dashed var(--services-line);
+    }
+  }
+</style>

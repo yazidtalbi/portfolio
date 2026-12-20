@@ -1,0 +1,318 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import SectionBadge from '../components/SectionBadge.astro';
+import projects from '../data/projects.json';
+import { ArrowRight, ArrowUpRight, Check, Clock, Globe, Play } from 'lucide-react';
+import { studioWork } from '../data/studio-work';
+import { approvedTestimonials } from '../data/service-work';
+import { introductionMedia } from '../data/introduction-media';
+import '../styles/portfolio.css';
+
+const title = 'Yazid Talbi — Website & Product Designer';
+const description = 'Independent digital designer with 7+ years of experience. Explore selected website and product redesigns and book a free 15-minute website review.';
+const bookingLabel = 'Book a free review';
+const emailHref = 'mailto:yxzidtalbi@gmail.com?subject=Free%20website%20review';
+// TODO: point this at the 15-minute Calendly event once it is live.
+const bookingUrl = 'https://calendly.com/yxzidtalbi/30min';
+const embedUrl = new URL(bookingUrl);
+embedUrl.searchParams.set('embed_domain', Astro.site?.hostname ?? Astro.url.hostname);
+embedUrl.searchParams.set('embed_type', 'Inline');
+embedUrl.searchParams.set('background_color', 'fffdf8');
+embedUrl.searchParams.set('text_color', '1f1a16');
+embedUrl.searchParams.set('primary_color', '8a3229');
+
+const video = introductionMedia.sources.length ? introductionMedia : {
+  ...introductionMedia,
+  sources: [{ src: '/media/introduction/introduction-draft.mp4', type: 'video/mp4' }],
+  poster: '/media/introduction/introduction-draft-poster.webp',
+  posterAlt: 'Website and product design introduction featuring VisitFootball',
+  label: 'Portfolio introduction preview',
+};
+const brands = [
+  { name: 'VisitFootball', image: 'visitfootball', width: 291, height: 88 },
+  { name: 'Allied Home', image: 'allied-home', width: 232, height: 66 },
+  { name: 'Le Casablanca Hotel', image: 'le-casablanca-hotel', width: 415, height: 91 },
+];
+const work = studioWork.map(entry => ({
+  ...entry,
+  numeral: projects.find(project => project.id === entry.project.id)?.numeral,
+}));
+const conquests = [
+  { name: 'VisitFootball', href: '/vf/', image: 'visitfootball-renaissance-transparent.webp', tone: 'blue', subtitle: 'View case study' },
+  { name: 'Afus', href: '/afus/', image: 'afus-renaissance-transparent.webp', tone: 'gold', subtitle: 'View case study' },
+  { name: 'The Archive', href: '/archive/', image: 'philosophy-renaissance-transparent.webp', tone: 'red', subtitle: 'Selected work' },
+];
+const services = [
+  { title: 'Website design & redesign', description: 'Make your business easier to understand, build trust and guide more visitors towards enquiries, bookings or purchases.' },
+  { title: 'Product & app design', description: 'Simplify customer journeys, from onboarding and search to checkout, across web and mobile.' },
+  { title: 'UX audits & strategy', description: 'Identify where people get stuck and prioritise practical improvements that support your business goals.' },
+  { title: 'Design systems & prototyping', description: 'Create reusable interfaces and realistic prototypes that your team can develop and maintain.' },
+];
+const benefits = [
+  { title: 'The Fine Hand', subtitle: 'Distinguished craft', description: 'Thoughtful hierarchy, precise details and a visual identity that earns trust and stays memorable.' },
+  { title: 'The Living System', subtitle: 'Systems built to last', description: 'Responsive layouts, reusable components and connected journeys that can evolve with your business.' },
+  { title: 'The Steady Accord', subtitle: 'A dependable partnership', description: 'Clear communication, structured decisions and close collaboration from the first conversation to delivery.' },
+];
+const process = [
+  { title: 'Understand', arabic: 'فهم المستخدم', numeral: '١', description: 'We review your current experience, business goals and audience. I identify the biggest opportunities.' },
+  { title: 'Design', arabic: 'توليد الأفكار', numeral: '٢', description: 'I develop a clear direction, design the key journeys and refine them with your feedback.' },
+  { title: 'Deliver', arabic: 'التنفيذ', numeral: '٣', description: 'You receive the final designs, reusable components and a developer-ready handoff or agreed website build.' },
+];
+---
+
+<!doctype html>
+<html lang="en" class="portfolio-document">
+  <head>
+    <BaseHead {title} {description} />
+  </head>
+  <body class="portfolio-page">
+    <a class="portfolio-skip" href="#main">Skip to content</a>
+    <header class="portfolio-header">
+      <div class="portfolio-wrap portfolio-header-inner">
+        <a href="#main" class="portfolio-wordmark" aria-label="Yazid — top of page"><img src="/assets/yzd6.svg" alt="Yazid" width="1606" height="574" /></a>
+        <nav aria-label="Portfolio navigation">
+          <a href="#work">Work</a>
+          <a href="#services">Services</a>
+          <a href="#about">About</a>
+          <a class="portfolio-button portfolio-button-small" href="#meet">{bookingLabel}<ArrowUpRight size={15} aria-hidden="true" /></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="hero" data-portfolio-hero class="portfolio-hero" aria-labelledby="portfolio-heading">
+        <div class="portfolio-wrap portfolio-hero-grid">
+          <div class="portfolio-hero-copy">
+            <div class="portfolio-identity">
+              <img src="/frame.webp" width="488" height="770" alt="Yazid Talbi" decoding="async" />
+              <div><strong>Yazid Talbi</strong><span>Independent digital designer · Morocco</span></div>
+            </div>
+            <h1 id="portfolio-heading">Make it easier for customers to <em>choose you.</em></h1>
+            <p class="portfolio-lead">I help businesses turn their websites and digital products into clearer, more credible experiences that are easier to use and better for business.</p>
+            <div class="portfolio-actions">
+              <a class="portfolio-button" href="#meet">{bookingLabel}<ArrowUpRight size={20} aria-hidden="true" /></a>
+              <a class="portfolio-text-link" href="#work">See my work <ArrowRight size={17} aria-hidden="true" /></a>
+            </div>
+            <p class="portfolio-reassurance"><Clock size={15} aria-hidden="true" /> 15 minutes · Free video conversation · No obligation</p>
+          </div>
+          <figure class="portfolio-hero-art">
+            <picture>
+              <source media="(min-width: 900px)" srcset="/vfvfvf.webp" width="2896" height="2172" />
+              <img src="/vfvfvf-mobile.webp" alt="Yazid at his design workspace beneath a red curtain, wearing traditional Moroccan attire" width="480" height="960" decoding="async" />
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <section class="portfolio-proof" aria-label="Experience and selected brands">
+        <div class="portfolio-wrap portfolio-proof-inner">
+          <div class="portfolio-credentials">
+            <div><strong>7<span>+</span></strong><span>Years of experience</span></div>
+            <div><strong>20<span>+</span></strong><span>Projects delivered</span></div>
+          </div>
+          <div class="portfolio-brands">
+            <p>Selected brands &amp; projects</p>
+            <ul role="list">
+              {brands.map(brand => <li><img src={`/assets/service-clients/${brand.image}.webp`} alt={brand.name} width={brand.width} height={brand.height} decoding="async" /></li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" class="portfolio-wrap portfolio-section" aria-labelledby="portfolio-work-heading">
+        <header class="portfolio-section-heading">
+          <div><p class="portfolio-eyebrow">Selected product work <span class="portfolio-arabic" lang="ar" dir="rtl">الفتوحات</span></p><h2 id="portfolio-work-heading">The <em>Conquests</em></h2></div>
+          <p>Explore how I help businesses make complex customer journeys easier, from finding a match to booking a table or discovering a product.</p>
+        </header>
+        <div class="portfolio-ribbon-board" aria-label="Featured case studies and project archive">
+          {conquests.map(item => (
+            <a class:list={['portfolio-ribbon', `portfolio-ribbon--${item.tone}`]} href={item.href}>
+              <span class="portfolio-ribbon-title">{item.name}</span>
+              <img src={`/projects/menu/new/${item.image}`} alt="" width="1254" height="1254" loading="lazy" decoding="async" />
+              <span class="portfolio-ribbon-link">{item.subtitle} <ArrowUpRight size={13} aria-hidden="true" /></span>
+            </a>
+          ))}
+        </div>
+        <div class="portfolio-work-grid">
+          {work.map(({ project, preview, challenge, improvements, metric, numeral }) => (
+            <article class="portfolio-project">
+              <a class="portfolio-project-image" href={project.href} aria-label={`View ${project.title} case study`}>
+                <img src={preview.src} alt={preview.caption} width="800" height="500" loading="lazy" decoding="async" />
+                <span class="portfolio-project-arrow"><ArrowUpRight size={20} aria-hidden="true" /></span>
+              </a>
+              <div class="portfolio-project-info">
+                <p class="portfolio-category">{project.type}</p>
+                <h3><a href={project.href}>{project.title}</a>{numeral && <span class="portfolio-project-numeral" lang="ar" dir="rtl">{numeral}</span>}</h3>
+                <p><strong>Challenge.</strong> {challenge}</p>
+                <p><strong>Approach.</strong> {improvements[0]}</p>
+                {!metric.scope && <div class="portfolio-outcome"><strong>{metric.value} <span>{metric.label.toLowerCase()}</span></strong><small>{metric.context}</small></div>}
+                <a class="portfolio-text-link" href={project.href}>View case study <ArrowUpRight size={16} aria-hidden="true" /></a>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="portfolio-actions portfolio-work-footer"><a href="/archive/" class="portfolio-text-link">Explore all projects <ArrowUpRight size={16} aria-hidden="true" /></a><a class="portfolio-button" href="#meet">{bookingLabel}<ArrowUpRight size={18} aria-hidden="true" /></a></div>
+      </section>
+
+      <section id="about" class="portfolio-about" aria-labelledby="portfolio-about-heading">
+        <div class="portfolio-wrap portfolio-section">
+          <header class="portfolio-about-heading">
+            <p class="portfolio-eyebrow">The person behind the work <span class="portfolio-arabic" lang="ar" dir="rtl">الصانع</span></p>
+            <h2 id="portfolio-about-heading">Meet the <em>Artisan</em></h2>
+          </header>
+          <div class="portfolio-about-card">
+            <div class="portfolio-about-portrait"><img src="/assets/studio-work/meet-yazid.webp" alt="Yazid Talbi in traditional Moroccan attire, seated in a carved chair" width="1320" height="831" loading="lazy" decoding="async" /></div>
+            <div class="portfolio-about-copy">
+              <h3 class="portfolio-artisan-name">Yazid <em>Talbi</em></h3>
+              <p class="portfolio-artisan-role">Product Designer <span aria-hidden="true">◆</span> UI/UX Designer</p>
+              <p>I'm Yazid, an independent digital designer based in Tetouan, Morocco, with over seven years of experience designing websites, applications and digital products.</p>
+              <p>I combine design, business thinking and technical knowledge to create experiences that look exceptional and work better.</p>
+              <ul role="list" class="portfolio-checklist">
+                {['Work directly with me', 'Clear communication', 'Design and technical expertise'].map(item => <li><Check size={18} aria-hidden="true" />{item}</li>)}
+              </ul>
+              <a class="portfolio-text-link" href="https://www.linkedin.com/in/yxzid/" target="_blank" rel="noreferrer">Find me on LinkedIn <ArrowUpRight size={16} aria-hidden="true" /></a>
+            </div>
+          </div>
+
+          <div class="portfolio-intro-video">
+            <div>
+              <p class="portfolio-eyebrow">A closer look</p>
+              <h3>My work and design approach</h3>
+              <p>Watch a short introduction to the kind of projects I work on and how I approach redesigns.</p>
+            </div>
+            <div class="portfolio-video-player" data-video-player>
+              <button class="portfolio-video-trigger" type="button" data-video-trigger aria-label={`Play ${video.label}`}>
+                <img src={video.poster} alt={video.posterAlt} width="800" height="960" loading="lazy" decoding="async" />
+                <span><Play size={24} fill="currentColor" aria-hidden="true" /><span>Play video</span></span>
+              </button>
+              <template data-video-template>
+                <video controls playsinline preload="none" poster={video.poster} aria-label={video.label}>
+                  {video.sources.map(({ src, type }) => <source {src} {type} />)}
+                  {video.captions && <track kind="captions" src={video.captions} srclang={video.captionLanguage} label={video.captionLabel} />}
+                </video>
+              </template>
+              <noscript><video controls playsinline preload="none" poster={video.poster} aria-label={video.label}>{video.sources.map(({ src, type }) => <source {src} {type} />)}</video></noscript>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="portfolio-pact" aria-labelledby="portfolio-why-heading">
+        <div class="portfolio-wrap portfolio-section">
+          <header class="portfolio-pact-heading">
+            <SectionBadge number={1} centered />
+            <p class="portfolio-eyebrow">Why work with me</p>
+            <h2 id="portfolio-why-heading">The Artisan Pact</h2>
+            <p>Product design practice shaped by clarity, depth, and long-term thinking.</p>
+          </header>
+          <div class="portfolio-benefit-grid">
+            <div class="portfolio-pact-mosaic"><img src="/assets/mozaic.webp" alt="Moroccan geometric mosaic" width="1008" height="1008" loading="lazy" decoding="async" /></div>
+            {benefits.map((benefit, index) => <article class:list={['portfolio-benefit', `portfolio-benefit--${index}`]}><h3>{benefit.title}</h3><p class="portfolio-benefit-subtitle">{benefit.subtitle}</p><p class="portfolio-benefit-description">{benefit.description}</p></article>)}
+            <article class="portfolio-pact-cta">
+              <img src="/assets/bird-hd.webp" alt="" width="722" height="628" loading="lazy" decoding="async" />
+              <h3>Together we thrive</h3>
+              <a class="portfolio-button" href="#meet">{bookingLabel}<ArrowUpRight size={18} aria-hidden="true" /></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="services" class="portfolio-services" aria-labelledby="portfolio-services-heading">
+        <div class="portfolio-wrap portfolio-section portfolio-craft-grid">
+          <div class="portfolio-craft-copy">
+            <SectionBadge number={2} light />
+            <p class="portfolio-eyebrow">How I can help <span class="portfolio-arabic" lang="ar" dir="rtl">الحرفة</span></p>
+            <h2 id="portfolio-services-heading">The craft evolves.</h2>
+            <p class="portfolio-craft-intro">Every project has its own identity. I bring together the right disciplines, tools and technologies to shape it with purpose.</p>
+            <ul class="portfolio-services-list" role="list">
+              {services.map(service => <li><h3>{service.title}</h3><p>{service.description}</p></li>)}
+            </ul>
+          </div>
+          <figure class="portfolio-craft-art"><img src="/assets/knife2.webp" alt="Traditional Moroccan craft objects and digital design tools" width="2666" height="1661" loading="lazy" decoding="async" /></figure>
+        </div>
+      </section>
+
+      <section class="portfolio-process" aria-labelledby="portfolio-process-heading">
+        <div class="portfolio-wrap portfolio-section">
+          <header class="portfolio-process-heading">
+            <SectionBadge number={3} centered />
+            <p class="portfolio-eyebrow">How we work together · Three simple steps</p>
+            <h2 id="portfolio-process-heading" aria-label="The philosophy">The phil<span class="portfolio-philosophy-accent">oso<span aria-hidden="true">ُ</span></span>phy</h2>
+            <p>A focused, collaborative process from our first conversation to the finished work.</p>
+          </header>
+          <ol role="list">
+            {process.map(step => <li><span class="portfolio-step-number" lang="ar" dir="rtl">{step.numeral}</span><h3>{step.title}</h3><p class="portfolio-process-arabic" lang="ar" dir="rtl">{step.arabic}</p><p>{step.description}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      {approvedTestimonials.length > 0 && <section class="portfolio-testimonials-section" aria-labelledby="portfolio-testimonials-heading">
+        <div class="portfolio-wrap portfolio-section">
+          <header class="portfolio-section-heading"><h2 id="portfolio-testimonials-heading">What clients say.</h2></header>
+          <div class="portfolio-testimonials">
+            {approvedTestimonials.slice(0, 3).map(testimonial => <figure><blockquote>“{testimonial.quote}”</blockquote><figcaption><strong>{testimonial.name}</strong><span>{testimonial.attribution}</span></figcaption></figure>)}
+          </div>
+        </div>
+      </section>}
+
+      <div class="portfolio-ornament" aria-hidden="true"></div>
+      <section id="meet" data-portfolio-meet class="portfolio-meet" aria-labelledby="portfolio-meet-heading">
+        <div class="portfolio-wrap portfolio-section">
+          <header class="portfolio-meet-heading">
+            <p class="portfolio-eyebrow">Book a free website review</p>
+            <h2 id="portfolio-meet-heading">United,<br /><em>we thrive.</em></h2>
+            <p>A free, 15-minute conversation about your business and digital presence. We’ll discuss your website, identify practical improvements and explore whether working together makes sense.</p>
+          </header>
+          <div class="portfolio-booking-card">
+            <div class="portfolio-calendar">
+              <iframe src={embedUrl.href} title="Book a free website review with Yazid Talbi" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              <p class="portfolio-calendar-fallback"><Globe size={15} aria-hidden="true" /> Choose your local timezone in the calendar. <a href={bookingUrl}>Open calendar directly ↗</a></p>
+            </div>
+          </div>
+          <p class="portfolio-email">Prefer email? <a href={emailHref}>yxzidtalbi@gmail.com</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portfolio-footer">
+      <div class="portfolio-ornament" aria-hidden="true"></div>
+      <div class="portfolio-wrap portfolio-footer-inner">
+        <a href="#main" class="portfolio-wordmark" aria-label="Back to top"><img src="/assets/yzd6.svg" alt="Yazid" width="1606" height="574" /></a>
+        <h2>Yazid Talbi</h2>
+        <p>Crafting digital experiences<br />that resonate with human.</p>
+        <nav aria-label="Footer"><a href="https://www.linkedin.com/in/yxzid/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="/">Original portfolio ↗</a></nav>
+      </div>
+      <div class="portfolio-footer-art">
+        <picture><source media="(min-width: 900px)" srcset="/assets/footer2.webp" /><img src="/assets/studio-work/meet-yazid.webp" alt="Yazid Talbi" width="1320" height="831" loading="lazy" decoding="async" /></picture>
+      </div>
+    </footer>
+
+    <div class="portfolio-mobile-cta" data-portfolio-mobile-cta hidden>
+      <a class="portfolio-button" href="#meet">{bookingLabel}<ArrowUpRight size={19} aria-hidden="true" /></a>
+    </div>
+  </body>
+</html>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-portfolio-hero]');
+  const mobileCta = document.querySelector<HTMLElement>('[data-portfolio-mobile-cta]');
+  if (hero && mobileCta) {
+    const observer = new IntersectionObserver(([entry]) => {
+      mobileCta.hidden = entry.isIntersecting || entry.boundingClientRect.bottom > 0;
+    });
+    observer.observe(hero);
+  }
+
+  const player = document.querySelector<HTMLElement>('[data-video-player]');
+  const trigger = player?.querySelector<HTMLButtonElement>('[data-video-trigger]');
+  const template = player?.querySelector<HTMLTemplateElement>('[data-video-template]');
+  if (player && trigger && template) {
+    trigger.addEventListener('click', () => {
+      const video = template.content.querySelector('video')?.cloneNode(true) as HTMLVideoElement | undefined;
+      if (!video) return;
+      trigger.replaceWith(video);
+      video.focus({ preventScroll: true });
+      video.play().catch(() => { /* Native controls remain available for manual playback. */ });
+    }, { once: true });
+  }
+</script>

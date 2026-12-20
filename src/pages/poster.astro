@@ -1,0 +1,2278 @@
+---
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import ServiceIllustration from '../components/ServiceIllustration.astro';
+import SectionBadge from '../components/SectionBadge.astro';
+import { introductionMedia } from '../data/introduction-media';
+import { approvedTestimonials, draftTestimonials } from '../data/service-work';
+import { inquiryEndpoint } from '../data/services';
+import { defaultFeaturedProject, type PosterAudience } from '../data/poster-campaigns';
+import { allStudioWork, studioWork } from '../data/studio-work';
+
+interface Props {
+  /** Id of the project shown first. Campaign links set it in src/data/poster-campaigns.ts. */
+  featured?: string;
+  /** The link code this version is served at, recorded with each analytics event. */
+  variant?: string;
+  /** Swaps the wording for one group of prospects. Campaign links set it in src/data/poster-campaigns.ts. */
+  audience?: PosterAudience;
+}
+
+const { featured = defaultFeaturedProject, variant = 'default', audience } = Astro.props;
+// Drafts can be featured (their campaign link is only built locally), but are never listed as other work.
+const featuredWork = allStudioWork.find(({ project }) => project.id === featured);
+if (!featuredWork) throw new Error(`No project with the id "${featured}". Check src/data/poster-campaigns.ts.`);
+// Client work comes first. Afus is my own product, so it goes last unless a campaign features it.
+const selfFounded = new Set(['afus']);
+const otherWork = studioWork
+  .filter((entry) => entry !== featuredWork)
+  .sort((a, b) => Number(selfFounded.has(a.project.id)) - Number(selfFounded.has(b.project.id)));
+
+const showTestimonialSamples = approvedTestimonials.length === 0;
+// Sample quotes are a local design aid and must never reach prospects.
+const showTestimonials = !showTestimonialSamples || import.meta.env.DEV;
+const testimonials = (showTestimonialSamples ? draftTestimonials : approvedTestimonials).slice(0, 3);
+
+// One per service card, in the same order, so each problem sits above the service that answers it.
+const defaultProblems = [
+  'We don’t have a website we’re proud to share.',
+  'Our website looks older than our business.',
+  'People visit, but few of them get in touch.',
+];
+
+const defaultServiceCards = [
+  {
+    title: 'Design & Development',
+    description: 'A new website or app, designed around what your customers need, then built and launched.',
+    illustration: 'design',
+    features: ['Websites and landing pages', 'Mobile and web apps', 'Built and launched, not just designed'],
+  },
+  {
+    title: 'Redesign',
+    description: 'Your current website or app, made clearer, easier to use and easier to trust.',
+    illustration: 'redesign',
+    features: ['Clearer pages and navigation', 'A simpler path to enquire, book or buy', 'Designs ready to build'],
+  },
+  {
+    title: 'UX Audit',
+    description: 'A review of where people get stuck, with a clear plan for what to fix first.',
+    illustration: 'audit',
+    features: ['Website or app review', 'Key customer journeys', 'Prioritised list of fixes'],
+  },
+] as const;
+
+const defaultCopy = {
+  heroHeading: 'Make it easier for <em>customers to choose you.</em>',
+  heroDescription: 'I design and redesign websites, mobile apps and digital products to improve customer trust, usability and conversion.',
+  problems: defaultProblems,
+  serviceCards: defaultServiceCards as readonly { title: string; description: string; illustration: 'design' | 'redesign' | 'audit'; features: readonly string[] }[],
+  // About section. Only facts that are true of me: keep it that way when editing.
+  aboutRole: 'Independent designer in Tetouan, Morocco.',
+  aboutIntro: 'I’ve been designing websites and apps for over 8 years, and I still can’t visit a website without noticing where it makes people work too hard. That’s often how my projects start. I also built my own marketplace, Afus, so I know how much it matters when it’s your name on it.',
+  aboutDetails: 'You’d work with me directly, start to finish. I built websites before I designed them, so your developers get something they can build, not just pictures. We can talk in English, French or Arabic.',
+  reviewSubject: 'your website or app',
+};
+
+// Wording for each campaign audience. Anything left out keeps the default above.
+const audienceCopy: Record<PosterAudience, Partial<typeof defaultCopy>> = {
+  // Established US commercial and industrial businesses whose websites make it hard
+  // to understand their services or to request a quote.
+  industrial: {
+    heroDescription: 'I design and redesign websites so customers quickly understand what you offer and can request a quote without having to call first.',
+    problems: [
+      'We’ve outgrown our website.',
+      'Our website makes us look smaller than we are.',
+      'We get visitors, but very few quote requests.',
+    ],
+    serviceCards: [
+      {
+        title: 'Design & Development',
+        description: 'A new website, designed and built around how your buyers compare suppliers and ask for a quote.',
+        illustration: 'design',
+        features: ['Service and product pages', 'Quote and contact forms', 'Built, launched and easy for your team to update'],
+      },
+      {
+        title: 'Redesign',
+        description: 'Your current website, made clearer, easier to find your way around and easier to trust.',
+        illustration: 'redesign',
+        features: ['Clearer service pages and navigation', 'A simpler way to request a quote', 'Designs ready to build'],
+      },
+      {
+        title: 'UX Audit',
+        description: 'A review of where buyers get stuck, with a clear plan for what to fix first.',
+        illustration: 'audit',
+        features: ['Website review', 'The path to a quote request', 'Prioritised list of fixes'],
+      },
+    ],
+    aboutIntro: 'I’ve been designing websites for over 8 years, and I still can’t visit one without noticing where it makes people work too hard. On established businesses, it’s usually the same story: the expertise is real, but customers have to dig to understand what you offer, then pick up the phone to ask for a quote.',
+    aboutDetails: 'You’d work with me directly, start to finish. I built websites before I designed them, so your developers get something they can build, not just pictures. I’m a few hours ahead of New York, so we can talk in your morning, and the rest happens by email or short video.',
+    reviewSubject: 'your website',
+  },
+};
+const copy = { ...defaultCopy, ...(audience ? audienceCopy[audience] : {}) };
+
+const video = introductionMedia.sources.length ? introductionMedia : {
+  ...introductionMedia,
+  sources: [{ src: '/media/introduction/introduction-draft.mp4', type: 'video/mp4' }],
+  label: 'Portfolio introduction preview',
+};
+// The video plays as soon as it opens, so the light hero copy is enough as its cover.
+const videoPoster = '/media/poster/hero.webp';
+
+// One short line each, with the sector and type of work, which this page doesn't list separately.
+const projectDescriptions: Record<string, string> = {
+  vf: 'Redesign of a sports travel booking platform.',
+  casablanca: 'Hotel website, from venue tour to booking.',
+  afus: 'My own marketplace for Moroccan artisans.',
+  allied: 'Website for a home textiles company.',
+  tpg: 'Transforming an outdated generator installation website into a credible, conversion-focused digital storefront built to generate more qualified customer inquiries.',
+};
+
+// Every number here comes from the project's own case study. Keep the two in step.
+const statContext: Record<string, string> = {
+  vf: 'After the new booking experience and design system',
+  afus: 'In the first hours after adding a clear introduction to the marketplace',
+};
+
+// Lighter copies in public/media/poster, sized for how this page shows each image.
+// An image you replace under public/media/selected-work is used as it is.
+const lighter: Record<string, { feature?: string; card?: string }> = {
+  '/projects/vf/1.webp': { feature: '/media/poster/vf-feature.webp', card: '/media/poster/vf-card.webp' },
+  '/assets/studio-work/casablanca.webp': { feature: '/media/poster/casablanca-feature.webp', card: '/media/poster/casablanca-card.webp' },
+  '/projects/afus/2.webp': { feature: '/media/poster/afus-feature.webp', card: '/media/poster/afus-card.webp' },
+  '/projects/allied/1.webp': { feature: '/media/poster/allied-feature.webp', card: '/media/poster/allied-card.webp' },
+  '/projects/artisan/vf/Image%20placeholder%20Original%20website.webp': { feature: '/media/poster/vf-old.webp' },
+  '/projects/artisan/vf/ticket%20selection%20experience/before.webp': { feature: '/media/poster/vf-ticket-old.webp' },
+  '/projects/artisan/vf/ticket%20selection%20experience/after.webp': { feature: '/media/poster/vf-ticket-new.webp' },
+};
+const sized = (src: string, use: 'feature' | 'card') => lighter[src]?.[use] ?? src;
+
+// A project without a case study links to its live site instead, opened in a new tab.
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const linkTarget = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+
+// One line of evidence on each smaller card, always led by a figure: a result where there is one,
+// otherwise a concrete fact about what was made (both come from the project's own case study).
+const cardEvidence: Record<string, { lead: string; detail: string }> = {
+  vf: { lead: '−30% support tickets', detail: statContext.vf },
+  casablanca: { lead: '3 steps to a table', detail: 'Guests explore the venue, choose a time and reserve' },
+  afus: { lead: '+60% registrations', detail: statContext.afus },
+  allied: { lead: '2 pages of proof', detail: 'Sustainability and certifications, each easy to scan and check' },
+};
+
+const logos = [
+  { name: 'VisitFootball', asset: 'visitfootball', width: 291, height: 88 },
+  { name: 'Allied Home', asset: 'allied-home', width: 232, height: 66 },
+  { name: 'Le Casablanca Hotel', asset: 'le-casablanca-hotel', width: 415, height: 91 },
+];
+
+// Shown in the hero. Change the numbers and the date together whenever a project starts or ends.
+const projectSlots = { booked: 2, total: 4, updated: 'December 2026' };
+const openSlots = projectSlots.total - projectSlots.booked;
+
+// Call length shown in the copy.
+const callMinutes = 15;
+// TODO: point this at the 15-minute Calendly event once it is live.
+const bookingUrl = 'https://calendly.com/yxzidtalbi/30min';
+const pageTitle = 'Yazid Talbi — Independent digital designer';
+const pageDescription = 'Portfolio of Yazid Talbi, an independent designer of websites and digital products.';
+const pageUrl = new URL('/poster/', Astro.site ?? Astro.url).href;
+const socialImage = new URL('/og-yazid-talbi.jpg', Astro.site ?? Astro.url).href;
+const embedUrl = new URL(bookingUrl);
+embedUrl.searchParams.set('embed_domain', Astro.site?.hostname ?? Astro.url.hostname);
+embedUrl.searchParams.set('embed_type', 'Inline');
+embedUrl.searchParams.set('hide_event_type_details', '1');
+embedUrl.searchParams.set('background_color', 'ffffff');
+embedUrl.searchParams.set('text_color', '211a16');
+embedUrl.searchParams.set('primary_color', '861f19');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={pageUrl} />
+    {/* Reached from emails only, so it stays out of search results. It is also left out of the sitemap. */}
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {/* Links in Loom emails end in ?ref=loom. Those people already have a video review, so the
+        page hides the offers of one (see the [data-ref="loom"] rules below). This runs before the
+        page is shown, so nothing flickers. */}
+    <script is:inline>
+      if (new URLSearchParams(location.search).get('ref') === 'loom') document.documentElement.dataset.ref = 'loom';
+    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=EB+Garamond:ital,wght@0,400..700;1,400&family=Instrument+Sans:wght@400..700&display=swap" />
+  </head>
+  <body data-variant={variant}>
+    <main class="page">
+      <header class="page-details">
+        <p>Yazid<br />Talbi</p>
+        <p>Tetouan<br />Morocco</p>
+        <p>8+ years<br />of experience</p>
+        <p>Independent<br />digital designer</p>
+      </header>
+
+      <div class="poster-hero">
+        <h1 class="wordmark">
+          <img src="/assets/yzd6.svg" alt="Yazid Talbi" width="1606" height="574" />
+        </h1>
+
+        <div class="video-stage" data-poster-video>
+          <button
+            class="video-preview"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="poster-video-dialog"
+          >
+            <img src={videoPoster} alt="" width="760" height="570" fetchpriority="high" />
+            <span class="video-play"><span class="video-play-icon" aria-hidden="true"><Play size={22} fill="currentColor" /></span>Watch my intro</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="hero-intro" data-track-area="Hero" aria-labelledby="hero-intro-heading">
+        <h2 id="hero-intro-heading" set:html={copy.heroHeading} />
+        <p class="hero-description">{copy.heroDescription}</p>
+        <div class="book-cta">
+          <a class="book-button" href="#book"><span data-hero-cta>Get a free design review</span> <ArrowRight size={18} aria-hidden="true" /></a>
+          <a class="book-alternative" href="#video-review" data-hero-video-link>or get it by video, without a call</a>
+          {/* For Loom visitors the button offers to go through their review together. */}
+          <script is:inline>
+            if (document.documentElement.dataset.ref === 'loom') {
+              document.querySelector('[data-hero-cta]').textContent = 'Talk through my review';
+            }
+          </script>
+        </div>
+        <div class="hero-details">
+          <div class="hero-slots">
+            <p>
+              <span class="slot-bars" aria-hidden="true">
+                {Array.from({ length: projectSlots.total }, (_, slot) => <span class:list={{ booked: slot < projectSlots.booked }}></span>)}
+              </span>
+              {openSlots > 0 ? `${openSlots} project ${openSlots === 1 ? 'slot' : 'slots'} open` : 'Fully booked for now'}
+            </p>
+            <p class="slots-updated">Updated {projectSlots.updated}</p>
+          </div>
+          <a href="#work">Explore selected work <ArrowDown size={15} aria-hidden="true" /></a>
+        </div>
+      </section>
+
+      <section class="client-logos" aria-labelledby="client-logos-heading">
+        <h2 id="client-logos-heading">Selected clients</h2>
+        <ul class="logo-row" role="list">
+          {logos.map(({ name, asset, width, height }) => (
+            <li><img src={`/assets/service-clients/${asset}.webp`} alt={name} {width} {height} /></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="selected-work" id="work" data-track-area="Work" aria-labelledby="selected-work-heading">
+        <SectionBadge number={1} centered />
+        <h2 id="selected-work-heading">Selected <em>work</em></h2>
+        {[featuredWork].map(({ project, preview, video: footage, before, beforeFullPage, beforeAfter, results, proof, metric, improvements, comparisons, live }) => (
+          <article class="work-project" aria-labelledby={`work-${project.id}`}>
+            <header class="work-project-heading">
+              <h3 id={`work-${project.id}`}>{project.title}</h3>
+            </header>
+            <div class="work-project-summary">
+              <p>{projectDescriptions[project.id] ?? project.summary}</p>
+              {isExternal(project.href)
+                ? (
+                  <a class="work-project-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`See the ${project.title} website live`}>
+                    See it live <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )
+                : (
+                  <a class="work-project-link" href={project.href} aria-label={`View ${project.title} case study`}>
+                    View case study <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+            </div>
+
+            <figure class:list={['work-original', { 'work-original-full': beforeFullPage }]}>
+              <div class="work-original-frame">
+                {beforeFullPage
+                  ? <img src={beforeFullPage.src} alt={beforeFullPage.caption} loading="lazy" decoding="async" />
+                  : before
+                  ? <img src={sized(before.src, 'feature')} alt={before.caption} loading="lazy" decoding="async" />
+                  : (
+                    <span class="work-placeholder" role="img" aria-label="Original preview unavailable">
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </span>
+                  )}
+              </div>
+              <figcaption class="work-tag">Before</figcaption>
+              {/* The public record of the old site sits right under it. */}
+              {proof && (
+                <a class="service-card-link work-proof" href={proof.href} target="_blank" rel="noopener noreferrer">
+                  {proof.label} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              )}
+            </figure>
+
+            {!metric.scope && (
+              <div class="work-project-stat">
+                <dl>
+                  <dt>{metric.label}</dt>
+                  <dd>{metric.value}</dd>
+                </dl>
+                {statContext[project.id] && <p class="work-stat-context">{statContext[project.id]}</p>}
+              </div>
+            )}
+
+            <a class="work-redesign" href={project.href} {...linkTarget(project.href)} aria-label={isExternal(project.href) ? `See the ${project.title} website live` : `View ${project.title} case study`}>
+              {footage
+                ? (
+                  /* Silent footage of the new site, playing on a loop like a moving screenshot. */
+                  <video autoplay muted loop playsinline preload="metadata" poster={preview.src} aria-label={preview.caption}>
+                    {footage.sources.map(({ src, type }) => <source {src} {type} />)}
+                  </video>
+                )
+                : <img src={sized(preview.src, 'feature')} alt={preview.caption} loading="lazy" decoding="async" />}
+              <span class="work-tag" aria-hidden="true">After</span>
+            </a>
+
+            <div class:list={['work-changes', { 'work-changes-wide': !comparisons }]}>
+              <div class="work-changes-copy">
+                {results && (!results.sample || import.meta.env.DEV)
+                  ? (
+                    <>
+                      <h4 class="visually-hidden">Results</h4>
+                      <div class="work-results">
+                      {results.impact && (
+                        <div class="work-problem">
+                          <h5>{results.impact.heading}</h5>
+                          <p>{results.impact.text}</p>
+                        </div>
+                      )}
+                      <dl class="work-figures">
+                        {results.figures.map(({ value, label }) => (
+                          <div>
+                            <dd>{value}</dd>
+                            <dt>{label}</dt>
+                          </div>
+                        ))}
+                      </dl>
+                      </div>
+                    </>
+                  )
+                  : beforeAfter
+                  ? (
+                    <>
+                      <h4>Before and after</h4>
+                      <dl class="work-figures">
+                        {beforeAfter.map(({ label, before: was, after: now }) => (
+                          <div>
+                            <dd><span class="work-figure-was" aria-label={`Before: ${was}`}>{was}</span><ArrowRight size={18} aria-hidden="true" /><span aria-label={`After: ${now}`}>{now}</span></dd>
+                            <dt>{label}</dt>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  )
+                  : (
+                    <>
+                      <h4>{before ? 'What I changed' : 'What I designed'}</h4>
+                      <ul class="check-list" role="list">
+                        {improvements.map((item) => <li><Check size={16} aria-hidden="true" />{item}</li>)}
+                      </ul>
+                    </>
+                  )}
+                {live && (
+                  <a class="service-card-link" href={live.href} target="_blank" rel="noopener noreferrer">
+                    {live.label} <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+              {comparisons?.map(({ title, before: old, after }) => (
+                <figure class="work-comparison">
+                  <div class="work-comparison-old">
+                    <img src={sized(old.src, 'feature')} alt={old.caption} loading="lazy" decoding="async" />
+                    <span class="work-tag" aria-hidden="true">Before</span>
+                  </div>
+                  <div>
+                    <img src={sized(after.src, 'feature')} alt={after.caption} loading="lazy" decoding="async" />
+                    <span class="work-tag" aria-hidden="true">After</span>
+                  </div>
+                  <figcaption>{title}, before and after the redesign</figcaption>
+                </figure>
+              ))}
+            </div>
+          </article>
+        ))}
+
+        <div class="work-more-carousel" data-work-carousel>
+        <ul class="work-more" id="work-more" role="list" aria-label="More projects">
+          {otherWork.map(({ project, preview, live }) => (
+            <li class="work-card">
+              <img src={sized(preview.src, 'card')} alt={preview.caption} loading="lazy" decoding="async" />
+              <h3>{project.title}</h3>
+              <p>{projectDescriptions[project.id] ?? project.summary}</p>
+              {cardEvidence[project.id] && (
+                <div class="work-evidence">
+                  <strong>{cardEvidence[project.id].lead}</strong>
+                  <span>{cardEvidence[project.id].detail}</span>
+                </div>
+              )}
+              <div class="work-card-links">
+                {isExternal(project.href)
+                  ? (
+                    <a class="service-card-link" href={project.href} {...linkTarget(project.href)} aria-label={`See the ${project.title} website live`}>
+                      See it live <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )
+                  : (
+                    <a class="service-card-link" href={project.href} aria-label={`View ${project.title} case study`}>
+                      View case study <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
+                {live && (
+                  <a class="service-card-link" href={live.href} target="_blank" rel="noopener noreferrer" aria-label={`See ${project.title} live`}>
+                    See it live <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        {/* Only shown when there are more projects than fit on one row. */}
+        <div class="work-more-steps" hidden>
+          <button type="button" data-step="-1" aria-label="Previous projects" aria-controls="work-more"><ChevronLeft size={22} strokeWidth={1.75} aria-hidden="true" /></button>
+          <button type="button" data-step="1" aria-label="Next projects" aria-controls="work-more"><ChevronRight size={22} strokeWidth={1.75} aria-hidden="true" /></button>
+        </div>
+        </div>
+      </section>
+
+      <section class="work-cta" data-track-area="After work" aria-labelledby="work-cta-heading">
+        <h2 id="work-cta-heading">I’d love to take a look <em>at what you’re building.</em></h2>
+        <div class="book-cta">
+          <a class="book-button" href="#book"><span data-review-cta>Get a free design review</span> <ArrowRight size={18} aria-hidden="true" /></a>
+        </div>
+      </section>
+
+      <hr class="section-rule" />
+
+      <section class="services" data-track-area="Services" aria-labelledby="services-heading">
+        <header class="services-heading">
+          <SectionBadge number={2} centered />
+          <h2 id="services-heading">How I can <em>help you</em></h2>
+          <p class="services-description">Design and build a digital presence that looks professional, works better, and brings real results.</p>
+        </header>
+
+        <div class="service-problems">
+          <ul role="list" aria-label="Common problems">
+            {copy.problems.map((problem) => <li>“{problem}”</li>)}
+          </ul>
+        </div>
+
+        <div class="service-cards">
+          {copy.serviceCards.map(({ title, description, illustration, features }) => (
+            <article class="service-card">
+              <ServiceIllustration name={illustration} />
+              <div class="service-card-copy">
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <ul class="check-list" role="list">
+                  {features.map((feature) => <li><Check size={18} strokeWidth={2.5} aria-hidden="true" />{feature}</li>)}
+                </ul>
+                <a class="service-card-link service-card-review" href="#book" aria-label={`Get a free design review: ${title}`}>
+                  Get a free design review <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <hr class="section-rule" />
+
+      <section class="about" id="about" aria-labelledby="about-heading">
+        <header class="services-heading">
+          <SectionBadge number={3} centered />
+          <p class="services-arabic" lang="ar" dir="rtl">من أنا</p>
+        </header>
+
+        <div class="about-body">
+          <img class="about-portrait" src="/media/about/portrait.webp" alt="Yazid Talbi walking along a seaside promenade" width="754" height="1010" loading="lazy" decoding="async" />
+          <div class="about-inset">
+            <img src="/media/about/working.webp" alt="Yazid writing notes at his desk, beside a screen showing an interface design" width="900" height="978" loading="lazy" decoding="async" />
+          </div>
+          <div class="about-copy about-intro">
+            <h2 id="about-heading">Hi, I’m <em>Yazid.</em></h2>
+            <p class="about-role">{copy.aboutRole}</p>
+            <p>{copy.aboutIntro}</p>
+          </div>
+          <div class="about-copy about-details">
+            <p>{copy.aboutDetails}</p>
+            <ul class="about-links" role="list">
+              <li><a href="/" target="_blank" rel="noopener"><span>My full portfolio</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
+              <li><a href="https://www.linkedin.com/in/yxzid/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><ArrowUpRight size={16} aria-hidden="true" /></a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {showTestimonials && (
+      <section class="testimonials" id="testimonials" aria-labelledby="testimonials-heading">
+        <div class="calligraphy-band" data-band="-1" aria-hidden="true"><div></div></div>
+        <div class="testimonials-inner">
+          <header class="testimonials-heading">
+            <SectionBadge number={4} centered />
+            <h2 id="testimonials-heading">Testimonials</h2>
+            {showTestimonialSamples && <p>Preview with sample quotes</p>}
+          </header>
+
+          <testimonial-carousel class="testimonial-carousel">
+            {testimonials.length > 1 && (
+              <button class="testimonial-step" type="button" data-step="-1" aria-label="Previous testimonial" aria-controls="poster-testimonials" hidden><ChevronLeft size={32} strokeWidth={1.5} aria-hidden="true" /></button>
+            )}
+            <div class="testimonial-slides" id="poster-testimonials" data-slides>
+              {testimonials.map(({ quote, name, attribution }) => (
+                <figure>
+                  <blockquote>“{quote}”</blockquote>
+                  <figcaption><strong>{name}</strong><span>{attribution}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+            {testimonials.length > 1 && (
+              <button class="testimonial-step" type="button" data-step="1" aria-label="Next testimonial" aria-controls="poster-testimonials" hidden><ChevronRight size={32} strokeWidth={1.5} aria-hidden="true" /></button>
+            )}
+            <p class="testimonial-status" role="status"></p>
+          </testimonial-carousel>
+
+          <div class="testimonials-signature">
+            <img src="/assets/yzd6.svg" alt="Yazid Talbi" width="1606" height="574" loading="lazy" />
+            <p>Independent design studio</p>
+          </div>
+        </div>
+        <div class="calligraphy-band" data-band="1" aria-hidden="true"><div></div></div>
+      </section>
+      )}
+
+      <section class="booking" id="book" aria-labelledby="booking-heading">
+        <header class="booking-heading">
+          <SectionBadge number={showTestimonials ? 5 : 4} centered />
+          <p class="booking-arabic" lang="ar" dir="rtl">موعد لمراجعة تصميمك</p>
+          <h2 id="booking-heading" data-booking-title>Book a free <em>design review</em></h2>
+          <p class="booking-description" data-booking-description>A {callMinutes}-minute call to review {copy.reviewSubject}, identify quick wins, and discuss how to improve it.</p>
+          <script is:inline define:vars={{ callMinutes }}>
+            if (document.documentElement.dataset.ref === 'loom') {
+              document.querySelector('[data-booking-title]').innerHTML = 'Talk through <em>your review</em>';
+              document.querySelector('[data-booking-description]').textContent =
+                `A ${callMinutes}-minute call to go through the video I sent you, answer your questions, and agree on what to fix first.`;
+            }
+          </script>
+        </header>
+
+        <div class="booking-card">
+          <iframe
+            src={embedUrl.href}
+            title="Select a date and time for a free design review with Yazid Talbi"
+            loading="lazy"
+            allow="clipboard-write"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+
+          <div class="booking-meeting">
+            <img class="booking-avatar" src="/avatar-small.webp" alt="Yazid Talbi" width="240" height="240" loading="lazy" decoding="async" />
+            <h3>{callMinutes} minutes, <em>with me</em></h3>
+            <ul class="check-list" role="list">
+              <li><Check size={18} strokeWidth={2.5} aria-hidden="true" />What works in {copy.reviewSubject}, and what doesn’t</li>
+              <li><Check size={18} strokeWidth={2.5} aria-hidden="true" />Quick wins you can act on</li>
+              <li><Check size={18} strokeWidth={2.5} aria-hidden="true" />How to improve it from there</li>
+            </ul>
+          </div>
+
+          <img class="booking-pigeon" src="/renaissance_pigeon_layers/reassembled_preview.png" alt="" width="574" height="628" loading="lazy" decoding="async" />
+        </div>
+
+        <p class="booking-direct"><a href={bookingUrl}>Open Calendly directly</a></p>
+
+        <section class="review-card" id="video-review" aria-labelledby="video-review-heading">
+          <div class="review-copy">
+            <h3 id="video-review-heading">No time for a call? <em>Get a video review</em></h3>
+            <p>Send me a link to your website or app. If it’s a good fit, I’ll record a short personal video with my feedback and email it to you, for free.</p>
+          </div>
+          <div>
+            <form class="review-form" id="video-review-form" action={inquiryEndpoint} method="POST" aria-labelledby="video-review-heading">
+              <input type="hidden" name="source" value={`Free video review request from ${Astro.url.pathname}`} />
+              <input class="review-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <label>Website or app link <input type="text" name="website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourwebsite.com" maxlength="300" required /></label>
+              <label>Your email <input type="email" name="email" autocomplete="email" placeholder="you@company.com" maxlength="254" required /></label>
+              <button class="book-button" type="submit"><span>Request my video review</span> <ArrowRight size={18} aria-hidden="true" /></button>
+              <p class="review-error" id="video-review-error" role="alert"></p>
+            </form>
+            <div class="review-success" id="video-review-success" hidden>
+              <h4 tabindex="-1">Thanks, I got your link.</h4>
+              <p>I’ll take a look and reply to you by email.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="poster-footer" data-track-area="Footer">
+      <p>Yazid Talbi</p>
+      <ul role="list">
+        <li><a href="https://www.linkedin.com/in/yxzid/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="mailto:yxzidtalbi@gmail.com">Email</a></li>
+        <li><a href="/">Main portfolio</a></li>
+      </ul>
+    </footer>
+
+    <div class="book-bar" data-book-bar data-track-area="Floating bar">
+      <a class="book-button" href="#book"><span data-review-cta>Get a free design review</span> <ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+    {/* The same swap as in the hero, for the other main buttons. */}
+    <script is:inline>
+      if (document.documentElement.dataset.ref === 'loom') {
+        document.querySelectorAll('[data-review-cta]').forEach((label) => { label.textContent = 'Talk through my review'; });
+      }
+    </script>
+
+    <dialog class="video-dialog" id="poster-video-dialog" aria-label={video.label}>
+      <form method="dialog">
+        <button class="video-close" type="submit" aria-label="Close video"><X size={24} aria-hidden="true" /></button>
+      </form>
+      <video controls playsinline preload="none" poster={videoPoster} aria-label={video.label}>
+        {video.sources.map(({ src, type }) => <source {src} {type} />)}
+        {video.captions && (
+          <track kind="captions" src={video.captions} srclang={video.captionLanguage} label={video.captionLabel} />
+        )}
+      </video>
+    </dialog>
+  </body>
+</html>
+
+<script>
+  import '../scripts/testimonial-carousel';
+  import '../scripts/poster-analytics';
+  import { connectInquiryForm } from '../scripts/inquiry-form';
+
+  // Arrows for the row of other projects: each press moves by one card.
+  const workCarousel = document.querySelector<HTMLElement>('[data-work-carousel]');
+  const workTrack = workCarousel?.querySelector<HTMLElement>('.work-more');
+  const workSteps = workCarousel?.querySelector<HTMLElement>('.work-more-steps');
+  if (workTrack && workSteps) {
+    const [prev, next] = workSteps.querySelectorAll('button');
+    const update = () => {
+      const max = workTrack.scrollWidth - workTrack.clientWidth;
+      workSteps.hidden = max <= 1;
+      prev.disabled = workTrack.scrollLeft <= 1;
+      next.disabled = workTrack.scrollLeft >= max - 1;
+    };
+    workSteps.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-step]');
+      const card = workTrack.querySelector<HTMLElement>('.work-card');
+      if (!button || !card) return;
+      const gap = parseFloat(getComputedStyle(workTrack).columnGap) || 0;
+      workTrack.scrollBy({ left: Number(button.dataset.step) * (card.offsetWidth + gap) });
+    });
+    workTrack.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(workTrack);
+    update();
+  }
+
+  connectInquiryForm('video-review', 'Your request didn’t send. Please try again, or email me at yxzidtalbi@gmail.com.');
+
+  const stage = document.querySelector<HTMLElement>('[data-poster-video]');
+  const preview = stage?.querySelector<HTMLButtonElement>('.video-preview');
+  const dialog = document.querySelector<HTMLDialogElement>('#poster-video-dialog');
+  const player = dialog?.querySelector('video');
+
+  if (preview && dialog && player) {
+    preview.addEventListener('click', () => {
+      dialog.showModal();
+      player.play().catch(() => {
+        // The native controls remain available if the browser blocks playback.
+      });
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      player.pause();
+      preview.focus({ preventScroll: true });
+    });
+  }
+
+  // Calendly is slow to start, so fetch it once the page has loaded instead of when it scrolls into view.
+  const calendar = document.querySelector<HTMLIFrameElement>('.booking iframe');
+  const loadCalendar = () => calendar?.setAttribute('loading', 'eager');
+  if (document.readyState === 'complete') loadCalendar();
+  else window.addEventListener('load', loadCalendar, { once: true });
+
+  // Keep booking one tap away, except where a booking button or the calendar is already on screen.
+  const bar = document.querySelector<HTMLElement>('[data-book-bar]');
+  const ctas = [...document.querySelectorAll<HTMLElement>('.book-cta .book-button')];
+  const booking = document.querySelector<HTMLElement>('#book');
+
+  if (bar && booking) {
+    const updateBar = () => {
+      const ctaOnScreen = ctas.some((cta) => {
+        const { top, bottom } = cta.getBoundingClientRect();
+        return top >= 0 && bottom <= window.innerHeight;
+      });
+      const atBooking = booking.getBoundingClientRect().top < window.innerHeight;
+      bar.toggleAttribute('data-visible', !ctaOnScreen && !atBooking);
+    };
+
+    updateBar();
+    window.addEventListener('scroll', updateBar, { passive: true });
+    window.addEventListener('resize', updateBar);
+  }
+
+  // Slide the calligraphy bands in opposite directions as they cross the screen, as on the home page.
+  const bands = document.querySelectorAll<HTMLElement>('[data-band]');
+
+  if (bands.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const slideBands = () => {
+      for (const band of bands) {
+        const { top, height } = band.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (window.innerHeight - top) / (window.innerHeight + height)));
+        band.style.setProperty('--band-x', `${progress * 400 * Number(band.dataset.band)}px`);
+      }
+    };
+
+    slideBands();
+    window.addEventListener('scroll', slideBands, { passive: true });
+    window.addEventListener('resize', slideBands);
+  }
+
+  if (stage) {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const viewportHeight = window.innerHeight;
+      const top = stage.getBoundingClientRect().top;
+      const start = Math.min(top + window.scrollY, viewportHeight * 0.9);
+      const distance = Math.min(viewportHeight * 0.45, Math.max(viewportHeight * 0.12, start - viewportHeight * 0.1));
+      const progress = Math.min(1, Math.max(0, (start - top) / distance));
+      stage.style.setProperty('--video-progress', String(progress));
+    };
+
+    const scheduleUpdate = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+  }
+</script>
+
+<style>
+  /* Loom visitors already have a video review: no second offer of one, and no review link on every service card. */
+  :global([data-ref="loom"]) :is([data-hero-video-link], .review-card, .service-card-review) { display: none; }
+
+  body {
+    --poster-serif: 'EB Garamond', Georgia, serif;
+    --poster-sans: 'Instrument Sans', system-ui, sans-serif;
+    --poster-muted: #1a1a1ab3;
+    margin: 0;
+    background: #fff;
+    font-family: var(--poster-serif);
+  }
+
+  body:has(.video-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .page {
+    --page-gutter: clamp(1rem, 5vw, 6rem);
+    --page-bottom: clamp(2rem, 6vw, 7rem);
+    --feature-width: min(100%, 80vw);
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding: clamp(0.75rem, 2vw, 2rem) var(--page-gutter) var(--page-bottom);
+    position: relative;
+    isolation: isolate;
+  }
+  /* The first screen: warm cream light with a fine paper grain, fading into the white page below. */
+  .page::before,
+  .page::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 115svh;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .page::before {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 38%, #fffdf8 0%, #fffdf800 70%),
+      radial-gradient(ellipse 60% 50% at 8% 0%, #f1e3c8 0%, #f1e3c800 70%),
+      radial-gradient(ellipse 55% 45% at 95% 10%, #f3dfd2 0%, #f3dfd200 70%),
+      linear-gradient(#f8f1e4, #fbf7ef 60%, #fff);
+  }
+  .page::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .42;
+    mix-blend-mode: multiply;
+  }
+
+  .page-details {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: clamp(1.5rem, 5svh, 3.75rem);
+    font: 500 clamp(0.625rem, 1.2vw, 0.9375rem) / 1.15 var(--poster-serif);
+  }
+
+  .page-details p {
+    margin: 0;
+  }
+
+  .page-details p:last-child {
+    text-align: right;
+  }
+
+  .poster-hero {
+    /* Sized from the window height too, so the headline and booking button stay on the first screen. */
+    --wordmark-width: min(94cqw, 112svh);
+    --video-start-width: clamp(10rem, 33svh, min(24rem, 88cqw));
+    --video-start-ratio: calc(5 / 6);
+    --video-end-ratio: calc(41 / 21);
+    --wordmark-half-height: calc(var(--wordmark-width) * 574 / 3212);
+    --video-start-half-height: calc(var(--video-start-width) * 3 / 5);
+    container-type: inline-size;
+  }
+
+  .wordmark {
+    width: var(--wordmark-width);
+    margin: 0 auto;
+    padding-block-start: max(0px, var(--video-start-half-height) - var(--wordmark-half-height));
+  }
+
+  .wordmark img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .video-stage {
+    --video-travel: calc(var(--wordmark-half-height) + var(--video-start-half-height));
+    display: grid;
+    width: var(--feature-width);
+    margin-inline: auto;
+  }
+
+  .video-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: calc(var(--video-start-width) + (100% - var(--video-start-width)) * var(--video-progress, 0));
+    margin-block-start: calc(-1 * var(--video-travel) * (1 - var(--video-progress, 0)));
+    margin-inline: auto;
+    aspect-ratio: calc(var(--video-start-ratio) + (var(--video-end-ratio) - var(--video-start-ratio)) * var(--video-progress, 0));
+    align-self: start;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: #191919;
+    cursor: pointer;
+  }
+
+  .video-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-close {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: #151515e6;
+    color: #fff;
+  }
+
+  /* Darkens the bottom of the portrait so the white label stays readable on the pale robe. */
+  .video-preview::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 0;
+    background: linear-gradient(transparent, #0009);
+  }
+
+  .video-play {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    align-self: end;
+    gap: .5rem;
+    margin-block-end: .85rem;
+    color: #fff;
+    font: 500 .8rem / 1.2 var(--poster-sans);
+    white-space: nowrap;
+  }
+
+  .video-play-icon {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    transition: transform .2s ease;
+  }
+
+  .video-preview:hover .video-play-icon { transform: scale(1.06); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .video-play-icon { transition: none; }
+  }
+
+  .video-preview:focus-visible,
+  .video-close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .video-dialog {
+    width: min(calc(100vw - 2rem), 34rem, 74dvh);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: #151515;
+  }
+
+  .video-preview,
+  .video-close,
+  .video-dialog { border-radius: 0; }
+
+  .video-dialog::backdrop {
+    background: #000c;
+  }
+
+  .video-dialog video {
+    display: block;
+    width: 100%;
+    max-height: calc(100dvh - 2rem);
+    aspect-ratio: 5 / 6;
+    object-fit: contain;
+  }
+
+  .video-close {
+    position: absolute;
+    z-index: 1;
+    inset: 0.75rem 0.75rem auto auto;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    cursor: pointer;
+  }
+
+  @media (max-width: 40rem) {
+    .page { --feature-width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wordmark { padding-block-start: 0; }
+
+    .video-preview { --video-progress: 1; }
+  }
+
+  .hero-intro {
+    display: grid;
+    justify-items: center;
+    gap: clamp(.5rem, 1.4svh, .875rem);
+    margin: clamp(1.25rem, 4svh, 3rem) auto 0;
+    text-align: center;
+  }
+
+  .hero-intro h2 {
+    max-width: 24ch;
+    margin: 0;
+    font-size: clamp(2.1rem, min(5.6vw, 8.5svh), 5.25rem);
+    font-weight: 400;
+    letter-spacing: -.05em;
+    line-height: .92;
+    text-wrap: balance;
+  }
+
+  :is(.hero-intro, .booking-heading) h2 em { display: block; }
+
+  .hero-intro p {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--poster-muted);
+    font: 400 clamp(.95rem, 1.25vw, 1.15rem) / 1.4 var(--poster-sans);
+    text-wrap: balance;
+  }
+
+  .book-cta {
+    display: grid;
+    justify-items: center;
+    gap: .6rem;
+    text-align: center;
+  }
+
+  /* Clears the tail of the "y" in the headline. */
+  .hero-intro .hero-description { margin-top: clamp(.3rem, .8vw, .75rem); }
+
+  .hero-intro .book-cta { margin-top: .25rem; }
+
+  .hero-details {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    width: 100%;
+    margin-top: 1rem;
+    font: 400 .875rem / 1.2 var(--poster-sans);
+  }
+
+  .hero-slots { display: grid; justify-items: center; gap: .4rem; }
+
+  .hero-intro .hero-slots p {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: #1a1a1a;
+    font: inherit;
+    white-space: nowrap;
+  }
+
+  .hero-intro .hero-slots .slots-updated { color: #6b6b6b; font-size: .78rem; }
+
+  .slot-bars { display: flex; gap: .25rem; }
+
+  .slot-bars span {
+    width: 1rem;
+    height: .375rem;
+    border-radius: 1rem;
+    background: #e2e0dc;
+  }
+
+  .slot-bars .booked { background: #861f19; }
+
+  .hero-details a {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding-block: .5rem;
+    color: #1a1a1a;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .hero-details a:hover { color: #861f19; }
+
+  /* With room beside the buttons, the details sit in the bottom corners, level with the video link. */
+  @media (min-width: 60rem) {
+    .hero-intro { position: relative; }
+
+    .hero-details {
+      position: absolute;
+      inset: auto 0 0;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .hero-details > * { pointer-events: auto; }
+    .hero-details a { margin-bottom: -.5rem; }
+    .hero-slots { justify-items: start; }
+  }
+
+  .book-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    box-sizing: border-box;
+    min-height: 3.25rem;
+    padding: .75rem 1.5rem;
+    background: #861f19;
+    color: #fff9ee;
+    font: 600 1.05rem / 1.2 var(--poster-sans);
+    text-decoration: none;
+  }
+
+  .book-button:hover { background: #641712; }
+  .book-button:focus-visible { outline: 2px solid #861f19; outline-offset: 3px; }
+
+  .book-bar {
+    position: fixed;
+    z-index: 10;
+    inset: auto var(--book-inset) calc(var(--book-inset) + env(safe-area-inset-bottom)) auto;
+    --book-inset: clamp(1rem, 2vw, 2rem);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .2s ease, visibility .2s;
+  }
+
+  .book-bar[data-visible] { visibility: visible; opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-bar { transition: none; }
+  }
+
+  .client-logos {
+    margin-block: clamp(2rem, 5vw, 5rem);
+  }
+
+  .client-logos h2 {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 2rem);
+    margin: 0 0 clamp(0.75rem, 2vw, 2rem);
+    color: #505050;
+    font: italic 400 clamp(1rem, 2vw, 1.75rem) / 1.2 var(--poster-serif);
+    text-align: center;
+  }
+
+  .client-logos h2::before,
+  .client-logos h2::after {
+    border-top: 1px solid #b9b9b9;
+    content: '';
+  }
+
+  .logo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem clamp(2rem, 7vw, 6.5rem);
+    margin: 0;
+    padding: clamp(.5rem, 1.5vw, 1.25rem) 0 0;
+    list-style: none;
+  }
+
+  /* The files are semi-transparent brown. Black plus a shadow in the same place makes them solid. */
+  .logo-row img {
+    display: block;
+    width: auto;
+    height: clamp(2.2rem, 4vw, 3.25rem);
+    filter: brightness(0) drop-shadow(0 0 0 #000);
+  }
+
+  .selected-work {
+    --project-gap: clamp(1rem, 2.5vw, 2.25rem);
+    width: var(--feature-width);
+    margin-inline: auto;
+  }
+
+  .selected-work > h2 {
+    margin: 0 0 clamp(1.25rem, 3vw, 2.5rem);
+    font: 400 clamp(2.6rem, 5.6vw, 5.25rem) / .92 var(--poster-serif);
+    letter-spacing: -.05em;
+    text-align: center;
+  }
+
+  .work-project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'title summary'
+      'original redesign'
+      'stat redesign'
+      'changes changes';
+    align-items: start;
+    gap: .55rem clamp(1rem, 3.2vw, 2.7rem);
+    padding: clamp(1.25rem, 3.2vw, 3rem);
+    background: #f6f5f3;
+  }
+
+  /* A hairline keeps the white edges of the screenshots clear against the lighter stone. */
+  .work-original-frame,
+  .work-redesign :is(img, video),
+  .work-comparison img { box-shadow: 0 0 0 1px #e2e0dc; }
+
+  /* One row of three; any further projects are reached with the arrows (or by swiping). */
+  .work-more-carousel { margin-top: var(--project-gap); }
+
+  .work-more {
+    --work-gap: clamp(1rem, 1.6vw, 1.5rem);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2 * var(--work-gap)) / 3);
+    gap: var(--work-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .work-more::-webkit-scrollbar { display: none; }
+  .work-more > .work-card { scroll-snap-align: start; }
+
+  /* Centred, so the floating booking button on the right never covers them. */
+  .work-more-steps:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: .5rem;
+    margin-top: 1rem;
+  }
+
+  .work-more-steps button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid #d8d5cf;
+    border-radius: 50%;
+    background: #fff;
+    color: #211a16;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, opacity .2s;
+  }
+  .work-more-steps button:hover:not(:disabled) { color: #861f19; border-color: #861f19; }
+  .work-more-steps button:focus-visible { outline: 2px solid #861f19; outline-offset: 2px; }
+  .work-more-steps button:disabled { opacity: .35; cursor: default; }
+
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding: clamp(1.25rem, 1.8vw, 1.75rem);
+    background: #f2f1ef;
+    font-family: var(--poster-sans);
+  }
+
+  .work-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .work-card h3 {
+    margin: 1.1rem 0 .6rem;
+    font: 400 clamp(1.75rem, 2.5vw, 2.35rem) / 1 var(--poster-serif);
+    letter-spacing: -.04em;
+  }
+
+  .work-card p {
+    margin: 0 0 1rem;
+    color: var(--poster-muted);
+    font-size: 1.02rem;
+    line-height: 1.4;
+  }
+
+  /* Evidence and links sit at the bottom, so they line up across the three cards. */
+  .work-evidence {
+    display: grid;
+    align-content: start;
+    gap: .3rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 6.1rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #d8d5cf;
+  }
+
+  .work-evidence strong {
+    font: 400 clamp(1.35rem, 1.9vw, 1.7rem) / 1.1 var(--poster-serif);
+    letter-spacing: -.03em;
+  }
+
+  .work-evidence span {
+    color: #544d47;
+    font-size: .85rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .work-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+
+  .work-changes {
+    display: grid;
+    grid-area: changes;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+    gap: 1.5rem clamp(1rem, 3.2vw, 2.7rem);
+    margin-top: clamp(1rem, 2vw, 1.75rem);
+    padding-top: clamp(1.25rem, 2.4vw, 2.1rem);
+    border-top: 1px solid #d8d5cf;
+    font-family: var(--poster-sans);
+  }
+
+  .work-changes h4 {
+    margin: 0 0 .9rem;
+    font: 400 clamp(1.5rem, 2.1vw, 1.9rem) / 1.05 var(--poster-serif);
+    letter-spacing: -.03em;
+  }
+
+  .work-changes ul {
+    display: grid;
+    gap: .7rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    color: #544d47;
+    font-size: .95rem;
+    line-height: 1.4;
+    list-style: none;
+  }
+
+  /* Without a before and after beside it, the list spreads across the card. */
+  .work-changes-wide { grid-template-columns: minmax(0, 1fr); }
+
+  /* Before and after figures: the old value struck through, the new one in the serif. */
+  .work-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0 0 1.25rem;
+  }
+  .work-figures div { display: grid; align-content: start; gap: .35rem; padding-top: .9rem; border-top: 1px solid #d8d5cf; }
+  .work-figures dd {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    font: 400 clamp(2rem, 3.2vw, 2.9rem) / 1 var(--poster-serif);
+    letter-spacing: -.03em;
+  }
+  .work-figures dd svg { flex: none; color: #861f19; }
+  .work-figure-was { color: #9b948d; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .work-figures dt { color: var(--poster-muted); font: 500 .95rem / 1.35 var(--poster-sans); }
+  .work-problem { max-width: 46rem; margin: 0 0 1.25rem; font-family: var(--poster-sans); }
+
+  /* Results: the figures in a row, and the impact beside them behind a vertical rule. */
+  .work-results {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(1.25rem, 3vw, 2.75rem);
+    margin-bottom: 1.25rem;
+  }
+  .work-results .work-figures {
+    flex: 2 1 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem clamp(1rem, 2vw, 1.75rem);
+    margin: 0;
+  }
+  .work-results .work-figures div { padding-top: 0; border-top: 0; }
+  /* The impact reads first, then the figures behind a vertical rule. */
+  .work-results .work-problem {
+    flex: 1 1 0;
+    align-self: center;
+    margin: 0;
+    padding-right: clamp(1.25rem, 3vw, 2.75rem);
+    border-right: 1px solid #d8d5cf;
+  }
+  @media (max-width: 60rem) {
+    .work-results { flex-direction: column; }
+    .work-results .work-figures { flex: none; }
+    .work-results .work-problem { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid #d8d5cf; }
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .work-problem h5 { margin: 0 0 .35rem; font: 650 .95rem / 1.3 var(--poster-sans); }
+  .work-problem p { margin: 0; color: var(--poster-muted); font-size: 1rem; line-height: 1.5; }
+  .work-changes-wide ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem 2rem; }
+
+  .work-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: .75rem clamp(.75rem, 1.4vw, 1.25rem);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .work-comparison > div { position: relative; }
+
+  .work-comparison img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* The seat map and prices sit partway down the long original page. */
+  .work-comparison-old img { object-position: 50% 61%; }
+
+  /* Before and After: one label style on every screenshot, so the pairs read at a glance. */
+  .work-tag {
+    position: absolute;
+    inset: .5rem .5rem auto auto;
+    z-index: 1;
+    padding: .3rem .55rem;
+    background: #211a16;
+    color: #fff9ee;
+    font: 600 .75rem / 1.2 var(--poster-sans);
+    letter-spacing: .02em;
+  }
+
+  .work-comparison figcaption {
+    grid-column: 1 / -1;
+    color: #544d47;
+    font-size: .85rem;
+  }
+
+  .work-project-heading { grid-area: title; }
+
+  .work-project-heading h3 {
+    margin: 0;
+    font: 400 clamp(2.15rem, 4.25vw, 4rem) / .92 var(--poster-serif);
+    letter-spacing: -.04em;
+  }
+
+  .work-project-summary {
+    grid-area: summary;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .65rem clamp(.75rem, 2.5vw, 2rem);
+    padding-top: clamp(.4rem, 1.5vw, 1.35rem);
+    padding-bottom: clamp(.5rem, 1.5vw, 1.25rem);
+    font-family: var(--poster-sans);
+  }
+
+  .work-project-summary p {
+    max-width: 68ch;
+    margin: 0;
+    font-size: clamp(.9rem, 1.25vw, 1.08rem);
+    line-height: 1.4;
+  }
+
+  .work-project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: .85rem;
+    background: #861f19;
+    color: #fff9ee;
+    font-weight: 600;
+    font-size: .85rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .work-project-link:hover { background: #641712; }
+  .work-project-link:focus-visible { outline: 2px solid #861f19; outline-offset: 3px; }
+
+  .work-project-stat { grid-area: stat; margin-top: clamp(.45rem, 1vw, .85rem); }
+  .work-project-stat dl { display: grid; gap: .45rem; margin: 0; }
+  .work-project-stat dt {
+    grid-row: 2;
+    font: 650 clamp(.85rem, 1.35vw, 1.1rem) / 1.2 var(--poster-sans);
+  }
+  .work-project-stat dd {
+    grid-row: 1;
+    margin: 0;
+    font: 400 clamp(3rem, 6.2vw, 6rem) / 1.15 var(--poster-serif);
+    letter-spacing: -.045em;
+  }
+
+  .work-stat-context {
+    max-width: 31ch;
+    margin: .35rem 0 0;
+    color: #544d47;
+    font: 400 clamp(.78rem, 1vw, .9rem) / 1.35 var(--poster-sans);
+  }
+
+  .work-original { position: relative; grid-area: original; margin: 0; min-width: 0; }
+  .work-proof { margin-top: .75rem; font-family: var(--poster-sans); white-space: nowrap; }
+
+  .work-original-frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #e2e0dc;
+  }
+
+  .work-original-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* With the whole old homepage, the frame matches the new site's height and lines up with it;
+     the rest of the old page scrolls inside it. It adds no height of its own, so the video sets it. */
+  .work-original-full { grid-row: original-start / stat-end; align-self: stretch; }
+  .work-original-full .work-original-frame {
+    position: absolute;
+    inset: 0;
+    display: block;
+    aspect-ratio: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .work-original-full .work-original-frame::-webkit-scrollbar { display: none; }
+  .work-original-full .work-original-frame img { position: static; height: auto; }
+  /* The archive link takes the bottom of the column, so frame and link together match the video. */
+  .work-original-full:has(.work-proof) .work-original-frame { inset: 0 0 3rem; }
+  .work-original-full .work-proof { position: absolute; left: 0; bottom: 0; margin: 0; }
+
+  .work-placeholder {
+    box-sizing: border-box;
+    display: grid;
+    grid-template: .55fr 2.4fr 1.3fr / repeat(3, minmax(0, 1fr));
+    gap: 5%;
+    width: 86%;
+    height: 78%;
+    padding: 4%;
+    background: #fafafa;
+  }
+
+  .work-placeholder span { background: #dadada; }
+  .work-placeholder span:first-child { grid-column: span 3; background: #c9c9c9; }
+  .work-placeholder span:nth-child(2) { grid-column: span 3; background: #d3d3d3; }
+
+  .work-redesign { position: relative; display: block; grid-area: redesign; }
+
+  .work-redesign :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto 16 / 10;
+  }
+  .work-redesign video { object-fit: cover; object-position: top; background: #f6f5f3; }
+
+  /* Phones keep the projects on one line and swipe through them. */
+  @media (max-width: 42rem) {
+    .work-more {
+      grid-auto-columns: 82%;
+      margin-inline: calc(-1 * var(--page-gutter));
+      padding-inline: var(--page-gutter);
+      scroll-padding-inline: var(--page-gutter);
+    }
+
+    .work-project {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: 'title' 'summary' 'original' 'stat' 'redesign' 'changes';
+      row-gap: .65rem;
+    }
+
+    .work-project-summary { padding-top: 0; margin-bottom: .5rem; }
+    /* Stacked on a phone, the full old homepage would run very long: show its top only. */
+    .work-original-full .work-original-frame,
+    .work-original-full:has(.work-proof) .work-original-frame { position: relative; inset: auto; aspect-ratio: 16 / 10; overflow: hidden; }
+    .work-original-full .work-original-frame img { position: absolute; height: 100%; }
+    .work-original-full .work-proof { position: static; margin-top: .75rem; }
+    .work-changes,
+    .work-comparison { grid-template-columns: minmax(0, 1fr); }
+    .work-card-links { justify-content: space-between; column-gap: .5rem; }
+    .work-redesign { margin-top: .75rem; }
+  }
+
+  @media (max-width: 30rem) {
+    .work-project-summary { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  }
+
+  .work-cta {
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.1rem, 2vw, 1.6rem);
+    width: var(--feature-width);
+    margin: clamp(3rem, 6vw, 5.5rem) auto 0;
+    text-align: center;
+  }
+
+  .work-cta h2 {
+    margin: 0;
+    font: 400 clamp(2.1rem, 4.4vw, 4rem) / .95 var(--poster-serif);
+    letter-spacing: -.05em;
+  }
+
+  .work-cta h2 em { display: block; }
+
+  .service-problems {
+    margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem);
+    text-align: center;
+  }
+
+  .service-problems ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 1.6vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service-problems li {
+    padding-inline: .5rem;
+    font: italic 400 clamp(1.3rem, 2vw, 1.7rem) / 1.15 var(--poster-serif);
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  .services {
+    width: var(--feature-width);
+    margin: 0 auto;
+  }
+
+  /* Runs edge to edge, past the page padding. */
+  .section-rule {
+    height: 1px;
+    margin: clamp(3.5rem, 7vw, 6.5rem) calc(-1 * var(--page-gutter));
+    border: 0;
+    background: #e2e0dc;
+  }
+
+  .services-heading {
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    text-align: center;
+  }
+
+  .services-arabic {
+    margin: 0 0 .35rem;
+    font: 400 clamp(1.65rem, 3vw, 2.5rem) / 1.1 'Amiri', var(--poster-serif);
+  }
+
+  .services-heading h2 {
+    margin: 0;
+    font: 400 clamp(2.6rem, 5.6vw, 5.25rem) / .92 var(--poster-serif);
+    letter-spacing: -.05em;
+    text-wrap: balance;
+  }
+
+  .services-description {
+    max-width: 52ch;
+    color: var(--poster-muted);
+    margin: clamp(.8rem, 1.6vw, 1.25rem) auto 0;
+    font: 400 clamp(.9rem, 1.25vw, 1.08rem) / 1.4 var(--poster-sans);
+    text-wrap: balance;
+  }
+
+  .about {
+    width: var(--feature-width);
+    margin: 0 auto;
+  }
+
+  /* The columns follow the edges of the two overlapping photos, so the text steps in
+     where the smaller one sticks out. The second row starts at that photo's top edge. */
+  .about-body {
+    display: grid;
+    grid-template-columns: 26.8% 12.8% 10.4% auto;
+    justify-content: center;
+    grid-template-rows: 1fr auto;
+  }
+
+  .about-portrait {
+    display: block;
+    grid-area: 1 / 1 / 3 / 3;
+    align-self: end;
+    width: 100%;
+    height: auto;
+    /* Slightly shorter than the file, trimmed so the head and hand both stay in frame. */
+    aspect-ratio: 754 / 910;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  /* The white padding separates the two photos where they overlap. */
+  .about-inset {
+    position: relative;
+    grid-area: 2 / 2 / 3 / 4;
+    align-self: end;
+    box-sizing: border-box;
+    margin-bottom: clamp(-4rem, -4.2vw, -2.5rem);
+    padding: clamp(.35rem, .7vw, .6rem);
+    background: #fff;
+  }
+
+  .about-inset img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .about-copy { font-family: var(--poster-sans); }
+
+  /* The second paragraph and the links line up with the top and bottom of the smaller photo.
+     The first block sits just above, so the two paragraphs read as one text. */
+  .about-intro {
+    grid-area: 1 / 3 / 2 / 5;
+    align-self: end;
+    padding: 0 0 clamp(.75rem, 1.2vw, 1.1rem) clamp(1.75rem, 5vw, 5rem);
+  }
+
+  .about-details {
+    display: flex;
+    grid-area: 2 / 4 / 3 / 5;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: clamp(-4rem, -4.2vw, -2.5rem);
+    padding: clamp(.35rem, .7vw, .6rem) 0 clamp(.35rem, .7vw, .6rem) clamp(1.5rem, 4.3vw, 4.4rem);
+  }
+
+  .about-copy.about-intro p:last-child { margin-bottom: 0; }
+  .about-details p { margin-top: -.3em; }
+  .about-details .about-links { margin-bottom: -.5rem; }
+
+  .about-copy h2 {
+    margin: 0;
+    font: 400 clamp(3rem, 5.4vw, 5.25rem) / .9 var(--poster-serif);
+    letter-spacing: -.05em;
+  }
+
+  .about-copy p {
+    max-width: 400px;
+    margin: 0 0 1rem;
+    color: var(--poster-muted);
+    font-size: clamp(.95rem, 1.25vw, 1.1rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .about-copy .about-role {
+    margin: .9rem 0 1.4rem;
+    color: #1a1a1a;
+    font: 400 clamp(1.35rem, 2vw, 1.7rem) / 1.15 var(--poster-serif);
+    letter-spacing: -.02em;
+  }
+
+  .about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.4rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding-block: .5rem;
+    color: #861f19;
+    font-size: clamp(.95rem, 1.25vw, 1.05rem);
+    text-decoration: none;
+  }
+
+  .about-links span { border-bottom: 1px solid currentColor; }
+  .about-links a:hover { color: #641712; }
+
+  .service-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.1rem, 1.8vw, 1.6rem);
+    padding: clamp(1.25rem, 1.8vw, 1.75rem);
+    background: #f2f1ef;
+  }
+
+  .service-card-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    font-family: var(--poster-sans);
+  }
+
+  .service-card h3 {
+    margin: 0;
+    font: 400 clamp(2rem, 3vw, 2.75rem) / 1 var(--poster-serif);
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+  /* Side by side, every title gets room for two lines and sits on the bottom one, so
+     "Design & Development" can wrap while the text under all three cards still lines up. */
+  @media (min-width: 42.01rem) {
+    .service-card h3 {
+      display: flex;
+      align-items: flex-end;
+      min-height: 2em;
+    }
+  }
+
+  .service-card-copy > p {
+    margin: .7rem 0 1.1rem;
+    font-size: clamp(.9rem, 1.15vw, 1.02rem);
+    line-height: 1.4;
+  }
+
+  .service-card ul {
+    display: grid;
+    gap: .35rem;
+    margin: 0 0 1.1rem;
+    padding: 0;
+    color: #544d47;
+    font-size: .9rem;
+    line-height: 1.35;
+    list-style: none;
+  }
+
+  .check-list li {
+    display: flex;
+    align-items: start;
+    gap: .5rem;
+  }
+
+  .check-list svg {
+    flex: none;
+    margin-top: .1em;
+    color: #2f7d4a;
+  }
+
+  .service-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    margin-top: auto;
+    color: #861f19;
+    font-weight: 600;
+    font-size: .9rem;
+    text-underline-offset: .25em;
+  }
+
+  .service-card-link:hover { color: #641712; }
+  .service-card-link:focus-visible { outline: 2px solid #861f19; outline-offset: 3px; }
+
+  @media (max-width: 57rem) {
+    .about-body {
+      grid-template-columns: 49.5% 23.5% 20.5% minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto auto;
+    }
+    .about-inset { margin-bottom: -1.75rem; }
+    .about-intro { grid-area: 3 / 1 / 4 / 5; padding: 3.5rem 0 0; }
+    .about-details { grid-area: 4 / 1 / 5 / 5; margin-bottom: 0; padding: 1.25rem 0 0; }
+    .service-problems ul,
+    .service-cards { grid-template-columns: minmax(0, 1fr); }
+    .service-problems ul { gap: .75rem; }
+    .service-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  }
+
+  @media (max-width: 42rem) {
+    .service-card { grid-template-columns: minmax(0, 1fr); }
+    .service-card-link { margin-bottom: -.6rem; }
+  }
+
+  .testimonials {
+    position: relative;
+    overflow: hidden;
+    margin: clamp(4rem, 9vw, 8.5rem) calc(-1 * var(--page-gutter)) 0;
+  }
+
+  /* The inner strip is 400px wider on each side, so it can slide without showing an edge. */
+  .calligraphy-band {
+    position: relative;
+    height: clamp(2.5rem, 6vh, 4rem);
+    overflow: hidden;
+  }
+
+  .calligraphy-band > div {
+    position: absolute;
+    inset: 0 -400px;
+    background: url('/assets/strip.webp') repeat-x 0 center / auto 100%;
+    transform: translateX(var(--band-x, 0));
+    transition: transform 1s cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .testimonials-inner {
+    max-width: 84rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 3.2vw, 3rem) var(--page-gutter);
+  }
+
+  .testimonials-heading { margin-bottom: clamp(1.1rem, 2vw, 1.75rem); text-align: center; }
+
+  .testimonials-heading h2 {
+    margin: 0;
+    font: 400 clamp(1.85rem, 3.2vw, 2.85rem) / 1 var(--poster-serif);
+    letter-spacing: -.04em;
+  }
+
+  .testimonials-heading p {
+    margin: .4rem 0 0;
+    color: #554a40;
+    font-size: .95rem;
+  }
+
+  .testimonial-carousel {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    gap: .25rem clamp(.25rem, 3vw, 2rem);
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  .testimonial-slides {
+    display: grid;
+    grid-column: 2;
+    gap: 2rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .testimonial-slides figure,
+  .testimonial-slides blockquote { margin: 0; }
+
+  .testimonial-slides blockquote {
+    margin-inline: auto;
+    font-size: clamp(1.6rem, 3.4vw, 2.9rem);
+    letter-spacing: -.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .testimonial-slides figcaption {
+    display: grid;
+    gap: .15rem;
+    margin-top: 1.5rem;
+    color: #554a40;
+    font: 400 1rem / 1.35 var(--poster-sans);
+    text-wrap: balance;
+  }
+
+  .testimonial-slides figcaption strong { color: #1a1a1a; font-weight: 600; }
+
+  .testimonial-carousel[data-ready] .testimonial-slides figure {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .4s ease, visibility .4s;
+  }
+
+  .testimonial-carousel[data-ready] .testimonial-slides figure[data-current] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .testimonial-step {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #211a16;
+    cursor: pointer;
+  }
+
+  .testimonial-step:not([hidden]) { display: grid; place-items: center; }
+  .testimonial-step:hover { color: #861f19; }
+
+  .testimonial-step:focus-visible { outline: 2px solid #861f19; outline-offset: 2px; }
+
+  .testimonial-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 42rem) {
+    .testimonial-carousel { margin-inline: calc(-.6 * var(--page-gutter)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .testimonial-carousel[data-ready] .testimonial-slides figure { transition: none; }
+  }
+
+  .testimonials-signature {
+    display: grid;
+    justify-items: center;
+    gap: .3rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    font-size: .95rem;
+    text-align: center;
+  }
+
+  .testimonials-signature img { display: block; width: 3.2rem; height: auto; }
+  .testimonials-signature p { margin: 0; }
+
+  .booking {
+    position: relative;
+    margin: 0 calc(-1 * var(--page-gutter)) calc(-1 * var(--page-bottom));
+    padding: clamp(3rem, 7vw, 6rem) var(--page-gutter) clamp(2.5rem, 5vw, 4.5rem);
+    overflow: hidden;
+    background: #f2f1ef;
+  }
+
+  .about + .booking { margin-top: clamp(4rem, 9vw, 8.5rem); }
+
+  .booking-heading {
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    text-align: center;
+  }
+
+  .booking-arabic {
+    margin: 0 0 .35rem;
+    font: 400 clamp(1.65rem, 3vw, 2.5rem) / 1.1 'Amiri', var(--poster-serif);
+  }
+
+  .booking-heading h2 {
+    margin: 0;
+    font: 400 clamp(2.6rem, 5.6vw, 5.25rem) / .92 var(--poster-serif);
+    letter-spacing: -.05em;
+    text-wrap: balance;
+  }
+
+  .booking-description {
+    max-width: 52ch;
+    color: var(--poster-muted);
+    margin: clamp(.8rem, 1.6vw, 1.25rem) auto 0;
+    font: 400 clamp(.9rem, 1.25vw, 1.08rem) / 1.4 var(--poster-sans);
+    text-wrap: balance;
+  }
+
+  /* Calendly draws a second, boxed card once its frame reaches 650px, so the calendar stays just below that. */
+  .booking-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    width: var(--feature-width);
+    max-width: 66rem;
+    margin-inline: auto;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .booking-meeting {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 3.2vw, 3rem);
+    border-inline-start: 1px solid #e2e0dc;
+  }
+
+  /* The sleeve is cropped at its right and bottom edges, so it must touch the card's corner. */
+  .booking-pigeon {
+    position: absolute;
+    inset: auto 0 0 auto;
+    display: block;
+    width: clamp(13rem, 21vw, 18rem);
+    height: auto;
+  }
+
+  .booking-avatar {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-block-end: 1.25rem;
+    border-radius: 50%;
+    background: #e2e0dc;
+    object-fit: cover;
+  }
+
+  .booking-meeting h3 {
+    margin: 0;
+    font: 400 clamp(2.25rem, 3.4vw, 3rem) / .92 var(--poster-serif);
+    letter-spacing: -.05em;
+  }
+
+  .booking-meeting h3 em { display: block; }
+
+  .booking-meeting ul {
+    display: grid;
+    gap: .7rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    color: var(--poster-muted);
+    font: 400 clamp(.95rem, 1.25vw, 1.15rem) / 1.4 var(--poster-sans);
+    list-style: none;
+  }
+
+  .booking iframe {
+    display: block;
+    width: 100%;
+    height: 46rem;
+    border: 0;
+    background: #fff;
+  }
+
+  .booking-direct {
+    margin: 1.25rem 0 0;
+    font: 400 .9rem / 1.4 var(--poster-sans);
+    text-align: center;
+  }
+
+  .booking-direct a { color: #861f19; text-underline-offset: .25em; }
+  .booking-direct a:hover { color: #641712; }
+
+  .book-alternative {
+    color: var(--poster-muted);
+    font: 400 .9rem / 1.4 var(--poster-sans);
+    text-underline-offset: .25em;
+  }
+
+  .book-alternative:hover { color: #861f19; }
+
+  .review-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    box-sizing: border-box;
+    width: var(--feature-width);
+    max-width: 66rem;
+    margin: clamp(2rem, 4vw, 3.5rem) auto 0;
+    padding: clamp(1.75rem, 3.6vw, 3.25rem);
+    background: #fff;
+    font-family: var(--poster-sans);
+  }
+
+  .review-copy h3 {
+    margin: 0;
+    font: 400 clamp(2.25rem, 3.4vw, 3rem) / .95 var(--poster-serif);
+    letter-spacing: -.05em;
+  }
+
+  .review-copy h3 em { display: block; }
+
+  .review-copy p {
+    max-width: 42ch;
+    margin: 1.1rem 0 0;
+    color: var(--poster-muted);
+    font-size: clamp(.95rem, 1.25vw, 1.08rem);
+    line-height: 1.45;
+  }
+
+  .review-form {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .review-form label {
+    display: grid;
+    gap: .4rem;
+    font-size: .9rem;
+    font-weight: 500;
+  }
+
+  .review-form label input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    padding: .6rem .85rem;
+    border: 1px solid #8b8680;
+    border-radius: 0;
+    background: #fff;
+    color: #1a1a1a;
+    /* 16px or more stops iPhones zooming in when the field is tapped. */
+    font: 400 1rem / 1.4 var(--poster-sans);
+  }
+
+  .review-form label input:focus-visible { outline: 2px solid #861f19; outline-offset: 1px; }
+
+  .review-form .book-button {
+    border: 0;
+    cursor: pointer;
+  }
+
+  .review-form .book-button:disabled { opacity: .65; cursor: progress; }
+
+  .review-trap {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .review-error {
+    margin: 0;
+    color: #861f19;
+    font-size: .9rem;
+    line-height: 1.4;
+  }
+
+  .review-error:empty { display: none; }
+
+  .review-form[hidden] { display: none; }
+
+  .review-success h4 {
+    margin: 0;
+    font: 400 1.9rem / 1.1 var(--poster-serif);
+    letter-spacing: -.03em;
+    outline: none;
+  }
+
+  .review-success p { margin: .5rem 0 0; color: var(--poster-muted); }
+
+  /* Scooped corners: one circle per repeated tile, shifted so a quarter of it lands on each corner. */
+  .service-card,
+  .work-project,
+  .work-card,
+  .about-portrait,
+  .about-inset,
+  .about-inset img,
+  .booking-card,
+  .review-card {
+    --scoop: clamp(.8rem, 1.4vw, 1.15rem);
+    -webkit-mask: radial-gradient(circle var(--scoop) at var(--scoop) var(--scoop), #0000 96%, #000) calc(-1 * var(--scoop)) calc(-1 * var(--scoop));
+    mask: radial-gradient(circle var(--scoop) at var(--scoop) var(--scoop), #0000 96%, #000) calc(-1 * var(--scoop)) calc(-1 * var(--scoop));
+  }
+
+  .poster-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem clamp(1rem, 5vw, 6rem);
+    border-block-start: 1px solid #e2e0dc;
+    background: #f2f1ef;
+    color: var(--poster-muted);
+    font: 400 clamp(.8rem, 3.6vw, .9rem) / 1.4 var(--poster-sans);
+    white-space: nowrap;
+  }
+
+  .poster-footer p { margin: 0; }
+
+  .poster-footer ul {
+    display: flex;
+    gap: clamp(.75rem, 2.5vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .poster-footer a {
+    display: block;
+    padding-block: .6rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .poster-footer a:hover { color: #861f19; text-decoration: underline; text-underline-offset: .25em; }
+
+  @media (max-width: 57rem) {
+    .booking-card,
+    .review-card { grid-template-columns: minmax(0, 1fr); }
+    .booking-meeting { padding: 1.5rem 1.25rem 0; border-inline-start: 0; border-block-start: 1px solid #e2e0dc; }
+    .booking-pigeon { position: static; width: 12rem; margin: 1.5rem 0 0 auto; }
+  }
+</style>

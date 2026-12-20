@@ -11,6 +11,12 @@
   --services-rust: #882e28;
   --services-line: #d2c4ad;
   --services-serif: "EB Garamond", Georgia, serif;
+  --services-cutout-corner: 13px;
+  --services-cutout-mask:
+    radial-gradient(circle var(--services-cutout-corner) at top left, transparent 98%, #000) top left / 51% 51% no-repeat,
+    radial-gradient(circle var(--services-cutout-corner) at top right, transparent 98%, #000) top right / 51% 51% no-repeat,
+    radial-gradient(circle var(--services-cutout-corner) at bottom left, transparent 98%, #000) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle var(--services-cutout-corner) at bottom right, transparent 98%, #000) bottom right / 51% 51% no-repeat;
   margin: 0;
   background: var(--services-paper);
   color: var(--services-ink);
@@ -300,7 +306,6 @@
 }
 
 .services-package {
-  --package-corner: 13px;
   --package-fill: var(--services-paper-light);
   --package-edge: var(--services-line);
   position: relative;
@@ -316,11 +321,7 @@
   content: '';
   position: absolute;
   pointer-events: none;
-  mask:
-    radial-gradient(circle var(--package-corner) at top left, transparent 98%, #000) top left / 51% 51% no-repeat,
-    radial-gradient(circle var(--package-corner) at top right, transparent 98%, #000) top right / 51% 51% no-repeat,
-    radial-gradient(circle var(--package-corner) at bottom left, transparent 98%, #000) bottom left / 51% 51% no-repeat,
-    radial-gradient(circle var(--package-corner) at bottom right, transparent 98%, #000) bottom right / 51% 51% no-repeat;
+  mask: var(--services-cutout-mask);
 }
 .services-package::before { z-index: -2; inset: 0; background: var(--package-edge); }
 .services-package::after { z-index: -1; inset: 1px; background: var(--package-fill); }

@@ -98,6 +98,7 @@ export const serviceWork: ServiceWorkProject[] = [
 type Testimonial = {
   quote: string;
   name: string;
+  /** Role, company and country, e.g. "Founder, Company name, Netherlands". */
   attribution: string;
 };
 
@@ -108,16 +109,16 @@ export const draftTestimonials: Testimonial[] = [
   {
     quote: 'Yazid helped us see where people were getting stuck and gave us a clear plan for what to fix first.',
     name: 'Client name',
-    attribution: 'UX/UI audit',
+    attribution: 'Founder, Company name',
   },
   {
     quote: 'It’s easier to find your way around the redesigned app. During reviews, we could see how each change helped the people using it.',
     name: 'Client name',
-    attribution: 'Mobile app redesign',
+    attribution: 'Product manager, Company name',
   },
   {
     quote: 'We came in with a rough idea of what the site needed. Yazid helped us turn it into something we felt confident sharing.',
     name: 'Client name',
-    attribution: 'Web design and development',
+    attribution: 'Marketing manager, Company name',
   },
 ];

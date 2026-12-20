@@ -1,0 +1,229 @@
+---
+import { ArrowRight } from 'lucide-react';
+import BaseHead from '../components/BaseHead.astro';
+import '../styles/services.css';
+import '../styles/studio.css';
+import ProjectShowcase from '../components/ProjectShowcase.astro';
+import TestimonialCarousel from '../components/TestimonialCarousel.astro';
+import { inquiryEndpoint, servicePricingAnswer } from '../data/services';
+import ServiceOffers from '../components/ServiceOffers.astro';
+import { approvedTestimonials } from '../data/service-work';
+import projects from '../data/projects.json';
+import { studioWork } from '../data/studio-work';
+
+const title = 'Yazid Talbi ⬩ Independent Design Studio';
+const description = 'Follow up on your personal website review from Yazid Talbi. Discuss the changes, see my past work and request a 15-minute call.';
+
+const projectMarks = [
+  { name: 'VisitFootball', asset: 'visitfootball', width: 291, height: 88 },
+  { name: 'Allied Home', asset: 'allied-home', width: 232, height: 66 },
+  { name: 'Le Casablanca Hotel', asset: 'le-casablanca-hotel', width: 415, height: 91 },
+];
+
+const process = [
+  ['Discovery', 'We talk through your business, where customers get stuck and what the project needs to achieve.'],
+  ['Scope and proposal', 'We agree on deliverables, investment, timing and what each of us needs to provide.'],
+  ['Collaboration', 'You see the work at agreed milestones and give feedback before decisions are carried forward.'],
+  ['Delivery', 'I finalise the work, walk you through the handoff and prepare the site for launch when development is in scope.'],
+];
+
+const questions = [
+  ['Why did you email me?', 'I design websites for businesses. I noticed a few things on your website that might make it harder for customers to use or get in touch, so I recorded a short review and sent it to you.'],
+  ['Is the review really free?', 'Yes. The video I sent you is free, and a first 15-minute call is free too. You can use the suggestions yourself, ask someone else to help, or talk to me about making the changes.'],
+  ['What do you get out of this?', 'I send reviews to businesses I think I can help. If you like the suggestions and want help putting them into practice, we can discuss a paid project. You’re under no obligation.'],
+  ['How much does a project cost?', servicePricingAnswer],
+  ['How long does a project take?', 'Allow one to two weeks for a focused audit, two to four weeks for a small website build, three to four weeks for a website redesign, or four to six weeks for a product redesign. Timing depends on scope and content readiness.'],
+  ['Can you develop the website after designing it?', 'Yes, when we agree on the platform and build scope up front. I can also hand off the design to your existing developer.'],
+  ['What happens after I request a call?', 'I’ll reply personally by email so we can agree on a time. On the call, we’ll talk through the video, what you want to improve and whether it makes sense to work together.'],
+];
+---
+
+<!doctype html>
+<html lang="en" class="services-document studio-document">
+  <head>
+    <BaseHead {title} {description} />
+  </head>
+  <body class="services-site studio-site">
+    <a class="services-skip" href="#main">Skip to content</a>
+    <header class="studio-header">
+      <div class="studio-header-inner">
+        <a class="studio-signature" href="/studio/" aria-label="Yazid Talbi design studio">Yazid <i>Talbi</i></a>
+        <nav aria-label="Design studio">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="services-main" tabindex="-1">
+      <section class="services-hero" aria-labelledby="studio-hero-heading">
+        <div class="services-wrap services-hero-grid">
+          <div class="services-hero-copy">
+            <p class="services-kicker" data-review-intro>Thanks for watching the video I made for your website.</p>
+            <h1 id="studio-hero-heading">Want me to fix <i>what I showed you?</i></h1>
+            <p class="services-lead">Let’s talk through the changes I suggested, what would make the biggest difference for your customers, and what it would take to make them happen.</p>
+            <div class="services-actions">
+              <a href="#contact" class="studio-primary">Request a 15-minute call <ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
+            <p class="studio-hero-reassurance">Free, informal and no obligation. I’ll reply personally.</p>
+          </div>
+          <div class="services-package studio-person-card">
+            <div class="studio-person-video" data-review-video hidden>
+              <iframe title="Your personal website review" allow="fullscreen" allowfullscreen loading="lazy" data-loom-frame></iframe>
+            </div>
+            <div class="studio-person-profile">
+              <img src="/frame.webp" alt="Yazid Talbi" width="488" height="770" fetchpriority="high" />
+              <div>
+                <h2>Yazid Talbi</h2>
+                <p>Independent website and product designer · 7+ years of experience</p>
+                <a href="https://www.linkedin.com/in/yxzid/" target="_blank" rel="noreferrer" class="services-text-link">Find me on LinkedIn <ArrowRight size={15} aria-hidden="true" /></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="clients" class="studio-proof" aria-labelledby="studio-clients-heading">
+        <h2 id="studio-clients-heading" class="services-wrap services-kicker">Selected brands &amp; projects</h2>
+        <p class="studio-proof-summary">Design for hospitality, ecommerce, sports and digital products.</p>
+        <ul class="services-wrap" role="list">
+          {projectMarks.map(({ asset, width, height, name }) => (
+            <li><img src={`/assets/service-clients/${asset}.webp`} alt={name} {width} {height} loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
+        <div class="services-wrap studio-result-summary">
+          <a href="/afus/"><strong>+60%</strong><span>Registrations after a clearer introduction to Afus</span><small>Portfolio-reported result ↗</small></a>
+          <a href="/vf/"><strong>−30%</strong><span>Support tickets after the VisitFootball redesign</span><small>Portfolio-reported result ↗</small></a>
+        </div>
+      </section>
+
+      <section id="contact" class="services-section studio-review" aria-labelledby="studio-review-heading">
+        <div class="services-wrap services-inquiry-grid">
+          <div class="studio-review-copy" id="website-review">
+            <p class="services-kicker">One quick conversation</p>
+            <h2 id="studio-review-heading">Let’s go through your website review.</h2>
+            <p class="services-lead">Tell me how to reach you, and I’ll email you to arrange a free 15-minute call. We can discuss the video, your priorities and what the changes would cost.</p>
+          </div>
+          <div class="services-form-panel">
+            <form id="studio-review-form" action={inquiryEndpoint} method="POST" aria-labelledby="studio-review-heading">
+              <input type="hidden" name="source" value="15-minute call request after website review" />
+              <input type="hidden" name="business" data-review-business disabled />
+              <input type="hidden" name="loom" data-review-loom disabled />
+              <label>Your email <input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+              <label>Your website URL <span>(optional)</span><input type="url" name="website" autocomplete="url" placeholder="https://" maxlength="300" /></label>
+              <label>Anything you’d like to discuss? <span>(optional)</span><textarea name="message" rows="3" maxlength="3000"></textarea></label>
+              <div>
+                <button type="submit" class="studio-primary studio-review-submit"><span>Request my 15-minute call</span><ArrowRight size={16} aria-hidden="true" /></button>
+                <p class="studio-review-reassurance">No obligation. I’ll email you to agree on a time.</p>
+                <p id="studio-review-error" class="services-form-error" role="alert"></p>
+              </div>
+            </form>
+            <div id="studio-review-success" class="services-success" hidden>
+              <h3 tabindex="-1">Thanks! Your call request was sent.</h3>
+              <p>I’ll email you personally to arrange a time to talk.</p>
+            </div>
+            <p class="services-email">Prefer email? <a href="mailto:yxzidtalbi@gmail.com?subject=Website%20review%20follow-up">Reply to me directly</a></p>
+          </div>
+        </div>
+      </section>
+
+      <ProjectShowcase entries={studioWork} />
+
+      <TestimonialCarousel testimonials={approvedTestimonials} />
+
+      <ServiceOffers reviewHref="#contact" outreach />
+
+      <section id="about" class="services-about studio-about" aria-labelledby="studio-about-heading">
+        <div class="studio-about-credentials">
+          <p class="services-kicker">Background &amp; expertise</p>
+          <dl>
+            <div><dt>Software engineering</dt><dd>Degree-qualified, with web development experience.</dd></div>
+            <div><dt>Product &amp; UX design</dt><dd>Websites, online shops, booking systems and apps.</dd></div>
+            <div><dt>{projects.length} portfolio projects</dt><dd>From independent businesses to established brands.</dd></div>
+          </dl>
+        </div>
+        <div class="studio-about-copy">
+          <h2 id="studio-about-heading">Hi, I’m <i>Yazid.</i></h2>
+          <p>I’m an independent product and website designer with a software engineering degree and a background in web development.</p>
+          <p>I work directly with business owners to make their websites clearer, easier to use and more likely to turn visitors into customers. You work with me from the first conversation until the job is finished.</p>
+          <a class="services-text-link" href="#work">Explore my work <ArrowRight size={15} aria-hidden="true" /></a>
+        </div>
+      </section>
+
+      <section id="process" class="services-section services-steps">
+        <div class="services-wrap">
+          <header class="services-section-header"><h2>Working together</h2></header>
+          <ol class="services-process" role="list">
+            {process.map(([name, detail]) => (
+              <li>
+                <h3>{name}</h3>
+                <p>{detail}</p>
+
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="services-section services-faq">
+        <div class="services-wrap services-two-columns">
+          <h2>Frequently asked questions</h2>
+          <div>
+            {questions.map(([question, answer], index) => (
+              <details open={index === 0 || question === 'How much does a project cost?'}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="services-section services-close">
+        <div class="services-wrap services-section-header">
+          <div>
+            <h2>Ready to go through the review?</h2>
+            <p>Let’s discuss what I showed you and decide which changes are worth making.</p>
+          </div>
+          <div class="studio-contact-actions">
+            <a href="#contact" class="studio-primary">Request a 15-minute call <ArrowRight size={16} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="services-footer">
+      <div class="services-wrap services-footer-inner">
+        <p>Yazid Talbi <span>·</span> Independent product &amp; UI/UX designer</p>
+        <nav aria-label="Footer">
+          <a href="/">Original portfolio ↗</a>
+          <a href="/archive">Project archive ↗</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  import { connectInquiryForm } from '../scripts/inquiry-form';
+
+  const params = new URLSearchParams(window.location.search);
+  const business = params.get('business')?.trim().slice(0, 120);
+  if (business) {
+    document.querySelector<HTMLElement>('[data-review-intro]')!.textContent = `Thanks for watching the video I made for ${business}.`;
+    const field = document.querySelector<HTMLInputElement>('[data-review-business]')!;
+    field.value = business;
+    field.disabled = false;
+  }
+
+  const loom = params.get('loom')?.trim() ?? '';
+  const loomId = loom.match(/^[a-f0-9]{32}$/i)?.[0] ?? loom.match(/^https:\/\/(?:www\.)?loom\.com\/(?:share|embed)\/([a-f0-9]{32})(?:[?#].*)?$/i)?.[1];
+  if (loomId) {
+    document.querySelector<HTMLIFrameElement>('[data-loom-frame]')!.src = `https://www.loom.com/embed/${loomId}`;
+    document.querySelector<HTMLElement>('[data-review-video]')!.hidden = false;
+    const field = document.querySelector<HTMLInputElement>('[data-review-loom]')!;
+    field.value = `https://www.loom.com/share/${loomId}`;
+    field.disabled = false;
+  }
+
+  connectInquiryForm('studio-review', 'Your call request couldn’t be sent. Try again or reply directly to my email.');
+</script>

@@ -1,0 +1,689 @@
+---
+import { ArrowRight, ChevronsLeftRight, Maximize, X } from 'lucide-react';
+import type { StudioWorkEntry } from '../data/studio-work';
+
+interface Props {
+  entries: StudioWorkEntry[];
+}
+
+const { entries } = Astro.props;
+const modes = ['Before', 'After', 'Compare'] as const;
+---
+
+<project-showcase class="project-showcase">
+  <section id="work" aria-labelledby="selected-work-heading">
+    <div class="services-wrap">
+      <header class="services-section-header showcase-heading">
+        <div>
+          <p class="services-kicker">Selected work</p>
+          <h2 id="selected-work-heading">Recent work</h2>
+          <p>A closer look at real projects, from redesigns to new digital experiences.</p>
+        </div>
+        <a href="/archive/" class="services-text-link">View all projects <ArrowRight size={15} aria-hidden="true" /></a>
+      </header>
+
+      <div class="showcase-layout">
+        <ul class="showcase-rail" role="list" aria-label="Selected projects">
+          {entries.map(({ project, preview, label, metric }, index) => (
+            <li>
+              <a
+                class="showcase-card"
+                data-project={project.id}
+                href={project.href}
+                aria-current={index === 0 ? 'true' : undefined}
+              >
+                <img src={preview.src} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+                <span class="showcase-card-copy">
+                  <strong>{project.title}</strong>
+                  <span>{label}</span>
+                </span>
+                <span class="showcase-card-metric">
+                  <b>{metric.value}</b>
+                  <span>{metric.label}<small>{metric.scope ? 'Design scope' : 'Portfolio-reported'}</small></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="showcase-previews">
+          {entries.map(({ project, preview, before, comparisons = [], metric, challenge, improvements, services, live }, index) => {
+            const views = [{ title: project.id === 'casablanca' ? 'Venue preview' : 'Homepage', before, after: preview }, ...comparisons];
+            const panelId = `project-preview-${project.id}`;
+            return (
+              <article
+                id={panelId}
+                class="showcase-preview"
+                data-project-panel={project.id}
+                aria-label={project.title}
+                hidden={index !== 0}
+              >
+                <div class="showcase-stage">
+                  {views.map(({ title, before: original, after }, viewIndex) => (
+                    <figure
+                      class="showcase-visual"
+                      data-project-view
+                      data-view-title={title}
+                      data-mode="after"
+                      data-has-before={original ? '' : undefined}
+                      hidden={viewIndex !== 0}
+                    >
+                      <img class="showcase-image showcase-image-after" src={after.src} alt={after.caption} width="1600" height="1000" loading="lazy" decoding="async" />
+                      {original && (
+                        <>
+                          <img class="showcase-image showcase-image-before" src={original.src} alt={original.caption} width="1600" height="1000" loading="lazy" decoding="async" />
+                          <div class="showcase-labels" aria-hidden="true">
+                            <span>Before</span>
+                            <span>After</span>
+                          </div>
+                          <div class="showcase-divider" aria-hidden="true">
+                            <span><ChevronsLeftRight size={20} strokeWidth={1.65} /></span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value="50"
+                            aria-label={`Compare before and after for ${project.title} — ${title}`}
+                            aria-valuetext="50% Before, 50% After"
+                            data-comparison-slider
+                          />
+                        </>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+
+                <header class="showcase-project-info">
+                  <div class="showcase-caption">
+                    <div>
+                      <h3>{project.title}</h3>
+                      <p class="showcase-summary">{project.summary}</p>
+                      {project.id === 'vf' && <p class="showcase-summary">The project portfolio also reports increased checkout completion after consolidating the booking flow.</p>}
+                      <div class="showcase-metric">
+                        <strong>{metric.value}</strong>
+                        <div><span>{metric.label}</span><small>{metric.context}</small></div>
+                      </div>
+                    </div>
+                    <a href={project.href} class="services-text-link">View case study <ArrowRight size={15} aria-hidden="true" /></a>
+                  </div>
+                  <details class="showcase-notes">
+                    <summary>Project details</summary>
+                    <dl class="showcase-details">
+                      <div><dt>Challenge</dt><dd>{challenge}</dd></div>
+                      <div>
+                        <dt>Design improvements</dt>
+                        <dd><ul>{improvements.map((improvement) => <li>{improvement}</li>)}</ul></dd>
+                      </div>
+                      <div>
+                        <dt>Services</dt><dd>{services}</dd>
+                        {live && <dd><a class="services-text-link" href={live.href}>{live.label} <span aria-hidden="true">↗</span></a></dd>}
+                      </div>
+                    </dl>
+                  </details>
+                </header>
+
+                <div class="showcase-controls">
+                  {views.some((view) => view.before) && (
+                    <div class="showcase-modes" role="group" aria-label="Preview mode" data-mode-controls hidden>
+                      {modes.map((mode) => (
+                        <button type="button" data-mode-button={mode.toLowerCase()} aria-pressed={mode === 'After'}>{mode}</button>
+                      ))}
+                    </div>
+                  )}
+                  {views.length > 1 && (
+                    <label class="showcase-views" hidden>
+                      <span class="showcase-screen-label">Screen</span>
+                      <select data-view-select aria-label="Screen">
+                        {views.map(({ title }, viewIndex) => <option value={viewIndex}>{title}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  <button type="button" class="showcase-expand" data-expand hidden>
+                    <Maximize size={15} aria-hidden="true" /> Full preview
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="showcase-dialog" data-preview-dialog aria-labelledby="showcase-dialog-title">
+    <div class="showcase-dialog-content">
+      <header class="showcase-dialog-bar">
+        <p id="showcase-dialog-title"></p>
+        <form method="dialog">
+          <button type="submit" autofocus>Close <X size={18} aria-hidden="true" /></button>
+        </form>
+      </header>
+      <div class="showcase-stage" data-dialog-stage></div>
+    </div>
+  </dialog>
+</project-showcase>
+
+<script>
+  function updateSplit(slider: HTMLInputElement) {
+    slider.closest<HTMLElement>('[data-project-view]')?.style.setProperty('--showcase-split', `${slider.value}%`);
+    slider.setAttribute('aria-valuetext', `${slider.value}% Before, ${100 - Number(slider.value)}% After`);
+  }
+
+  class ProjectShowcase extends HTMLElement {
+    private cleanup?: AbortController;
+
+    connectedCallback() {
+      if (this.cleanup) return;
+      this.cleanup = new AbortController();
+      const { signal } = this.cleanup;
+      const cards = [...this.querySelectorAll<HTMLAnchorElement>('[data-project]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[data-project-panel]')];
+      const dialog = this.querySelector<HTMLDialogElement>('[data-preview-dialog]')!;
+      const dialogStage = dialog.querySelector<HTMLElement>('[data-dialog-stage]')!;
+      const dialogTitle = dialog.querySelector<HTMLElement>('#showcase-dialog-title')!;
+      let opener: HTMLButtonElement | undefined;
+
+      cards.forEach((card) => {
+        const panel = panels.find((entry) => entry.dataset.projectPanel === card.dataset.project);
+        if (!panel) return;
+        card.setAttribute('aria-controls', panel.id);
+        card.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          cards.forEach((entry) => {
+            if (entry === card) entry.setAttribute('aria-current', 'true');
+            else entry.removeAttribute('aria-current');
+          });
+          panels.forEach((entry) => { entry.hidden = entry !== panel; });
+          const preview = panel.querySelector<HTMLElement>('.showcase-stage')!.getBoundingClientRect();
+          if (preview.top < 0 || preview.bottom > window.innerHeight) {
+            panel.scrollIntoView({ block: 'start' });
+          }
+        }, { signal });
+      });
+
+      panels.forEach((panel) => {
+        const views = [...panel.querySelectorAll<HTMLElement>('[data-project-view]')];
+        const select = panel.querySelector<HTMLSelectElement>('[data-view-select]');
+        const modes = panel.querySelector<HTMLElement>('[data-mode-controls]');
+        const modeButtons = [...panel.querySelectorAll<HTMLButtonElement>('[data-mode-button]')];
+        const expand = panel.querySelector<HTMLButtonElement>('[data-expand]')!;
+        let active = views[0];
+        let mode = 'after';
+        const stage = panel.querySelector<HTMLElement>('.showcase-stage')!;
+        const alignControls = () => {
+          const width = stage.clientWidth;
+          if (!width || !stage.clientHeight) return;
+
+          let aspect = 16 / 10;
+          if (active.dataset.mode !== 'compare') {
+            const image = active.querySelector<HTMLImageElement>(`.showcase-image-${active.dataset.mode}`);
+            if (!image?.naturalHeight) return;
+            const crop = Number(getComputedStyle(image).getPropertyValue('--showcase-ratio-scale')) || 1;
+            aspect = image.naturalWidth / image.naturalHeight * crop;
+          }
+
+          const fittedWidth = Math.min(width, stage.clientHeight * aspect);
+          panel.style.setProperty('--showcase-image-width', `${fittedWidth}px`);
+          panel.style.setProperty('--showcase-image-height', `${fittedWidth / aspect}px`);
+        };
+
+        const observer = new ResizeObserver(alignControls);
+        observer.observe(stage);
+        signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+        stage.addEventListener('load', alignControls, { capture: true, signal });
+
+        const setMode = (next: string) => {
+          mode = next;
+          active.dataset.mode = active.hasAttribute('data-has-before') ? mode : 'after';
+          modeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.modeButton === mode)));
+          if (modes) modes.hidden = !active.hasAttribute('data-has-before');
+          alignControls();
+        };
+
+        modeButtons.forEach((button) => {
+          button.addEventListener('click', () => setMode(button.dataset.modeButton!), { signal });
+        });
+
+        select?.addEventListener('change', () => {
+          active.hidden = true;
+          active = views[select.selectedIndex];
+          active.hidden = false;
+          setMode(mode);
+        }, { signal });
+
+        if (typeof dialog.showModal === 'function') {
+          expand.addEventListener('click', () => {
+            const copy = active.cloneNode(true) as HTMLElement;
+            const slider = copy.querySelector<HTMLInputElement>('[data-comparison-slider]');
+            const originalSlider = active.querySelector<HTMLInputElement>('[data-comparison-slider]');
+            if (slider && originalSlider) {
+              slider.value = originalSlider.value;
+              updateSplit(slider);
+            }
+            dialogTitle.textContent = `${panel.getAttribute('aria-label')} · ${active.dataset.viewTitle}`;
+            dialogStage.replaceChildren(copy);
+            opener = expand;
+            dialog.showModal();
+          }, { signal });
+          expand.hidden = false;
+        }
+
+        if (select) select.closest('label')!.hidden = false;
+        setMode(mode);
+      });
+
+      this.addEventListener('input', (event) => {
+        if (event.target instanceof HTMLInputElement && event.target.matches('[data-comparison-slider]')) {
+          updateSplit(event.target);
+        }
+      }, { signal });
+
+      dialog.addEventListener('close', () => {
+        dialogStage.replaceChildren();
+        opener?.focus({ preventScroll: true });
+        opener = undefined;
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.abort();
+      this.cleanup = undefined;
+    }
+  }
+
+  if (!customElements.get('project-showcase')) customElements.define('project-showcase', ProjectShowcase);
+</script>
+
+<style>
+  .project-showcase {
+    --showcase-inset: clamp(.65rem, 2svh, 1.4rem);
+    --showcase-viewport: calc(100svh - var(--showcase-inset) * 2);
+    --showcase-line: #927d65;
+    display: block;
+    padding-block: clamp(2.25rem, 5vw, 4.5rem);
+    background: var(--services-paper);
+    color: var(--services-ink);
+  }
+
+  .showcase-heading {
+    align-items: center;
+    margin-bottom: clamp(1.15rem, 3.4vw, 3rem);
+    color: var(--services-wine);
+  }
+
+  .showcase-heading .services-kicker { margin-bottom: .4rem; color: var(--services-wine); }
+  .showcase-heading h2 { font-size: clamp(2.75rem, 5vw, 5rem); font-weight: 400; }
+  .showcase-heading p:not(.services-kicker) { max-width: 70ch; margin-top: .65rem; }
+
+  .showcase-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.1rem, 4vw, 3.5rem);
+  }
+
+  .showcase-rail {
+    display: grid;
+    gap: clamp(.3rem, .9vw, .75rem);
+  }
+
+  .showcase-card {
+    display: grid;
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(.5rem, 1.35vw, 1.2rem);
+    padding: clamp(.45rem, .75vw, .7rem);
+    border: 1px solid transparent;
+    border-radius: .75rem;
+  }
+
+  .showcase-card:focus-visible { outline-offset: 2px; }
+  .showcase-card:hover { border-color: var(--services-line); }
+  .showcase-card[aria-current='true'] {
+    border-color: #a8796f;
+    background: #fff;
+  }
+
+  .showcase-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: .4rem;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .showcase-card-copy { display: grid; min-width: 0; gap: .28rem; }
+  .showcase-card-copy strong {
+    font: 600 clamp(1rem, 1.7vw, 1.55rem)/1.08 var(--services-serif);
+  }
+  .showcase-card-copy > span { color: var(--services-muted); font-size: clamp(.73rem, 1.05vw, .94rem); line-height: 1.25; }
+
+  .showcase-card-metric {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    border-top: 1px solid var(--services-line);
+    padding: .45rem .15rem 0;
+    color: var(--services-wine);
+  }
+  .showcase-card-metric b { font: 600 clamp(1.25rem, 2vw, 1.85rem)/1 var(--services-serif); white-space: nowrap; }
+  .showcase-card-metric > span { font-size: .78rem; font-weight: 600; line-height: 1.25; }
+  .showcase-card-metric small { display: block; color: var(--services-muted); font-weight: 400; font-size: .68rem; }
+
+  .showcase-previews {
+    position: sticky;
+    top: var(--showcase-inset);
+    min-width: 0;
+  }
+
+  .showcase-preview {
+    display: grid;
+    gap: clamp(.55rem, 1.2vw, .95rem);
+  }
+
+  .showcase-previews:has(.showcase-preview:not([hidden]) details[open]) { position: static; }
+
+  .showcase-project-info,
+  .showcase-controls {
+    justify-self: center;
+    width: min(100%, max(20rem, var(--showcase-image-width, 100%)));
+  }
+
+  .showcase-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .3rem 1.25rem;
+  }
+
+  .showcase-caption > div { flex: 1 1 21rem; }
+  .showcase-caption h3 { color: var(--services-wine); font-size: clamp(1.6rem, 2.6vw, 2.65rem); }
+  .showcase-caption .showcase-summary { margin-top: .4rem; color: var(--services-muted); }
+  .showcase-metric { display: flex; align-items: center; gap: .85rem; margin-top: 1rem; color: var(--services-wine); }
+  .showcase-metric > strong { font: 500 clamp(2rem, 4vw, 3.5rem)/1 var(--services-serif); white-space: nowrap; }
+  .showcase-metric > div { display: grid; gap: .25rem; }
+  .showcase-metric span { font-weight: 650; }
+  .showcase-metric small { color: var(--services-muted); font-size: .78rem; }
+  .showcase-caption .services-text-link { color: var(--services-wine); }
+
+  .showcase-controls,
+  .showcase-modes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .15rem .45rem;
+  }
+
+  .showcase-controls { border-top: 1px solid var(--services-line); padding-top: .3rem; }
+  .showcase-controls:not(:has(> :not([hidden]))) { display: none; }
+  .showcase-expand { margin-left: auto; }
+
+  .showcase-modes button,
+  .showcase-views select {
+    min-height: 2.5rem;
+    padding-inline: .75rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: .88rem;
+    font-weight: 600;
+  }
+
+  .showcase-modes button[aria-pressed='true'],
+  .showcase-modes button:hover {
+    border-bottom-color: var(--services-wine);
+    color: var(--services-wine);
+  }
+
+  .showcase-views { display: inline-flex; align-items: center; gap: .35rem; margin-inline-start: auto; }
+  .showcase-views select {
+    background: transparent;
+    border-bottom-color: var(--showcase-line);
+    padding-inline: .5rem;
+  }
+  .showcase-screen-label { font-size: .78rem; color: var(--services-muted); }
+
+  .showcase-expand,
+  .showcase-dialog-bar button {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .showcase-expand:hover,
+  .showcase-dialog-bar button:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+  .showcase-stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    min-width: 0;
+    container-type: size;
+  }
+
+  .showcase-preview .showcase-stage {
+    aspect-ratio: 16 / 10;
+    max-height: calc(100svh - clamp(8rem, 21svh, 12rem));
+  }
+
+  .showcase-preview .showcase-visual:not([data-mode='compare']) {
+    width: var(--showcase-image-width, 100%);
+    height: var(--showcase-image-height, 100%);
+  }
+
+  .showcase-visual {
+    --showcase-split: 50%;
+    --showcase-handle: 2.75rem;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: clamp(.4rem, 1vw, .85rem);
+  }
+
+  .showcase-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Use the storefront itself as the preview, trimming the surrounding mockup. */
+  .project-showcase img[src='/projects/afus/2.webp'] {
+    object-view-box: inset(14% 14% 13%);
+    --showcase-ratio-scale: .9863; /* 72% width / 73% height */
+  }
+
+  /* Compare the same top viewport of both captures at the same scale. */
+  .showcase-visual[data-mode='compare'] {
+    width: min(100cqw, 160cqh);
+    height: auto;
+    aspect-ratio: 16 / 10;
+    background: var(--services-paper-light);
+  }
+
+  [data-mode='compare'] .showcase-image { height: auto; }
+  [data-mode='compare'] .showcase-image-before { clip-path: inset(0 calc(100% - var(--showcase-split)) 0 0); }
+  [data-mode='before'] .showcase-image-after,
+  [data-mode='after'] .showcase-image-before,
+  .showcase-visual:not([data-mode='compare']) :is(.showcase-divider, .showcase-labels, [data-comparison-slider]) { display: none; }
+
+  [data-mode='compare']:focus-within {
+    outline: 2px solid var(--services-wine);
+    outline-offset: 2px;
+  }
+
+  :global(html:has(dialog[data-preview-dialog][open])) { overflow: hidden; }
+
+  .showcase-dialog {
+    width: calc(100% - var(--showcase-inset) * 2);
+    height: var(--showcase-viewport);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: clamp(.55rem, 1.35vw, 1.35rem);
+    background: var(--services-paper-light);
+    color: var(--services-ink);
+    border: 1px solid var(--services-line);
+    border-radius: .5rem;
+  }
+
+  .showcase-dialog::backdrop { background: rgb(36 26 21 / 80%); }
+
+  .showcase-dialog-content {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: .45rem;
+    height: 100%;
+  }
+
+  .showcase-dialog-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  .showcase-notes summary {
+    width: fit-content;
+    padding-block: .3rem;
+    color: var(--services-wine);
+    cursor: pointer;
+    font-size: .85rem;
+    text-underline-offset: .2em;
+  }
+
+  .showcase-notes summary:hover { text-decoration: underline; }
+
+  .showcase-divider,
+  .showcase-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .showcase-divider::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 var(--showcase-split);
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--services-paper-light);
+    box-shadow: 0 0 0 1px rgb(35 22 17 / 30%);
+  }
+
+  .showcase-divider span {
+    position: absolute;
+    top: 50%;
+    left: clamp(calc(var(--showcase-handle) / 2), var(--showcase-split), calc(100% - var(--showcase-handle) / 2));
+    display: grid;
+    place-items: center;
+    width: var(--showcase-handle);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid var(--services-line);
+    background: var(--services-paper-light);
+    color: var(--services-wine);
+  }
+
+  .showcase-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: clamp(.45rem, 1vw, .85rem);
+  }
+
+  .showcase-labels span {
+    padding: .25rem .55rem;
+    border: 1px solid var(--services-line);
+    border-radius: .13rem;
+    background: var(--services-paper-light);
+    color: var(--services-wine);
+    font-size: clamp(.69rem, 1.1vw, .81rem);
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .showcase-visual input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    touch-action: pan-y pinch-zoom;
+    cursor: ew-resize;
+  }
+
+  .showcase-visual input::-webkit-slider-thumb { appearance: none; width: 1px; height: 2.75rem; }
+  .showcase-visual input::-moz-range-thumb { width: 1px; height: 2.75rem; border: 0; }
+
+  .showcase-details {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr .9fr;
+    gap: .9rem clamp(1.2rem, 3.3vw, 3rem);
+    margin-top: clamp(.8rem, 1.75vw, 1.4rem);
+    padding-top: clamp(.8rem, 1.75vw, 1.4rem);
+    border-top: 1px solid var(--showcase-line);
+    font-size: clamp(.9rem, 1.2vw, .99rem);
+    line-height: 1.45;
+  }
+
+  .showcase-details dt {
+    margin-bottom: .45rem;
+    color: var(--services-wine);
+    font-size: .73rem;
+    font-weight: 650;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+  }
+
+  .showcase-details ul {
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+
+  .showcase-details li + li { margin-top: .2rem; }
+
+  @media (max-height: 550px) and (min-width: 721px) {
+    .showcase-heading { margin-bottom: .75rem; }
+    .project-showcase .showcase-heading h2 { font-size: 2.5rem; }
+    .showcase-card img { max-height: 2.75rem; object-fit: cover; }
+  }
+
+  @media (max-width: 720px) {
+    .showcase-layout { grid-template-columns: minmax(0, 1fr); }
+    .showcase-heading { gap: .35rem 1rem; }
+    .showcase-heading h2 { font-size: clamp(2.45rem, 8vw, 3.5rem); }
+    .showcase-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .showcase-card { grid-template-columns: minmax(2.5rem, .65fr) minmax(0, 1fr); padding: .32rem; }
+    .showcase-card-copy { overflow-wrap: anywhere; }
+    .showcase-previews { position: static; }
+    .showcase-preview .showcase-stage { max-height: 55svh; }
+    .showcase-screen-label { display: none; }
+    .showcase-details { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 380px) {
+    .showcase-modes button { padding-inline: .42rem; }
+    .showcase-views select { max-width: 7rem; padding-inline: .25rem; font-size: .8rem; }
+  }
+
+  .project-showcase [hidden] { display: none !important; }
+</style>

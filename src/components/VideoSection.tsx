@@ -1585,7 +1585,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
                     Yazid <span className="italic">Talbi</span>
                   </h1>
                   <p className="mx-auto mt-4 max-w-sm text-center font-serif text-base sm:text-lg leading-relaxed text-[#172033]/85">
-                    Product and UI/UX designer from Meknes, shaping distinctive digital experiences where complexity disappears behind clarity.
+                    Product and UI/UX designer based in Tetouan, shaping distinctive digital experiences where complexity disappears behind clarity.
                   </p>
 
                   {/* 4 Artisan Cards Grid */}
@@ -1788,7 +1788,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
               Yazid <span className="italic">Talbi</span>
             </h1>
             <p className="mt-5 max-w-md text-[16px] leading-relaxed text-[#172033]/75">
-              Product and UI/UX designer from Meknes, shaping distinctive digital experiences where complexity disappears behind clarity.
+              Product and UI/UX designer based in Tetouan, shaping distinctive digital experiences where complexity disappears behind clarity.
             </p>
 
             <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden border border-[#76583c]/20 bg-[#76583c]/20">
@@ -2020,7 +2020,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
               Yazid <span className="italic">Talbi</span>
             </h1>
             <p className="mx-auto mt-6 max-w-md text-center text-[16px] leading-relaxed text-[#172033]/80">
-              Product and UI/UX designer from Meknes, shaping distinctive digital experiences where complexity disappears behind clarity.
+              Product and UI/UX designer based in Tetouan, shaping distinctive digital experiences where complexity disappears behind clarity.
             </p>
 
             <div className="mt-9 grid grid-cols-2 gap-3">
@@ -2714,7 +2714,7 @@ export default function VideoSection({ children, devArchiveMode = false }: { chi
 
             <div className="mb-5 max-w-[580px] space-y-3 text-center font-sans text-base font-normal leading-relaxed text-[#111820] md:text-lg">
               <p>
-                Yazid Talbi is a product and UI/UX designer from Meknes, Morocco. For more than seven years, he has shaped distinctive digital experiences across luxury, consultancy, sports, and high-volume ticketing, designing products where complexity disappears behind clarity.
+                Yazid Talbi is a product and UI/UX designer based in Tetouan, Morocco. For more than seven years, he has shaped distinctive digital experiences across luxury, consultancy, sports, and high-volume ticketing, designing products where complexity disappears behind clarity.
               </p>
               <details className="group mx-auto max-w-[560px] border-y border-[#76583c]/25 py-2">
                 <summary className="flex cursor-pointer list-none items-center justify-center gap-3 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[#76583c]">

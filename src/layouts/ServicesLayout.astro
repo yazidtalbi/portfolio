@@ -6,9 +6,10 @@ interface Props {
   title: string;
   description: string;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  editorial?: boolean;
 }
 
-const { title, description, structuredData } = Astro.props;
+const { title, description, structuredData, editorial = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,7 +17,7 @@ const { title, description, structuredData } = Astro.props;
   <head>
     <BaseHead title={title} description={description} structuredData={structuredData} />
   </head>
-  <body class="services-site">
+  <body class:list={['services-site', { 'services-editorial': editorial }]}>
     <a class="services-skip" href="#main">Skip to content</a>
     <header class="services-header">
       <div class="services-wrap services-header-inner">
@@ -26,7 +27,7 @@ const { title, description, structuredData } = Astro.props;
           <a href="/services/#work">Work</a>
           <a href="/services/#about">About</a>
           <a href="/services/#contact">Contact</a>
-          <a class="ornate-button ornate-button--primary ornate-button--compact" href="/inquire/"><span>Start a project</span></a>
+          <a class={editorial ? 'services-text-link' : 'ornate-button ornate-button--primary ornate-button--compact'} href="/inquire/"><span>Start a project</span></a>
         </nav>
       </div>
     </header>

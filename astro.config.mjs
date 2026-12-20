@@ -32,6 +32,8 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
+        // /poster/ and its versions are only meant to be reached from links sent by email.
+        if (/^\/poster(\/|$)/.test(pathname)) return false;
         return !pathname.startsWith("/blog/") && !excludedSitemapPaths.has(pathname);
       },
     }),

@@ -1,0 +1,43 @@
+---
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+
+interface Props {
+  testimonials: { quote: string; name: string; attribution: string }[];
+  previewNote?: string;
+}
+
+const { testimonials, previewNote } = Astro.props;
+---
+
+  {testimonials.length > 0 && (
+    <section id="testimonials" class="services-section services-testimonials" aria-labelledby="client-testimonials">
+      <div class="services-wrap">
+        <h2 id="client-testimonials" class="services-kicker">Kind words from clients</h2>
+        {previewNote && <p class="services-testimonial-placeholder">{previewNote}</p>}
+        <testimonial-carousel class="services-testimonial-carousel">
+          {testimonials.length > 1 && (
+            <>
+              <button class="services-testimonial-control services-testimonial-playback" type="button" data-playback hidden>Pause</button>
+              <button class="services-testimonial-control services-testimonial-prev" type="button" data-step="-1" aria-label="Previous testimonial" aria-controls="testimonial-slides" hidden><ArrowLeft size={22} aria-hidden="true" /></button>
+            </>
+          )}
+          <div id="testimonial-slides" class="services-testimonial-slides" data-slides>
+            {testimonials.map(({ quote, name, attribution }) => (
+              <figure>
+                <blockquote><p>“{quote}”</p></blockquote>
+                <figcaption><strong>{name}</strong> · {attribution}</figcaption>
+              </figure>
+            ))}
+          </div>
+          {testimonials.length > 1 && (
+            <button class="services-testimonial-control services-testimonial-next" type="button" data-step="1" aria-label="Next testimonial" aria-controls="testimonial-slides" hidden><ArrowRight size={22} aria-hidden="true" /></button>
+          )}
+          <p class="sr-only" role="status"></p>
+        </testimonial-carousel>
+      </div>
+    </section>
+  )}
+
+<script>
+  import '../scripts/testimonial-carousel';
+</script>
