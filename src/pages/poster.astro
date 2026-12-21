@@ -61,7 +61,7 @@ const defaultServiceCards = [
 
 const defaultCopy = {
   heroHeading: 'Make your website <em>as good as your business.</em>',
-  heroDescription: 'I design and redesign websites, mobile apps and digital products to improve customer trust, usability and conversion.',
+  heroDescription: 'I design websites and digital products that help businesses earn trust, improve customer experiences and win more clients.',
   problems: defaultProblems,
   serviceCards: defaultServiceCards as readonly { title: string; description: string; illustration: 'design' | 'redesign' | 'audit'; features: readonly string[] }[],
   // About section. Only facts that are true of me: keep it that way when editing.
@@ -76,7 +76,6 @@ const audienceCopy: Record<PosterAudience, Partial<typeof defaultCopy>> = {
   // Established US commercial and industrial businesses whose websites make it hard
   // to understand their services or to request a quote.
   industrial: {
-    heroDescription: 'I design and redesign websites so customers quickly understand what you offer and can request a quote without having to call first.',
     problems: [
       'We’ve outgrown our website.',
       'Our website makes us look smaller than we are.',
@@ -214,7 +213,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
     <script is:inline>
       if (new URLSearchParams(location.search).get('ref') === 'loom') document.documentElement.dataset.ref = 'loom';
     </script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=EB+Garamond:ital,wght@0,400..700;1,400&family=Instrument+Sans:wght@400..700&family=Caveat:wght@500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=EB+Garamond:ital,wght@0,400..700;1,400&family=Instrument+Sans:wght@400..700&family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" />
   </head>
   <body data-variant={variant}>
     <main class="page">
@@ -242,7 +241,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
         <p class="hero-description">{copy.heroDescription}</p>
         <div class="book-cta">
           <a class="book-button" href="#book"><span data-hero-cta>Get a free design review</span> <ArrowRight size={18} aria-hidden="true" /></a>
-          <a class="book-alternative" href="#video-review" data-hero-video-link>or get it by video, without a call</a>
+          <a class="book-alternative" href="#video-review" data-hero-video-link>Prefer a personalized video review?</a>
           {/* For Loom visitors the button offers to go through their review together. */}
           <script is:inline>
             if (document.documentElement.dataset.ref === 'loom') {
@@ -464,14 +463,18 @@ embedUrl.searchParams.set('primary_color', '861f19');
         </div>
       </section>
 
-      <section class="work-cta" data-track-area="After work" aria-labelledby="work-cta-heading">
-        <h2 id="work-cta-heading">I’d love to take a look <em>at what you’re building.</em></h2>
-        <div class="book-cta">
-          <a class="book-button" href="#book"><span data-review-cta>Get a free design review</span> <ArrowRight size={18} aria-hidden="true" /></a>
+      <section class="work-cta" data-track-area="After work" aria-labelledby="work-cta-heading" data-parallax>
+        <div class="work-cta-media">
+          <img class="work-cta-photo" src="/media/poster/yazid-desk.webp" alt="Yazid at his desk, designing on two screens" width="1672" height="941" loading="lazy" decoding="async" />
+        </div>
+        <div class="work-cta-content">
+          <h2 id="work-cta-heading">Your business deserves a website <em>that shows its quality.</em></h2>
+          <p>You’re clearly good at what you do. Your website should say so before anyone picks up the phone. Tell me about your business, and I’ll share what I’d change first.</p>
+          <div class="book-cta">
+            <a class="book-button" href="#book"><span data-review-cta>Get a free design review</span> <ArrowRight size={18} aria-hidden="true" /></a>
+          </div>
         </div>
       </section>
-
-      <hr class="section-rule" />
 
       <section class="services" data-track-area="Services" aria-labelledby="services-heading">
         <header class="services-heading">
@@ -784,6 +787,30 @@ embedUrl.searchParams.set('primary_color', '861f19');
     window.addEventListener('resize', slideBands);
   }
 
+  // The photo behind the closing call to action moves more slowly than the page.
+  const parallax = document.querySelector<HTMLElement>('[data-parallax]');
+  if (parallax && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let parallaxFrame = 0;
+
+    const moveParallax = () => {
+      parallaxFrame = 0;
+      // Measured on the photo's own frame, which is shorter than the section on phones.
+      const { top, height } = (parallax.querySelector('.work-cta-media') ?? parallax).getBoundingClientRect();
+      if (top > window.innerHeight || top + height < 0) return;
+      // -1 as the section enters at the bottom, 1 as it leaves at the top.
+      const progress = (window.innerHeight - top) / (window.innerHeight + height) * 2 - 1;
+      parallax.style.setProperty('--parallax-y', `${progress * height * 0.15}px`);
+    };
+
+    const scheduleParallax = () => {
+      parallaxFrame ||= requestAnimationFrame(moveParallax);
+    };
+
+    moveParallax();
+    window.addEventListener('scroll', scheduleParallax, { passive: true });
+    window.addEventListener('resize', scheduleParallax);
+  }
+
   // The hero photo widens a little as the page scrolls, from a portrait to a landscape frame.
   const stage = document.querySelector<HTMLElement>('[data-hero-photo]');
   if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -895,11 +922,13 @@ embedUrl.searchParams.set('primary_color', '861f19');
     --video-start-width: clamp(10rem, 33svh, min(24rem, 88cqw));
     --video-start-ratio: calc(5 / 6);
     /* Without a video to watch, the photo only grows to a modest landscape frame, not the full width. */
-    --video-end-width: min(100%, 44rem);
-    --video-end-ratio: calc(16 / 10);
+    --video-end-width: min(100%, 35rem);
+    --video-end-ratio: calc(4 / 3);
     --wordmark-half-height: calc(var(--wordmark-width) * 574 / 3212);
     --video-start-half-height: calc(var(--video-start-width) * 3 / 5);
     container-type: inline-size;
+    /* Room above the calligraphy, the page's signature. Tied to the window height so the button stays on screen. */
+    padding-block-start: clamp(1rem, 5svh, 3.5rem);
   }
 
   .wordmark {
@@ -1013,6 +1042,9 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
   /* :global because the hero heading is injected with set:html, so its <em> isn't scoped. */
   :is(.hero-intro, .booking-heading) h2 :global(em) { display: block; }
+
+  /* A warm dark brown, between the ink and the cream paper. */
+  .hero-intro h2 { color: #5b3a24; }
 
   .hero-intro p {
     max-width: 60ch;
@@ -1200,10 +1232,14 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
   .logo-ink { position: absolute; width: 0; height: 0; overflow: hidden; }
 
+  /* One panel holds the whole section, so the featured project and the others read as a set. */
   .selected-work {
     --project-gap: clamp(1rem, 2.5vw, 2.25rem);
+    box-sizing: border-box;
     width: var(--feature-width);
     margin-inline: auto;
+    padding: clamp(1.75rem, 4vw, 3.75rem) clamp(1rem, 3vw, 3rem);
+    background: #f6f5f3;
   }
 
   .selected-work > h2 {
@@ -1224,8 +1260,34 @@ embedUrl.searchParams.set('primary_color', '861f19');
       'changes changes';
     align-items: start;
     gap: .55rem clamp(1rem, 3.2vw, 2.7rem);
+    position: relative;
+    isolation: isolate;
     padding: clamp(1.25rem, 3.2vw, 3rem);
+    /* The card is drawn as an outline: this colour shows only as a 1px edge around the fill below. */
+    background: #dcd6cc;
+  }
+
+  /* The fill, 1px in from every edge, with scoops 1px wider so the outline follows the curves too. */
+  .work-project::before,
+  .work-card::before {
+    --edge-scoop: calc(var(--scoop) + 1px);
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
     background: #f6f5f3;
+    -webkit-mask:
+      radial-gradient(circle var(--edge-scoop) at -1px -1px, #0000 98%, #000),
+      radial-gradient(circle var(--edge-scoop) at calc(100% + 1px) -1px, #0000 98%, #000),
+      radial-gradient(circle var(--edge-scoop) at -1px calc(100% + 1px), #0000 98%, #000),
+      radial-gradient(circle var(--edge-scoop) at calc(100% + 1px) calc(100% + 1px), #0000 98%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle var(--edge-scoop) at -1px -1px, #0000 98%, #000),
+      radial-gradient(circle var(--edge-scoop) at calc(100% + 1px) -1px, #0000 98%, #000),
+      radial-gradient(circle var(--edge-scoop) at -1px calc(100% + 1px), #0000 98%, #000),
+      radial-gradient(circle var(--edge-scoop) at calc(100% + 1px) calc(100% + 1px), #0000 98%, #000);
+    mask-composite: intersect;
   }
 
   /* A hairline keeps the white edges of the screenshots clear against the lighter stone. */
@@ -1286,8 +1348,11 @@ embedUrl.searchParams.set('primary_color', '861f19');
     display: flex;
     flex-direction: column;
     align-items: start;
+    position: relative;
+    isolation: isolate;
     padding: var(--card-pad);
-    background: #f2f1ef;
+    /* Drawn as an outline, like the featured project above. */
+    background: #dcd6cc;
     font-family: var(--poster-sans);
   }
 
@@ -1646,22 +1711,82 @@ embedUrl.searchParams.set('primary_color', '861f19');
     .work-project-summary { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   }
 
+  /* Two plain blocks: a photo of me at my desk on the left, the invitation on terracotta on the right. */
   .work-cta {
+    --cta-brown: #9c4b2b;
     display: grid;
-    justify-items: center;
-    gap: clamp(1.1rem, 2vw, 1.6rem);
-    width: var(--feature-width);
-    margin: clamp(3rem, 6vw, 5.5rem) auto 0;
-    text-align: center;
+    grid-template-columns: 45fr 55fr;
+    box-sizing: border-box;
+    /* Edge to edge, out past the page margins. */
+    width: auto;
+    /* A short transition between the work and the services, not a section of its own. */
+    min-height: clamp(22rem, 27vw, 24rem);
+    margin: clamp(3rem, 6vw, 5.5rem) calc(-1 * var(--page-gutter)) 0;
+    overflow: hidden;
+    background: var(--cta-brown);
+    color: #fff;
+  }
+
+  .work-cta-media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Taller than its half so it can drift more slowly than the page without showing an edge. */
+  .work-cta-photo {
+    position: absolute;
+    inset: -15% 0 auto;
+    width: 100%;
+    height: 130%;
+    object-fit: cover;
+    object-position: 30% 30%;
+    /* Softer highlights, a touch warmer and a little less saturated, to sit with the page. */
+    filter: brightness(.95) sepia(.1) saturate(.9);
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+
+  .work-cta-content {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: clamp(1rem, 1.6vw, 1.4rem);
+    /* Clear space between the photo and the text. */
+    padding: clamp(2.75rem, 5.5vw, 5rem) clamp(1.5rem, 5vw, 5rem) clamp(2.75rem, 5.5vw, 5rem) clamp(2.5rem, 5vw, 5rem);
   }
 
   .work-cta h2 {
     margin: 0;
-    font: 400 clamp(2.1rem, 4.4vw, 4rem) / .95 var(--poster-serif);
-    letter-spacing: -.05em;
+    color: #fff;
+    /* A light serif, finer than the page headings, for a quieter closing line. */
+    font: 300 clamp(2.4rem, 3.9vw, 3.5rem) / 1.05 'Cormorant Garamond', var(--poster-serif);
+    letter-spacing: -.01em;
+    text-wrap: balance;
   }
 
   .work-cta h2 em { display: block; }
+
+  .work-cta-content p {
+    max-width: 40ch;
+    margin: 0;
+    color: #fff9eed9;
+    font: 400 clamp(.95rem, 1.2vw, 1.1rem) / 1.5 var(--poster-sans);
+  }
+
+  .work-cta .book-cta { justify-items: start; margin-top: .4rem; text-align: left; }
+
+  /* The red button would clash with terracotta, so here it turns cream. */
+  .work-cta .book-button { background: #fff9ee; color: #2b1a10; }
+  .work-cta .book-button:hover { background: #f1e4d0; }
+  .work-cta .book-button:focus-visible { outline-color: #fff9ee; }
+
+  /* Stacked on narrow screens: the photo on top, fading down into the text. */
+  @media (max-width: 48rem) {
+    .work-cta { grid-template-columns: 1fr; }
+    .work-cta-media { height: 18rem; }
+    .work-cta-photo { object-position: 18% 30%; }
+    .work-cta-content { padding: 2.5rem var(--page-gutter) 3rem; }
+  }
 
   .service-problems {
     margin-bottom: clamp(1.5rem, 2.6vw, 2.25rem);
@@ -1689,6 +1814,9 @@ embedUrl.searchParams.set('primary_color', '861f19');
     width: var(--feature-width);
     margin: 0 auto;
   }
+
+  /* Room between the banner and the section badge. */
+  .work-cta + .services { padding-top: clamp(3rem, 6vw, 5.5rem); }
   /* A white band, edge to edge, running between the rules above and below the section. */
   .services::before {
     content: '';
@@ -2325,6 +2453,7 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
   /* Scooped corners: one circle per repeated tile, shifted so a quarter of it lands on each corner. */
   .service-card,
+  .selected-work,
   .work-project,
   .work-card,
   .work-card-shot,
