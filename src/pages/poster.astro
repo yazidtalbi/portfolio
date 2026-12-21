@@ -1,8 +1,7 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import ServiceIllustration from '../components/ServiceIllustration.astro';
 import SectionBadge from '../components/SectionBadge.astro';
-import { introductionMedia } from '../data/introduction-media';
 import { posterTestimonials } from '../data/service-work';
 import { inquiryEndpoint } from '../data/services';
 import { defaultFeaturedProject, type PosterAudience } from '../data/poster-campaigns';
@@ -108,13 +107,8 @@ const audienceCopy: Record<PosterAudience, Partial<typeof defaultCopy>> = {
 };
 const copy = { ...defaultCopy, ...(audience ? audienceCopy[audience] : {}) };
 
-const video = introductionMedia.sources.length ? introductionMedia : {
-  ...introductionMedia,
-  sources: [{ src: '/media/introduction/introduction-draft.mp4', type: 'video/mp4' }],
-  label: 'Portfolio introduction preview',
-};
-// The video plays as soon as it opens, so the light hero copy is enough as its cover.
-const videoPoster = '/media/poster/hero-intro.webp';
+// A still portrait, not a video: Loom visitors have already heard from me in their review.
+const heroPortrait = '/media/poster/hero-portrait.webp';
 
 // One short line each, with the sector and type of work, which this page doesn't list separately.
 const projectDescriptions: Record<string, string> = {
@@ -182,7 +176,7 @@ const openSlots = projectSlots.total - projectSlots.booked;
 const callMinutes = 15;
 // The 15-minute website review event.
 const bookingUrl = 'https://calendly.com/yxzidtalbi/website-review';
-const pageTitle = 'Yazid Talbi — Independent digital designer';
+const pageTitle = 'Yazid Talbi - Independent digital designer';
 const pageDescription = 'Portfolio of Yazid Talbi, an independent designer of websites and digital products.';
 const pageUrl = new URL('/poster/', Astro.site ?? Astro.url).href;
 const socialImage = new URL('/og-yazid-talbi.jpg', Astro.site ?? Astro.url).href;
@@ -236,16 +230,11 @@ embedUrl.searchParams.set('primary_color', '861f19');
           <img src="/assets/yzd6.svg" alt="Yazid Talbi" width="1606" height="574" />
         </h1>
 
-        <div class="video-stage" data-poster-video>
-          <button
-            class="video-preview"
-            type="button"
-            aria-haspopup="dialog"
-            aria-controls="poster-video-dialog"
-          >
-            <img src={videoPoster} alt="" width="1122" height="1402" fetchpriority="high" />
-            <span class="video-play"><span class="video-play-icon" aria-hidden="true"><Play size={22} fill="currentColor" /></span>Watch my intro</span>
-          </button>
+        <div class="video-stage">
+          <figure class="video-preview">
+            <img src={heroPortrait} alt="Yazid Talbi" width="422" height="506" fetchpriority="high" />
+            <figcaption class="portrait-note">Hi, I’m Yazid</figcaption>
+          </figure>
         </div>
       </div>
 
@@ -676,17 +665,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
       <iframe title="Case study" loading="lazy"></iframe>
     </dialog>
 
-    <dialog class="video-dialog" id="poster-video-dialog" aria-label={video.label}>
-      <form method="dialog">
-        <button class="video-close" type="submit" aria-label="Close video"><X size={24} aria-hidden="true" /></button>
-      </form>
-      <video controls playsinline preload="none" poster={videoPoster} aria-label={video.label}>
-        {video.sources.map(({ src, type }) => <source {src} {type} />)}
-        {video.captions && (
-          <track kind="captions" src={video.captions} srclang={video.captionLanguage} label={video.captionLabel} />
-        )}
-      </video>
-    </dialog>
   </body>
 </html>
 
@@ -763,27 +741,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
 
   connectInquiryForm('video-review', 'Your request didn’t send. Please try again, or email me at yxzidtalbi@gmail.com.');
 
-  const stage = document.querySelector<HTMLElement>('[data-poster-video]');
-  const preview = stage?.querySelector<HTMLButtonElement>('.video-preview');
-  const dialog = document.querySelector<HTMLDialogElement>('#poster-video-dialog');
-  const player = dialog?.querySelector('video');
-
-  if (preview && dialog && player) {
-    preview.addEventListener('click', () => {
-      dialog.showModal();
-      player.play().catch(() => {
-        // The native controls remain available if the browser blocks playback.
-      });
-    });
-
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      player.pause();
-      preview.focus({ preventScroll: true });
-    });
-  }
 
   // Calendly is slow to start, so fetch it once the page has loaded instead of when it scrolls into view.
   const calendar = document.querySelector<HTMLIFrameElement>('.booking iframe');
@@ -828,27 +785,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
     window.addEventListener('resize', slideBands);
   }
 
-  if (stage) {
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const viewportHeight = window.innerHeight;
-      const top = stage.getBoundingClientRect().top;
-      const start = Math.min(top + window.scrollY, viewportHeight * 0.9);
-      const distance = Math.min(viewportHeight * 0.45, Math.max(viewportHeight * 0.12, start - viewportHeight * 0.1));
-      const progress = Math.min(1, Math.max(0, (start - top) / distance));
-      stage.style.setProperty('--video-progress', String(progress));
-    };
-
-    const scheduleUpdate = () => {
-      frame ||= requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate);
-  }
 </script>
 
 <style>
@@ -876,9 +812,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
     mix-blend-mode: multiply;
   }
 
-  body:has(.video-dialog[open]) {
-    overflow: hidden;
-  }
 
   .page {
     --page-gutter: clamp(1rem, 5vw, 6rem);
@@ -938,7 +871,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
     --wordmark-width: min(94cqw, 112svh);
     --video-start-width: clamp(10rem, 33svh, min(24rem, 88cqw));
     --video-start-ratio: calc(5 / 6);
-    --video-end-ratio: calc(41 / 21);
     --wordmark-half-height: calc(var(--wordmark-width) * 574 / 3212);
     --video-start-half-height: calc(var(--video-start-width) * 3 / 5);
     container-type: inline-size;
@@ -967,16 +899,17 @@ embedUrl.searchParams.set('primary_color', '861f19');
     position: relative;
     display: grid;
     place-items: center;
-    width: calc(var(--video-start-width) + (100% - var(--video-start-width)) * var(--video-progress, 0));
-    margin-block-start: calc(-1 * var(--video-travel) * (1 - var(--video-progress, 0)));
+    /* Sits over the middle of the calligraphy, at a fixed size: the photo is too small to widen. */
+    width: var(--video-start-width);
+    margin-block-start: calc(-1 * var(--video-travel));
+    margin-block-end: 0;
     margin-inline: auto;
-    aspect-ratio: calc(var(--video-start-ratio) + (var(--video-end-ratio) - var(--video-start-ratio)) * var(--video-progress, 0));
+    aspect-ratio: var(--video-start-ratio);
     align-self: start;
     overflow: hidden;
     padding: 0;
     border: 0;
     background: #191919;
-    cursor: pointer;
   }
 
   .video-preview img {
@@ -985,58 +918,28 @@ embedUrl.searchParams.set('primary_color', '861f19');
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* Keeps the face in frame as the cover widens on scroll. */
-    object-position: 50% 25%;
   }
 
-  .video-close {
-    display: grid;
-    place-items: center;
-    border: 0;
-    background: #151515e6;
-    color: #fff;
-  }
-
-  /* Darkens the bottom of the portrait so the white label stays readable on the pale robe. */
+  /* A soft shade at the bottom so the handwritten note stays readable. */
   .video-preview::after {
     content: '';
     position: absolute;
-    inset: 50% 0 0;
-    background: linear-gradient(transparent, #0009);
+    inset: 60% 0 0;
+    background: linear-gradient(transparent, #0008);
   }
 
-  .video-play {
+  .portrait-note {
     position: relative;
     z-index: 1;
-    display: grid;
-    justify-items: center;
     align-self: end;
-    gap: .5rem;
-    margin-block-end: .85rem;
+    justify-self: start;
+    margin: 0 0 .7rem 1rem;
     color: #fff;
-    font: 500 .8rem / 1.2 var(--poster-sans);
+    font: 500 clamp(1.3rem, 2.4vw, 1.7rem) / 1 'Caveat', cursive;
+    transform: rotate(-3deg);
     white-space: nowrap;
   }
 
-  .video-play-icon {
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    background: #fff;
-    color: #000;
-    transition: transform .2s ease;
-  }
-
-  .video-preview:hover .video-play-icon { transform: scale(1.06); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .video-play-icon { transition: none; }
-  }
-
-  .video-preview:focus-visible,
   .video-close:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
@@ -1062,38 +965,21 @@ embedUrl.searchParams.set('primary_color', '861f19');
     border: 0;
   }
   .case-close { border-radius: 0; }
-  .video-dialog {
-    width: min(calc(100vw - 2rem), 34rem, 74dvh);
-    max-width: none;
-    max-height: calc(100dvh - 2rem);
-    overflow: hidden;
-    padding: 0;
-    border: 0;
-    background: #151515;
-  }
-
   .video-preview,
-  .video-close,
-  .video-dialog { border-radius: 0; }
+  .video-close { border-radius: 0; }
 
-  .video-dialog::backdrop {
-    background: #000c;
-  }
-
-  .video-dialog video {
-    display: block;
-    width: 100%;
-    max-height: calc(100dvh - 2rem);
-    aspect-ratio: 5 / 6;
-    object-fit: contain;
-  }
-
+  /* The close button of the case study modal. */
   .video-close {
     position: absolute;
     z-index: 1;
     inset: 0.75rem 0.75rem auto auto;
+    display: grid;
+    place-items: center;
     width: 2.75rem;
     aspect-ratio: 1;
+    border: 0;
+    background: #151515e6;
+    color: #fff;
     cursor: pointer;
   }
 
@@ -1101,11 +987,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
     .page { --feature-width: 100%; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .wordmark { padding-block-start: 0; }
-
-    .video-preview { --video-progress: 1; }
-  }
 
   .hero-intro {
     display: grid;
