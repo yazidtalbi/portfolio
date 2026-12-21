@@ -108,7 +108,7 @@ const audienceCopy: Record<PosterAudience, Partial<typeof defaultCopy>> = {
 const copy = { ...defaultCopy, ...(audience ? audienceCopy[audience] : {}) };
 
 // A still portrait, not a video: Loom visitors have already heard from me in their review.
-const heroPortrait = '/media/poster/hero-portrait.webp';
+const heroPortrait = '/media/poster/yazid-portrait.webp';
 
 // One short line each, with the sector and type of work, which this page doesn't list separately.
 const projectDescriptions: Record<string, string> = {
@@ -230,10 +230,9 @@ embedUrl.searchParams.set('primary_color', '861f19');
           <img src="/assets/yzd6.svg" alt="Yazid Talbi" width="1606" height="574" />
         </h1>
 
-        <div class="video-stage">
+        <div class="video-stage" data-hero-photo>
           <figure class="video-preview">
-            <img src={heroPortrait} alt="Yazid Talbi" width="422" height="506" fetchpriority="high" />
-            <figcaption class="portrait-note">Hi, I’m Yazid</figcaption>
+            <img src={heroPortrait} alt="Yazid Talbi" width="1678" height="937" fetchpriority="high" />
           </figure>
         </div>
       </div>
@@ -785,6 +784,30 @@ embedUrl.searchParams.set('primary_color', '861f19');
     window.addEventListener('resize', slideBands);
   }
 
+  // The hero photo widens a little as the page scrolls, from a portrait to a landscape frame.
+  const stage = document.querySelector<HTMLElement>('[data-hero-photo]');
+  if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const viewportHeight = window.innerHeight;
+      const top = stage.getBoundingClientRect().top;
+      const start = Math.min(top + window.scrollY, viewportHeight * 0.9);
+      const distance = Math.min(viewportHeight * 0.45, Math.max(viewportHeight * 0.12, start - viewportHeight * 0.1));
+      const progress = Math.min(1, Math.max(0, (start - top) / distance));
+      stage.style.setProperty('--photo-progress', String(progress));
+    };
+
+    const scheduleUpdate = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+  }
+
 </script>
 
 <style>
@@ -871,6 +894,9 @@ embedUrl.searchParams.set('primary_color', '861f19');
     --wordmark-width: min(94cqw, 112svh);
     --video-start-width: clamp(10rem, 33svh, min(24rem, 88cqw));
     --video-start-ratio: calc(5 / 6);
+    /* Without a video to watch, the photo only grows to a modest landscape frame, not the full width. */
+    --video-end-width: min(100%, 44rem);
+    --video-end-ratio: calc(16 / 10);
     --wordmark-half-height: calc(var(--wordmark-width) * 574 / 3212);
     --video-start-half-height: calc(var(--video-start-width) * 3 / 5);
     container-type: inline-size;
@@ -899,12 +925,11 @@ embedUrl.searchParams.set('primary_color', '861f19');
     position: relative;
     display: grid;
     place-items: center;
-    /* Sits over the middle of the calligraphy, at a fixed size: the photo is too small to widen. */
-    width: var(--video-start-width);
-    margin-block-start: calc(-1 * var(--video-travel));
+    width: calc(var(--video-start-width) + (var(--video-end-width) - var(--video-start-width)) * var(--photo-progress, 0));
+    margin-block-start: calc(-1 * var(--video-travel) * (1 - var(--photo-progress, 0)));
     margin-block-end: 0;
     margin-inline: auto;
-    aspect-ratio: var(--video-start-ratio);
+    aspect-ratio: calc(var(--video-start-ratio) + (var(--video-end-ratio) - var(--video-start-ratio)) * var(--photo-progress, 0));
     align-self: start;
     overflow: hidden;
     padding: 0;
@@ -918,26 +943,6 @@ embedUrl.searchParams.set('primary_color', '861f19');
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  /* A soft shade at the bottom so the handwritten note stays readable. */
-  .video-preview::after {
-    content: '';
-    position: absolute;
-    inset: 60% 0 0;
-    background: linear-gradient(transparent, #0008);
-  }
-
-  .portrait-note {
-    position: relative;
-    z-index: 1;
-    align-self: end;
-    justify-self: start;
-    margin: 0 0 .7rem 1rem;
-    color: #fff;
-    font: 500 clamp(1.3rem, 2.4vw, 1.7rem) / 1 'Caveat', cursive;
-    transform: rotate(-3deg);
-    white-space: nowrap;
   }
 
   .video-close:focus-visible {
